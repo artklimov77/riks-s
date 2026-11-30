@@ -16,9 +16,11 @@ function start(ch, cfg) {
   (async () => {
     let pause = 5000;
     while (!ctrl.signal.aborted) {
+      const t0 = Date.now();
       try { await api.run(ctrl.signal); pause = 5000; }
       catch (e) {
         if (ctrl.signal.aborted) break;
+        if (Date.now() - t0 > 60000) pause = 5000; // работал и оборвался (MAX сам иногда закрывает соединение) — переподключаемся сразу, без накопленной паузы
         const msg = String((e && e.message) || e).slice(0, 300);
         console.error(new Date().toISOString(), 'inbox', ch, msg);
         await C.setStatus(ch, { ok: false, err: msg });

@@ -218,6 +218,7 @@ function channel(cfg) {
       await C.setState('maxu.lastRead', JSON.stringify({ at: C.now(), tid: t.id, how, r: JSON.stringify(r || {}, (k, v) => typeof v === 'bigint' ? String(v) : v).slice(0, 200) }));
     },
     async send(t, text) {
+      for (let i = 0; i < 25 && (!conn || conn.closed); i++) await sleep(1000); // идёт переподключение — ждём, а не отказываем сразу
       if (!conn || conn.closed) throw new Error('MAX: нет соединения, попробуйте через минуту');
       const r = await conn.request(OP.MSG_SEND, { chatId: idOut(t.peer), message: { text, cid: Math.floor(Math.random() * 2e9), elements: [], attaches: [] }, notify: true });
       return { extId: r && r.message && r.message.id != null ? String(r.message.id) : '' };
