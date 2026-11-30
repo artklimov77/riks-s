@@ -438,7 +438,107 @@
   .ib-att:hover{background:rgba(0,0,0,.08)}
   .ib-att-ic{font-size:20px}.ib-att-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
   .ib-att-n small{display:block;font-weight:400;color:var(--muted);font-size:11px}
-  .ib-mt{font-size:10.5px;color:var(--muted2);text-align:right;margin-top:2px}
+  .ib-mt{font-size:10.5px;color:var(--muted2);margin-top:2px;display:flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
+  .ib-mt i{font-style:normal}
+  .ib-tk{display:inline-flex;color:var(--muted2)}.ib-tk.rd{color:#2a8bf2}.ib-tk svg{width:16px;height:11px}
+  .ib-chat{position:relative}
+  .ib-mwrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+  .ib-m{align-items:flex-end;gap:4px}
+  .ib-bw{max-width:min(560px,78%);min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+  .ib-m.out .ib-bw{align-items:flex-end}
+  .ib-bw .ib-b{max-width:100%}
+  .ib-act{display:flex;gap:1px;opacity:0;transition:opacity .12s;flex:none;margin-bottom:4px}
+  .ib-m:hover .ib-act,.ib-m.act-on .ib-act{opacity:1}
+  .ib-m.out .ib-act{order:-1}
+  .ib-act button{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted2)}
+  .ib-act button:hover{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+  .ib-act svg{width:16px;height:16px}
+  @media(hover:none){.ib-act{display:none}.ib-m.act-on .ib-act{display:flex;opacity:1}}
+  .ib-who{font-size:12px;font-weight:700;margin-bottom:2px}
+  .ib-q{display:block;text-align:left;width:100%;min-width:160px;border-left:3px solid var(--or);background:rgba(0,0,0,.045);border-radius:6px;padding:4px 9px;margin:2px 0 6px;font-size:12.5px;line-height:1.35}
+  .ib-q:hover{background:rgba(0,0,0,.08)}
+  .ib-q b{display:block;color:var(--or-d);font-size:12px}
+  .ib-q span{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+  .ib-imgs{display:grid;gap:3px;margin:2px 0 4px;border-radius:12px;overflow:hidden;max-width:320px}
+  .ib-imgs.n2,.ib-imgs.n3,.ib-imgs.n4{grid-template-columns:1fr 1fr}
+  .ib-imgs .ib-img{margin:0;border-radius:0;max-width:none}
+  .ib-imgs.n1 .ib-img img{max-width:320px;max-height:320px}
+  .ib-imgs:not(.n1) .ib-img img{width:100%;height:140px;max-width:none;min-width:0;max-height:none}
+  .ib-voice{display:flex;align-items:center;gap:9px;width:270px;max-width:100%;margin:3px 0 2px}
+  .ib-voice .vp{width:40px;height:40px;border-radius:50%;background:var(--or);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .1s}
+  .ib-voice .vp:hover{transform:scale(1.06)}.ib-voice.load .vp{opacity:.55}
+  .ib-voice .vp svg{width:17px;height:17px}
+  .ib-voice .vw{flex:1;display:flex;align-items:center;gap:2px;height:30px;cursor:pointer;min-width:0}
+  .ib-voice .vw i{flex:1;background:rgba(0,0,0,.17);border-radius:2px;min-height:3px;transition:background .1s}
+  .ib-voice .vw i.on{background:var(--or)}
+  .ib-m.out .ib-voice .vw i{background:rgba(160,80,0,.22)}.ib-m.out .ib-voice .vw i.on{background:var(--or-d)}
+  .ib-voice .vm{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+  .ib-voice .vt{font-size:11px;color:var(--muted);white-space:nowrap}
+  .ib-voice .vs{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(0,0,0,.07);color:var(--ink)}
+  .ib-vid button{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.045);font-size:13px;font-weight:600;max-width:320px;text-align:left}
+  .ib-vid button span{width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.ib-vid button span svg{width:14px;height:14px}
+  .ib-vid small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  .ib-vid video{display:block;max-width:min(360px,100%);max-height:420px;border-radius:10px;background:#000}
+  .ib-rx{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+  .ib-rx button{font-size:13px;padding:1px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);line-height:1.55;display:flex;align-items:center;gap:3px}
+  .ib-rx button:hover{border-color:var(--or)}.ib-rx button.me{border-color:var(--or);background:#fff3e6}
+  .ib-rx small{font-size:11px;font-weight:700;color:var(--muted)}
+  .ib-gone{font-size:11.5px;color:var(--bad);font-style:italic;margin-bottom:2px}
+  .ib-m.gone .ib-t{opacity:.55;text-decoration:line-through}
+  .ib-m.hit .ib-b{box-shadow:0 0 0 2px #ffe08a}.ib-m.cur .ib-b{box-shadow:0 0 0 2.5px #f5a300}
+  .ib-m.flash .ib-b{animation:ibFlash 1.6s ease}
+  @keyframes ibFlash{0%,45%{box-shadow:0 0 0 3px var(--or)}100%{box-shadow:0 1px 1px rgba(43,42,40,.05)}}
+  .ib-s{display:none;align-items:center;gap:6px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto}
+  .ib-s.on{display:flex}
+  .ib-s input{flex:1;min-width:0;height:34px;border:1px solid var(--line2);border-radius:9px;padding:0 11px;font:inherit;font-size:13.5px;outline:none}
+  .ib-s input:focus{border-color:var(--or)}
+  .ib-s span{font-size:12px;color:var(--muted);white-space:nowrap}
+  .ib-s button{width:32px;height:32px;border-radius:8px;font-size:14px}.ib-s button:hover{background:var(--bg)}
+  .ib-jump{position:absolute;right:18px;bottom:14px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.18);font-size:19px;display:none;align-items:center;justify-content:center;z-index:2;color:var(--ink)}
+  .ib-jump.on{display:flex}.ib-jump:hover{color:var(--or)}
+  .ib-jump b{position:absolute;top:-6px;right:-4px;background:var(--red);color:#fff;font-size:10.5px;border-radius:999px;padding:1px 6px;min-width:18px;line-height:1.5}
+  .ib-jump b:empty{display:none}
+  .ib-drop{position:absolute;inset:10px;border:2px dashed var(--or);border-radius:16px;background:rgba(255,247,239,.94);display:none;align-items:center;justify-content:center;font-weight:700;color:var(--or-d);z-index:4;pointer-events:none;font-size:15px}
+  .ib-drop.on{display:flex}
+  .ib-bar-in{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 10px;border-left:3px solid var(--or);margin-bottom:8px;background:#fff7ef;border-radius:6px}
+  .ib-bar-in .ic{color:var(--or);display:flex}.ib-bar-in .ic svg{width:18px;height:18px}
+  .ib-bar-in .bt{flex:1;min-width:0;font-size:12.5px;line-height:1.35}
+  .ib-bar-in .bt b{display:block;color:var(--or-d)}
+  .ib-bar-in .bt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+  .ib-bar-in button{width:30px;height:30px;border-radius:50%;color:var(--muted)}.ib-bar-in button:hover{background:#fff;color:var(--ink)}
+  .ib-pend{display:flex;gap:8px;flex-wrap:wrap}.ib-pend:not(:empty){margin-bottom:8px}
+  .ib-pf{display:flex;align-items:center;gap:8px;padding:5px 4px 5px 5px;border:1px solid var(--line2);border-radius:10px;background:#fff;max-width:250px}
+  .ib-pf img{width:40px;height:40px;object-fit:cover;border-radius:7px;flex:none}
+  .ib-pf .pi{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--bg);border-radius:7px;flex:none}
+  .ib-pf .pn{min-width:0;position:relative;flex:1}
+  .ib-pf .pn b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ib-pf .pn small{font-size:11px;color:var(--muted)}
+  .ib-pf .pp{position:absolute;left:0;bottom:-3px;height:2px;background:var(--or);border-radius:2px;transition:width .2s}
+  .ib-pf.err{border-color:#f3b4ad}.ib-pf.err small{color:var(--bad)}
+  .ib-pf button{width:24px;height:24px;border-radius:50%;font-size:11px;color:var(--muted);flex:none}.ib-pf button:hover{background:var(--bg)}
+  .ib-clip{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none;border:1px solid var(--line2);background:#fff}
+  .ib-clip:hover{color:var(--or);border-color:var(--or)}.ib-clip svg{width:20px;height:20px}
+  .ib-pop{position:fixed;z-index:1000;background:#fff;border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.2);padding:5px;animation:ibPopIn .12s ease}
+  @keyframes ibPopIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .ib-emo{display:flex;gap:2px}.ib-emo button{font-size:23px;width:40px;height:40px;border-radius:10px;transition:transform .1s}.ib-emo button:hover{background:var(--bg);transform:scale(1.18)}
+  .ib-menu{display:flex;flex-direction:column;min-width:210px}
+  .ib-menu button{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;text-align:left;font-size:13.5px}
+  .ib-menu button:hover{background:var(--bg)}
+  .ib-menu button span{width:18px;display:flex;justify-content:center;color:var(--muted)}.ib-menu button span svg{width:16px;height:16px}
+  .ib-menu button.bad{color:var(--bad)}.ib-menu button.bad span{color:var(--bad)}
+  .ib-selr{position:fixed;z-index:1000;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px}
+  .ib-selr svg{width:15px;height:15px}
+  .ib-lb{position:fixed;inset:0;z-index:2000;background:rgba(15,12,10,.93);display:none;align-items:center;justify-content:center}
+  .ib-lb.on{display:flex}
+  .ib-lb .lb-img{max-width:92vw;max-height:84vh;object-fit:contain;border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+  .ib-lb .lb-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:12px 16px;color:#ddd;font-size:13px}
+  .ib-lb .lb-top span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ib-lb .lb-top button{width:42px;height:42px;border-radius:50%;color:#fff;font-size:18px;background:rgba(255,255,255,.1)}.ib-lb .lb-top button:hover{background:rgba(255,255,255,.2)}
+  .ib-lb .lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:32px;line-height:1}.ib-lb .lb-nav:hover{background:rgba(255,255,255,.22)}
+  .ib-lb .lb-nav.l{left:16px}.ib-lb .lb-nav.r{right:16px}
+  .ib-pin{color:var(--muted2);display:inline-flex;align-self:center}.ib-pin svg{width:12px;height:12px}
+  .ib-hbtn svg{width:17px;height:17px}
+  .fwd-prev{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--muted);margin-bottom:10px;white-space:pre-wrap;max-height:90px;overflow:hidden}
   .ib-off{background:#fff3d6;color:#7a5600;font-size:12.5px;padding:7px 14px;border-top:1px solid #ffe0a3}.ib-off a{font-weight:700;cursor:pointer;text-decoration:underline}
   .ib-compose{background:var(--panel);border-top:1px solid var(--line);padding:8px 12px 8px;flex:0 0 auto}
   .ib-quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none}.ib-quick::-webkit-scrollbar{display:none}
@@ -469,7 +569,7 @@
   .ibc{text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column}.ibc:hover{border-color:var(--or)}.ibc span{font-size:12px;color:var(--muted)}
   @media(max-width:1400px){.ibx{grid-template-columns:290px minmax(0,1fr)}.ibx.info-on.has-cur{grid-template-columns:290px minmax(0,1fr) 260px}}
   @media(max-width:1100px){.ibx.info-on.has-cur{grid-template-columns:270px minmax(0,1fr)}.ibx.info-on.has-cur .ib-info{position:absolute;right:0;top:0;bottom:0;width:280px;box-shadow:-8px 0 24px rgba(0,0,0,.12);z-index:3}}
-  @media(max-width:760px){.main.main-ib{height:calc(100vh - 56px);padding:8px}.ib-top h1{font-size:18px}.ibx,.ibx.info-on,.ibx.info-on.has-cur{grid-template-columns:minmax(0,1fr)}.ib-top{flex-wrap:wrap}.ib-top .spacer{display:none}.ibx.has-cur .ib-list{display:none}.ibx:not(.has-cur) .ib-chat{display:none}.ib-back{display:flex}.ibx .ib-info,.ibx.info-on.has-cur .ib-info{display:none}.ibx.info-m.has-cur .ib-info{display:block;position:absolute;inset:0;width:auto;z-index:3}.ii-close{display:block}.ib-chips{flex-wrap:nowrap;overflow-x:auto;order:3;width:100%;scrollbar-width:none}.ib-b{max-width:86%}.ib-hint{display:none}}
+  @media(max-width:760px){.main.main-ib{height:calc(100vh - 56px);padding:8px}.ib-top h1{font-size:18px}.ibx,.ibx.info-on,.ibx.info-on.has-cur{grid-template-columns:minmax(0,1fr)}.ib-top{flex-wrap:wrap}.ib-top .spacer{display:none}.ibx.has-cur .ib-list{display:none}.ibx:not(.has-cur) .ib-chat{display:none}.ib-back{display:flex}.ibx .ib-info,.ibx.info-on.has-cur .ib-info{display:none}.ibx.info-m.has-cur .ib-info{display:block;position:absolute;inset:0;width:auto;z-index:3}.ii-close{display:block}.ib-chips{flex-wrap:nowrap;overflow-x:auto;order:3;width:100%;scrollbar-width:none}.ib-bw{max-width:86%}.ib-hint{display:none}.ib-imgs,.ib-imgs.n1 .ib-img img{max-width:240px}.ib-voice{width:230px}}
   .ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
   .ch-card .ch-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.ch-card .ch-hd h3{margin:0;flex:1}
   .ch-card .ib-av{flex-basis:34px;width:34px;height:34px;font-size:12px}
@@ -802,14 +902,16 @@
     ['💳 Счёт','Выставили счёт, отправили вам. После оплаты запускаем в работу.'],
     ['✅ Готово','Ваш заказ готов! Забрать можно по адресу: ул. Комсомольская, 134, офис 115 (пн–пт 9:00–17:00).'],
     ['⭐ Отзыв','{hi} Большое спасибо, что воспользовались нашими услугами! Могли бы вы рассказать про свой опыт? Для нас это очень ценно.\nОставить отзыв — 1 минута: https://www.riks-s.ru/otzyv.html\nРекомендуем прикрепить фото вашего заказа: для наших будущих заказчиков это повод нам доверять, а для вас — дополнительная реклама.']];
-  const IB={sec:'cl',threads:[],status:{},on:{},cur:null,thread:null,msgs:[],filter:'all',q:'',note:'',snap:null,drafts:{},listSig:'',msgSig:'',urls:{},unreadMark:0,mxRead:{},info:ls.get('riks_ibinfo',true)};
+  const IB={sec:'cl',threads:[],status:{},on:{},cur:null,thread:null,msgs:[],filter:'all',q:'',note:'',snap:null,drafts:{},listSig:'',msgSig:'',urls:{},unreadMark:0,mxRead:{},reply:null,edit:null,pend:[],sq:'',hits:[],hi:0,below:0,rate:ls.get('riks_ibrate',1),snd:ls.get('riks_ibsnd',true),info:ls.get('riks_ibinfo',true)};
   const IB_DEMO=(()=>{ const t=Date.now(), iso=m=>new Date(t-m*60000).toISOString();
     return {threads:[
       {id:'tg:1',ch:'tg',peer:'1',name:'Анна Смирнова',last:'Сколько будет стоить вывеска 3×0,6 м?',ts:iso(4),unread:2,lastDir:'in',meta:{username:'anna_s'}},
       {id:'avito:2',ch:'avito',peer:'2',name:'Игорь',last:'Вы: Да, успеем к пятнице',ts:iso(60),unread:0,lastDir:'out',meta:{item:'Световые вывески под ключ'}},
       {id:'vk:3',ch:'vk',peer:'3',name:'Ольга Петрова',last:'Спасибо, макет согласовываю 👍',ts:iso(300),unread:0,lastDir:'in',meta:{url:'https://vk.com/id3'}},
       {id:'mail:4',ch:'mail',peer:'zakaz@stroy12.ru',name:'ООО «Строй-12»',last:'«Счёт на баннеры»',ts:iso(1500),unread:1,lastDir:'in',meta:{subject:'Счёт на баннеры'}}],
-     msgs:{'tg:1':[{id:'a',dir:'in',text:'Здравствуйте!',ts:iso(6),att:[]},{id:'b',dir:'in',text:'Сколько будет стоить вывеска 3×0,6 м?',ts:iso(4),att:[{name:'фасад.jpg',link:'img/logo-mark.png',type:'image/jpeg'}]}],
+     msgs:{'tg:1':[{id:'a',dir:'in',text:'Здравствуйте!',ts:iso(6),att:[]},{id:'b',dir:'in',text:'Сколько будет стоить вывеска 3×0,6 м?',ts:iso(4),att:[{name:'фасад.jpg',link:'img/logo-mark.png',type:'image/jpeg'}],reacts:{'👍':['Катя']}},
+       {id:'b2',dir:'in',text:'',ts:iso(3),att:[{name:'Голосовое',link:'#',type:'audio/ogg',voice:true,dur:14}]},
+       {id:'b3',dir:'out',text:'Добрый день! Световые буквы 3×0,6 м — от 45 000 ₽ с монтажом. Пришлите, пожалуйста, фото фасада целиком.',ts:iso(2),who:'Катя',att:[],extId:'x1',reply:{id:'b',text:'Сколько будет стоить вывеска 3×0,6 м?',who:'Анна Смирнова'}}],
        'avito:2':[{id:'c',dir:'in',text:'Успеете сделать к пятнице?',ts:iso(70),att:[]},{id:'d',dir:'out',text:'Да, успеем к пятнице',ts:iso(60),who:'Катя',att:[]}],
        'vk:3':[{id:'e',dir:'out',text:'Отправили макет, посмотрите',ts:iso(320),who:'Ксения',att:[]},{id:'f',dir:'in',text:'Спасибо, макет согласовываю 👍',ts:iso(300),att:[]}],
        'mail:4':[{id:'g',dir:'in',text:'«Счёт на баннеры»\nДобрый день! Выставите, пожалуйста, счёт на 2 баннера 3×6 м.',ts:iso(1500),att:[{name:'реквизиты.pdf',link:'#'}]}]}}; })();
@@ -847,9 +949,10 @@
       else if(j.ok){ IB.note=''; IB.threads=j.items||[]; IB.status=j.status||{}; IB.on=j.on||{}; ibNotify(); } }catch(e){}
     ibCounter();
   }
-  function ibNotify(){ const prev=IB.snap; IB.snap={}; IB.threads.forEach(t=>IB.snap[t.id]=t.ts); if(!prev) return;
-    IB.threads.forEach(t=>{ const team=t.ch==='team'; if((team?ibUn(t)&&t.lastWho!==ME:t.lastDir==='in'&&t.unread)&&prev[t.id]!==t.ts&&!(VIEW==='inbox'&&IB.cur===t.id&&!document.hidden))
-      pushNotif({id:'M'+t.id+t.ts,title:team?'👥 '+(t.name||'Команда'):'💬 '+((IBCH[t.ch]||{}).t||'')+': '+(t.name||'собеседник'),text:t.last||'',ref:{t:'inbox',id:t.id}}); }); }
+  function ibNotify(){ const prev=IB.snap; IB.snap={}; IB.threads.forEach(t=>IB.snap[t.id]=t.ts); if(!prev) return; let ding=false;
+    IB.threads.forEach(t=>{ const team=t.ch==='team'; if(prev[t.id]===t.ts||!(team?ibUn(t)&&t.lastWho!==ME:t.lastDir==='in'&&(t.unread||(VIEW==='inbox'&&IB.cur===t.id)))) return; ding=true;
+      if(!(VIEW==='inbox'&&IB.cur===t.id&&!document.hidden)) pushNotif({id:'M'+t.id+t.ts,title:team?'👥 '+(t.name||'Команда'):'💬 '+((IBCH[t.ch]||{}).t||'')+': '+(t.name||'собеседник'),text:t.last||'',ref:{t:'inbox',id:t.id}}); });
+    if(ding&&IB.snd) ibDing(); }
   // непрочитанное: у клиентов/поставщиков — счётчик диалога, в группах команды — для каждого сотрудника своё
   const ibUn=t=>t.ch==='team'?Math.max(0,(t.seq||0)-((t.readBy||{})[ME]||0)):(t.unread||0);
   const ibSecOf=t=>(t.ch==='team'||t.kind==='team')?'team':t.kind==='supplier'?'sup':'cl';
@@ -861,10 +964,11 @@
       :(!anyOn&&!IB.threads.length?'<div class="ib-note">Каналы ещё не подключены — нажмите <b>⚙️ Каналы</b>: Telegram, ВКонтакте, почта, Авито и MAX подключаются вставкой ключа, инструкция там же.</div>':'');
     const secN=k=>IB.threads.filter(t=>ibSecOf(t)===k&&ibUn(t)).length;
     const secs='<div class="ib-secs">'+[['cl','С клиентами'],['team','Между собой'],['sup','Поставщики']].map(([k,t])=>'<button data-ibs="'+k+'" class="'+(IB.sec===k?'on':'')+'">'+t+(secN(k)?' <b>'+secN(k)+'</b>':'')+'</button>').join('')+'</div>';
-    $('#main').innerHTML='<div class="ib-wrap"><div class="ib-top"><h1>Сообщения</h1>'+secs+'<div class="ib-chips" id="ibChips"></div><div class="spacer"></div>'+(IB.sec==='team'?'<button class="btn-sec" id="ibTeamNew">+ Группа</button>':'<button class="btn-sec" id="ibWrite" title="Написать клиенту первыми — по почте">✉ Новое письмо</button>')+'<button class="btn-sec" id="ibSet">⚙️ Каналы</button><button class="btn-sec" id="refresh" title="Обновить">↻</button></div>'+note+
+    $('#main').innerHTML='<div class="ib-wrap"><div class="ib-top"><h1>Сообщения</h1>'+secs+'<div class="ib-chips" id="ibChips"></div><div class="spacer"></div>'+(IB.sec==='team'?'<button class="btn-sec" id="ibTeamNew">+ Группа</button>':'<button class="btn-sec" id="ibWrite" title="Написать клиенту первыми — по почте">✉ Новое письмо</button>')+'<button class="btn-sec" id="ibSnd" title="Звук новых сообщений: '+(IB.snd?'включён':'выключен')+'">'+(IB.snd?'🔔':'🔕')+'</button><button class="btn-sec" id="ibSet">⚙️ Каналы</button><button class="btn-sec" id="refresh" title="Обновить">↻</button></div>'+note+
       '<div class="ibx'+(IB.cur?' has-cur':'')+(IB.info?' info-on':'')+'" id="ibx"><div class="ib-list"><div class="ib-search"><input class="inp" id="ibQ" placeholder="🔍  Поиск: имя, текст, телефон" value="'+esc(IB.q)+'"></div><div class="ib-th" id="ibTh"></div></div>'+
       '<div class="ib-chat" id="ibChat">'+ibPlaceholder()+'</div><aside class="ib-info" id="ibInfo"></aside></div></div>';
     $('#ibSet').onclick=()=>{ VIEW='settings'; SET_TAB='channels'; render(); };
+    $('#ibSnd').onclick=e=>{ IB.snd=!IB.snd; ls.set('riks_ibsnd',IB.snd); e.currentTarget.textContent=IB.snd?'🔔':'🔕'; e.currentTarget.title='Звук новых сообщений: '+(IB.snd?'включён':'выключен'); if(IB.snd) ibDing(); toast(IB.snd?'Звук новых сообщений включён':'Звук выключен'); };
     $$('[data-ibs]').forEach(b=>b.onclick=()=>{ if(IB.cur&&$('#ibText')) IB.drafts[IB.cur]=$('#ibText').value; IB.sec=b.dataset.ibs; IB.filter='all'; IB.cur=null; IB.thread=null; inboxView(); });
     { const tn=$('#ibTeamNew'); if(tn) tn.onclick=()=>ibTeamEdit(); const wr=$('#ibWrite'); if(wr) wr.onclick=()=>writeFirst({}); }
     $('#refresh').onclick=async()=>{ await ibLoad(); ibDrawList(true); if(IB.cur) await ibOpen(IB.cur,true); toast('Обновлено'); };
@@ -880,15 +984,16 @@
     const th=$('#ibTh'); if(!th) return;
     const q=IB.q.trim().toLowerCase(), inSec=IB.threads.filter(t=>ibSecOf(t)===IB.sec), nUn=inSec.filter(x=>ibUn(x)).length;
     const chips=IB.sec==='team'?[]:[['all','Все'],['unread','Непрочитанные']].concat(Object.keys(IBCH).filter(k=>k!=='team'&&(IB.on[k]||IB.filter===k||(!IBHIDE.includes(k)&&inSec.some(t=>t.ch===k)))).map(k=>[k,IBCH[k].t]));
-    const list=inSec.filter(t=>(IB.filter==='all'||(IB.filter==='unread'?ibUn(t):t.ch===IB.filter))&&(!q||JSON.stringify([t.name,t.last,t.peer,t.meta]).toLowerCase().includes(q)));
-    const sig=JSON.stringify([IB.sec,IB.filter,q,IB.cur,nUn,chips,list.map(t=>[t.id,t.ts,ibUn(t),t.last,t.name])]);
+    const list=inSec.filter(t=>(IB.filter==='all'||(IB.filter==='unread'?ibUn(t):t.ch===IB.filter))&&(!q||JSON.stringify([t.name,t.last,t.peer,t.meta]).toLowerCase().includes(q)))
+      .sort((a,b)=>ibPinned(b)-ibPinned(a)); // закреплённые — сверху (у каждого сотрудника свои)
+    const sig=JSON.stringify([IB.sec,IB.filter,q,IB.cur,nUn,chips,list.map(t=>[t.id,t.ts,ibUn(t),t.last,t.name,ibPinned(t)])]);
     if(!force&&sig===IB.listSig) return; IB.listSig=sig;
     $('#ibChips').innerHTML=chips.map(([k,t])=>'<button data-ibf="'+k+'" class="'+(IB.filter===k?'on':'')+'">'+(IBCH[k]?'<i style="background:'+IBCH[k].c+'"></i>':'')+esc(t)+(k==='unread'&&nUn?' <b>'+nUn+'</b>':'')+'</button>').join('');
     $$('[data-ibf]').forEach(b=>b.onclick=()=>{ IB.filter=b.dataset.ibf; ibDrawList(true); });
     const st=th.scrollTop;
     th.innerHTML=list.length?list.map(t=>{ const c=IBCH[t.ch]||{t:t.ch};
       const un=ibUn(t), team=t.ch==='team';
-      return '<div class="ib-r'+(t.id===IB.cur?' on':'')+(un?' un':'')+'" data-tid="'+esc(t.id)+'">'+ibAv(t)+'<div class="ib-rb"><div class="ib-r1"><b>'+esc(t.name||t.peer)+'</b><span>'+(t.last?ibTime(t.ts):'')+'</span></div>'+
+      return '<div class="ib-r'+(t.id===IB.cur?' on':'')+(un?' un':'')+'" data-tid="'+esc(t.id)+'">'+ibAv(t)+'<div class="ib-rb"><div class="ib-r1"><b>'+esc(t.name||t.peer)+'</b>'+(ibPinned(t)?'<em class="ib-pin" title="Закреплён">'+ICO.pin+'</em>':'')+'<span>'+(t.last?ibTime(t.ts):'')+'</span></div>'+
         '<div class="ib-r2"><span>'+(team?esc(t.last||'Пока тихо — напишите первым'):t.lastDir==='out'?'<u>Вы:</u> '+esc(String(t.last||'').replace(/^Вы: /,'')):esc(t.last||''))+'</span>'+(un?'<em>'+un+'</em>':'')+'</div>'+
         (team?'':'<div class="ib-r3">'+esc(c.t)+(t.meta&&t.meta.group?' · беседа':'')+(t.kind==='supplier'?' · 🏭 поставщик':'')+(t.meta&&t.meta.item?' · '+esc(t.meta.item):'')+(t.leadId?' · ▦ лид':'')+(t.clientId?' · 👥 клиент':'')+'</div>')+'</div></div>'; }).join('')
       :'<div class="ib-empty">'+(inSec.length?'Ничего не найдено':IB.sec==='sup'?'Переписка с поставщиками появится здесь: откройте диалог в «С клиентами» и нажмите 🏭 — «это поставщик».':IB.sec==='team'?'Групп пока нет — «+ Группа».':'Пока нет переписки')+'</div>';
@@ -910,68 +1015,283 @@
     else if(j.thread&&j.thread.ch==='maxu'&&!j.thread.unread&&j.thread.lastDir!=='out'&&IB.mxRead[tid]!==j.thread.ts&&!document.hidden){ IB.mxRead[tid]=j.thread.ts; ibApi('read',{tid}); } // MAX · номер: и старые диалоги отмечаем прочитанными в самом MAX
     else if(j.thread&&j.thread.unread&&!document.hidden){ if(j.thread.ch==='maxu') IB.mxRead[tid]=j.thread.ts; ibApi('read',{tid}); const t=IB.threads.find(x=>x.id===tid); if(t) t.unread=0; ibDrawList(); ibCounter(); }
   }
+  /* ---------- чат как в мессенджере: ответы, голосовые, файлы, реакции, поиск ---------- */
+  const IBCAP={team:'reply react edit del file',maxu:'reply react edit del file ticks',vk:'reply edit del file ticks',max:'reply edit del file',tg:'reply react edit del file',mail:'reply file',avito:''};
+  const ibCan=(t,k)=>!!t&&(' '+(t.mock?IBCAP.team:(IBCAP[t.ch]||''))+' ').includes(' '+k+' ');
+  const IB_EMO=['👍','❤️','😂','🔥','👌','🙏','😮','😢'];
+  const ICO={reply:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+    smile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="2.8"/></svg>',
+    more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>',
+    play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>',
+    t1:'<svg viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5.8l3.2 3.2L11 1.8"/></svg>',
+    t2:'<svg viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5.8l3.2 3.2L10.4 1.8"/><path d="M7.6 8.4l.6.6 6.3-7.2"/></svg>',
+    clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>',
+    search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    pin:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 2.6l6.8 6.8-1.8 1-3.2 3.2.3 4.8-1.6 1.6-4.2-4.2L4.6 22 2 19.4l6.2-6.3L4 8.9l1.6-1.6 4.8.3 3.2-3.2z"/></svg>'};
+  const ibIsAudio=a=>!/web\.max\.ru\/?$/.test(a.link||'')&&(!!a.voice||/^audio\//.test(a.type||'')||/\.(ogg|oga|opus|mp3|m4a|wav|aac)$/i.test(a.name||a.path||a.link||''));
+  const ibIsVideo=a=>!!a.path&&(/^video\//.test(a.type||'')||/\.(mp4|mov|webm|m4v)$/i.test(a.name||a.path||''));
+  const ibDur=s=>{ s=Math.max(0,Math.round(s||0)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+  const ibNameCol=n=>{ if(S().team.some(m=>m.name===n)) return whoCol(n); let h=0; for(const c of String(n||'')) h=(h*31+c.charCodeAt(0))|0; return TCOL[Math.abs(h)%TCOL.length]; };
+  const ibMsgById=id=>IB.msgs.find(x=>x.id===id);
+  const ibPinned=t=>t.pinBy&&t.pinBy[ME||'—']?1:0;
+  function ibBars(seed){ let h=0; for(const c of String(seed)) h=(h*31+c.charCodeAt(0))|0; let o=''; for(let i=0;i<34;i++){ h=(Math.imul(h,1103515245)+12345)&0x7fffffff; o+='<i style="height:'+(26+h%74)+'%"></i>'; } return o; }
+  // ссылка на файл из хранилища CRM (временная, кэш 25 минут)
+  async function ibUrl(a){ if(a.link) return a.link; if(!a.path||DEMO) return ''; const c=IB.urls[a.path]; if(c&&Date.now()-c.at<25*60e3) return c.url;
+    try{ const j=await (await fetch('/api/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:PASS,op:'link',path:a.path})})).json(); if(j.ok&&j.url){ IB.urls[a.path]={url:j.url,at:Date.now()}; return j.url; } }catch(e){} return ''; }
+  // звук нового сообщения
+  let IBAC=null;
+  function ibDing(){ try{ IBAC=IBAC||new (window.AudioContext||window.webkitAudioContext)(); const t0=IBAC.currentTime;
+    [[880,0],[1318,.11]].forEach(([f,d])=>{ const o=IBAC.createOscillator(), g=IBAC.createGain(); o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0,t0+d); g.gain.linearRampToValueAtTime(.16,t0+d+.02); g.gain.exponentialRampToValueAtTime(.001,t0+d+.38); o.connect(g); g.connect(IBAC.destination); o.start(t0+d); o.stop(t0+d+.42); }); }catch(e){} }
+
+  // всплывающее меню у сообщения
+  function ibPop(anchor,html,bind){ ibPopClose(); const p=document.createElement('div'); p.className='ib-pop'; p.id='ibPop'; p.innerHTML=html; document.body.appendChild(p);
+    const r=anchor.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight; const x=Math.min(window.innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2)); let y=r.top-h-6; if(y<8) y=Math.min(window.innerHeight-h-8,r.bottom+6);
+    p.style.left=x+'px'; p.style.top=y+'px'; bind(p); setTimeout(()=>{ document.addEventListener('mousedown',ibPopOut,true); document.addEventListener('keydown',ibPopKey,true); },0); }
+  function ibPopOut(e){ const p=$('#ibPop'); if(p&&!p.contains(e.target)) ibPopClose(); }
+  function ibPopKey(e){ if(e.key==='Escape'){ e.stopPropagation(); ibPopClose(); } }
+  function ibPopClose(){ const p=$('#ibPop'); if(p) p.remove(); document.removeEventListener('mousedown',ibPopOut,true); document.removeEventListener('keydown',ibPopKey,true); }
+
   function ibDrawChat(){
     const t=IB.thread, c=IBCH[t.ch]||{t:t.ch}; const box=$('#ibChat'); if(!box) return;
-    const team=t.ch==='team', off=!team&&!t.mock&&IB.note!=='server-only'&&!IB.on[t.ch]&&!DEMO;
-    box.innerHTML='<div class="ib-h" id="ibH"></div><div class="ib-msgs" id="ibMsgs"></div>'+
+    const team=t.ch==='team', off=!team&&!t.mock&&IB.note!=='server-only'&&!IB.on[t.ch]&&!DEMO, canFile=ibCan(t,'file');
+    IB.reply=null; IB.edit=null; IB.pend=[]; IB.sOn=false; IB.sq=''; IB.hits=[]; IB.below=0; IB.msgN=0; ibPopClose();
+    box.innerHTML='<div class="ib-h" id="ibH"></div>'+
+      '<div class="ib-s" id="ibS"><input id="ibSQ" placeholder="Поиск в этой переписке" autocomplete="off"><span id="ibSC"></span><button id="ibSU" title="Предыдущее (Shift+Enter)">↑</button><button id="ibSD" title="Следующее (Enter)">↓</button><button id="ibSX" title="Закрыть (Esc)">✕</button></div>'+
+      '<div class="ib-mwrap"><div class="ib-msgs" id="ibMsgs"></div><button class="ib-jump" id="ibJump" title="Вниз, к новым">↓<b></b></button><div class="ib-drop" id="ibDrop">Отпустите — файл прикрепится к сообщению</div></div>'+
       (off?'<div class="ib-off">Канал «'+esc(c.t)+'» сейчас не подключён — ответ не уйдёт клиенту. <a id="ibOffGo">Подключить →</a></div>':'')+
-      '<div class="ib-compose">'+(team?'':'<div class="ib-quick">'+IB_QUICK.map((q,i)=>'<button data-iq="'+i+'" title="'+esc(q[1])+'">'+esc(q[0])+'</button>').join('')+'</div>')+
-      '<div class="ib-send"><textarea class="inp" id="ibText" rows="1" placeholder="'+(team?'Сообщение в «'+esc(t.name)+'» — видят все сотрудники':(t.meta&&t.meta.group?'Сообщение в беседу «'+esc(t.name)+'»':t.kind==='supplier'?'Поставщику':'Ответ клиенту')+' · '+esc(c.t))+'"></textarea><button class="btn-pri" id="ibGo" title="Отправить (Enter)">➤</button></div>'+
-      '<div class="ib-hint">Enter — отправить · Shift+Enter — новая строка</div></div>';
+      '<div class="ib-compose">'+(team||(t.meta&&t.meta.group)?'':'<div class="ib-quick">'+IB_QUICK.map((q,i)=>'<button data-iq="'+i+'" title="'+esc(q[1])+'">'+esc(q[0])+'</button>').join('')+'</div>')+
+      '<div id="ibBar"></div><div class="ib-pend" id="ibPend"></div>'+
+      '<div class="ib-send">'+(canFile?'<button class="ib-clip" id="ibClip" title="Прикрепить файл или фото (можно перетащить в чат или вставить скриншот Ctrl+V)">'+ICO.clip+'</button>':'')+'<textarea class="inp" id="ibText" rows="1" placeholder="'+(team?'Сообщение в «'+esc(t.name)+'» — видят все сотрудники':(t.meta&&t.meta.group?'Сообщение в беседу «'+esc(t.name)+'»':t.kind==='supplier'?'Поставщику':'Ответ клиенту')+' · '+esc(c.t))+'"></textarea><button class="btn-pri" id="ibGo" title="Отправить (Enter)">➤</button></div>'+
+      '<div class="ib-hint">Enter — отправить · Shift+Enter — новая строка · ↑ — исправить своё последнее'+(canFile?' · файл можно перетащить или вставить Ctrl+V':'')+'</div></div>';
     const ta=$('#ibText'); ta.value=IB.drafts[t.id]||'';
     const fit=()=>{ ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight+2,160)+'px'; };
-    ta.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); ibSend(); } if(e.key==='Escape'&&window.innerWidth<=760) $('#ibBack').click(); };
-    ta.oninput=()=>{ IB.drafts[t.id]=ta.value; fit(); };
+    ta.onkeydown=e=>{
+      if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); ibSend(); return; }
+      if(e.key==='Escape'){ if(IB.reply||IB.edit){ ibBarCancel(); return; } if(window.innerWidth<=760) $('#ibBack').click(); return; }
+      if(e.key==='ArrowUp'&&!ta.value&&!IB.pend.length&&ibCan(t,'edit')){ const m=IB.msgs.slice().reverse().find(x=>(team?(x.who||'')===ME:x.dir==='out')&&x.text&&!(x.att||[]).length&&!x.gone); if(m){ e.preventDefault(); ibEditStart(m); } } };
+    ta.oninput=()=>{ if(!IB.edit) IB.drafts[t.id]=ta.value; fit(); };
+    ta.onpaste=e=>{ const fs=[...((e.clipboardData&&e.clipboardData.files)||[])]; if(fs.length){ e.preventDefault(); ibAddFiles(fs); } };
     $('#ibGo').onclick=ibSend;
+    const cl=$('#ibClip'); if(cl) cl.onclick=()=>pickFiles(fs=>ibAddFiles(fs));
     const og=$('#ibOffGo'); if(og) og.onclick=()=>{ VIEW='settings'; SET_TAB='channels'; render(); };
     $$('[data-iq]').forEach(b=>b.onclick=()=>{ const nm=String(t.name||'').trim().split(/\s+/)[0]; const v=IB_QUICK[+b.dataset.iq][1].replace('{hi}',/^[А-ЯЁA-Z][а-яёa-z-]+$/.test(nm)?nm+', добрый день!':'Добрый день!'); ta.value=ta.value?ta.value.replace(/\s+$/,'')+'\n'+v:v; IB.drafts[t.id]=ta.value; fit(); ta.focus(); });
-    ibDrawHead(); ibDrawMsgs(); fit();
+    // перетаскивание файлов в чат
+    const drop=$('#ibDrop'); let dn=0;
+    box.ondragenter=e=>{ if(!canFile||![...(e.dataTransfer.types||[])].includes('Files')) return; e.preventDefault(); dn++; drop.classList.add('on'); };
+    box.ondragover=e=>{ if(canFile&&[...(e.dataTransfer.types||[])].includes('Files')) e.preventDefault(); };
+    box.ondragleave=()=>{ dn=Math.max(0,dn-1); if(!dn) drop.classList.remove('on'); };
+    box.ondrop=e=>{ dn=0; drop.classList.remove('on'); if(!canFile||!e.dataTransfer.files.length) return; e.preventDefault(); ibAddFiles(e.dataTransfer.files); };
+    // поиск по переписке
+    const sq=$('#ibSQ'); sq.oninput=()=>{ IB.sq=sq.value; ibSearchRun(); };
+    sq.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); ibSearchRun(e.shiftKey?-1:1); } if(e.key==='Escape') ibSearchToggle(false); };
+    $('#ibSU').onclick=()=>ibSearchRun(-1); $('#ibSD').onclick=()=>ibSearchRun(1); $('#ibSX').onclick=()=>ibSearchToggle(false);
+    // кнопка «вниз» и ответ на выделенный текст
+    const mb=$('#ibMsgs');
+    mb.onscroll=()=>{ const far=mb.scrollHeight-mb.scrollTop-mb.clientHeight>300; $('#ibJump').classList.toggle('on',far); if(!far&&IB.below){ IB.below=0; ibJumpDraw(); } const sr=$('#ibSelR'); if(sr) sr.remove(); };
+    $('#ibJump').onclick=()=>{ mb.scrollTo({top:mb.scrollHeight,behavior:'smooth'}); IB.below=0; ibJumpDraw(); };
+    mb.addEventListener('mouseup',()=>setTimeout(ibSelReply,0));
+    ibDrawHead(); ibDrawMsgs(); ibBar(); ibPendDraw(); fit();
     if(window.innerWidth>760) ta.focus({preventScroll:true});
   }
+  document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'&&VIEW==='inbox'&&IB.cur&&$('#ibS')){ e.preventDefault(); ibSearchToggle(true); } });
+  function ibJumpDraw(){ const b=$('#ibJump b'); if(b) b.textContent=IB.below?String(IB.below):''; }
+  // выделили кусок текста в сообщении — кнопка «Ответить на выделенное»
+  function ibSelReply(){ const old=$('#ibSelR'); const sel=window.getSelection(), s=sel?String(sel).trim():''; const mb=$('#ibMsgs');
+    if(!s||!sel.rangeCount||!mb){ if(old) old.remove(); return; }
+    const r=sel.getRangeAt(0), node=r.commonAncestorContainer, el=node.nodeType===1?node:node.parentElement, row=el&&el.closest('.ib-m');
+    if(!row||!mb.contains(row)){ if(old) old.remove(); return; }
+    const rect=r.getBoundingClientRect(); const b=old||document.createElement('button'); b.id='ibSelR'; b.className='ib-selr'; b.innerHTML=ICO.reply+' Ответить на выделенное';
+    if(!old) document.body.appendChild(b);
+    b.style.left=Math.max(8,Math.min(window.innerWidth-230,rect.left+rect.width/2-110))+'px'; b.style.top=Math.max(8,rect.top-42)+'px';
+    b.onmousedown=e=>e.preventDefault();
+    b.onclick=()=>{ const m=ibMsgById(row.dataset.mid); b.remove(); if(m) ibReplyTo(m,s.slice(0,300)); sel.removeAllRanges(); };
+    setTimeout(()=>document.addEventListener('mousedown',function f(e){ if(e.target!==b){ b.remove(); document.removeEventListener('mousedown',f,true); } },true),0); }
+
   function ibDrawHead(){
     const t=IB.thread, c=IBCH[t.ch]||{t:t.ch,c:'#888'}, m=t.meta||{}; const h=$('#ibH'); if(!h) return;
     const ext=(t.ch==='vk'&&m.url)||(t.ch==='avito'&&m.itemUrl)||(t.ch==='tg'&&m.username&&'https://t.me/'+m.username)||(t.ch==='mail'&&'mailto:'+t.peer)||'';
-    const sub=[t.ch==='mail'?t.peer:(m.username?'@'+m.username:''),m.phone||'',m.item?'📌 '+m.item:''].filter(Boolean).map(esc).join(' · ');
-    h.innerHTML='<button class="ic-btn ib-back" id="ibBack" title="К списку">←</button>'+ibAv(t)+'<div class="ib-hb"><div class="ib-hn">'+esc(t.name||t.peer)+'</div><div class="ib-hs"><span class="ib-ch" style="color:'+c.c+'">● '+esc(c.t)+'</span>'+(sub?' · '+sub:'')+'</div></div>'+
+    const sub=[t.ch==='mail'?t.peer:(m.username?'@'+m.username:''),m.group&&m.count?m.count+' участн.':'',m.phone||'',m.item?'📌 '+m.item:''].filter(Boolean).map(esc).join(' · ');
+    const pin=ibPinned(t);
+    h.innerHTML='<button class="ic-btn ib-back" id="ibBack" title="К списку">←</button>'+ibAv(t)+'<div class="ib-hb"><div class="ib-hn">'+esc(t.name||t.peer)+'</div><div class="ib-hs"><span class="ib-ch" style="color:'+c.c+'">● '+esc(c.t)+(m.group?' · беседа':'')+'</span>'+(sub?' · '+sub:'')+'</div></div>'+
+      '<button class="ib-hbtn'+(IB.sOn?' on':'')+'" id="ibSrch" title="Поиск в переписке (Ctrl+F)">'+ICO.search+'</button>'+
+      '<button class="ib-hbtn'+(pin?' on':'')+'" id="ibPin" title="'+(pin?'Открепить':'Закрепить вверху списка')+'">'+ICO.pin+'</button>'+
       (ext?'<a class="ib-hbtn" href="'+esc(ext)+'" target="_blank" rel="noopener" title="Открыть в '+esc(c.t)+'">↗</a>':'')+
-      (t.ch==='team'?'<button class="ib-hbtn" id="ibTeamEd" title="Переименовать или удалить группу">✎</button>':'<button class="ib-hbtn'+(t.kind==='supplier'?' on':'')+'" id="ibSup" title="'+(t.kind==='supplier'?'Это поставщик — вернуть в «С клиентами»':'Это поставщик — перенести в «Поставщики»')+'">🏭</button>'+
+      (t.ch==='team'?'<button class="ib-hbtn" id="ibTeamEd" title="Переименовать или удалить группу">✎</button>':(m.group&&t.kind==='team'?'':'<button class="ib-hbtn'+(t.kind==='supplier'?' on':'')+'" id="ibSup" title="'+(t.kind==='supplier'?'Это поставщик — вернуть в «С клиентами»':'Это поставщик — перенести в «Поставщики»')+'">🏭</button>')+
       '<button class="ib-hbtn'+(IB.info?' on':'')+'" id="ibInfoT" title="Карточка: лид, сделка, клиент">ℹ</button>');
-    $('#ibBack').onclick=()=>{ if($('#ibText')) IB.drafts[t.id]=$('#ibText').value; IB.cur=null; IB.thread=null; inboxView(); };
+    $('#ibBack').onclick=()=>{ if($('#ibText')&&!IB.edit) IB.drafts[t.id]=$('#ibText').value; IB.cur=null; IB.thread=null; inboxView(); };
+    $('#ibSrch').onclick=()=>ibSearchToggle();
+    $('#ibPin').onclick=async()=>{ const on=!ibPinned(t); const j=await ibApi('link',{tid:t.id,pin:on,who:ME||'—'}).catch(()=>({})); if(!j.ok&&!DEMO){ toast('Не получилось'); return; }
+      t.pinBy=Object.assign({},t.pinBy); if(on) t.pinBy[ME||'—']=Date.now(); else delete t.pinBy[ME||'—']; const tt=IB.threads.find(x=>x.id===t.id); if(tt) tt.pinBy=t.pinBy; toast(on?'Чат закреплён вверху списка':'Чат откреплён'); ibDrawHead(); ibDrawList(true); };
     { const ed=$('#ibTeamEd'); if(ed) ed.onclick=()=>ibTeamEdit(t);
       const sp=$('#ibSup'); if(sp) sp.onclick=async()=>{ const k=t.kind==='supplier'?'':'supplier'; const j=await ibApi('link',{tid:t.id,kind:k}); if(!j.ok&&!DEMO){toast('Не получилось');return;}
         t.kind=k||undefined; const tt=IB.threads.find(x=>x.id===t.id); if(tt) tt.kind=t.kind; toast(k?'Перенесено в «Поставщики»':'Возвращено в «С клиентами»'); IB.sec=k?'sup':'cl'; inboxView(); }; }
     if(!$('#ibInfoT')) return;
     $('#ibInfoT').onclick=()=>{ if(window.innerWidth<=760){ $('#ibx').classList.add('info-m'); return; } IB.info=!IB.info; ls.set('riks_ibinfo',IB.info); $('#ibx').classList.toggle('info-on',IB.info); ibDrawHead(); };
   }
+
+  // одно сообщение
+  function ibMsgHtml(m,o){
+    const mine=o.team?(m.who||'')===ME:m.dir==='out';
+    const att=(m.att||[]).map((a,ai)=>[a,ai]);
+    const imgs=att.filter(([a])=>ibIsImg(a)), voices=att.filter(([a])=>!ibIsImg(a)&&ibIsAudio(a)), vids=att.filter(([a])=>!ibIsImg(a)&&!ibIsAudio(a)&&ibIsVideo(a));
+    const docs=att.filter(x=>!imgs.includes(x)&&!voices.includes(x)&&!vids.includes(x));
+    const onlyImg=imgs.length&&!m.text&&!docs.length&&!voices.length&&!vids.length&&!m.reply;
+    const who=(o.team||o.grp)&&!mine&&!o.cont?'<div class="ib-who" style="color:'+ibNameCol(m.who||'')+'">'+esc(m.who||'—')+'</div>':'';
+    const q=m.reply?'<button class="ib-q" data-q="'+esc(m.reply.id||m.reply.extId||'')+'" title="Показать сообщение"><b>'+esc(m.reply.who||'')+'</b><span>'+esc(m.reply.text||'')+'</span></button>':'';
+    const grid=imgs.length?'<div class="ib-imgs n'+Math.min(imgs.length,4)+'">'+imgs.map(([a,ai])=>'<button class="ib-img" data-ai="'+ai+'" title="'+esc(a.name||'фото')+'"><img alt="" loading="lazy" '+(a.link?'src="'+esc(a.link)+'"':'data-path="'+esc(a.path)+'"')+'></button>').join('')+'</div>':'';
+    const vo=voices.map(([a,ai])=>{ const d=a.dur?(a.dur>1000?a.dur/1000:a.dur):0; return '<div class="ib-voice" data-ai="'+ai+'"><button class="vp" title="Слушать">'+ICO.play+'</button><div class="vw" title="Перемотать">'+ibBars(m.id+ai)+'</div><div class="vm"><span class="vt">'+(d?ibDur(d):(a.voice?'голосовое':esc(String(a.name||'аудио').slice(0,18))))+'</span><button class="vs" title="Скорость">'+(IB.rate||1)+'×</button></div></div>'; }).join('');
+    const vi=vids.map(([a,ai])=>'<div class="ib-vid" data-ai="'+ai+'"><button><span>'+ICO.play+'</span>'+esc(a.name||'видео')+(a.size?'<small>'+fsize(a.size)+'</small>':'')+'</button></div>').join('');
+    const dc=docs.map(([a,ai])=>'<button class="ib-att" data-ai="'+ai+'"><span class="ib-att-ic">'+(/pdf/i.test((a.type||'')+(a.name||''))?'📕':/^audio\//.test(a.type||'')?'🎤':'📎')+'</span><span class="ib-att-n">'+esc(a.name||'файл')+(a.size?'<small>'+fsize(a.size)+'</small>':'')+'</span></button>').join('');
+    const keys=[...new Set([...Object.keys(m.xreacts||{}),...Object.keys(m.reacts||{})])];
+    const rx=keys.length?'<div class="ib-rx">'+keys.map(e=>{ const ws=(m.reacts||{})[e]||[]; const n=Math.max((m.xreacts||{})[e]||0,ws.length); return '<button data-e="'+esc(e)+'" class="'+(ws.includes(ME||'Сотрудник')?'me':'')+'" title="'+esc(ws.join(', ')||'собеседник')+'">'+e+(n>1?'<small>'+n+'</small>':'')+'</button>'; }).join('')+'</div>':'';
+    const read=o.ticks&&o.t.peerRead&&m.ts<=o.t.peerRead;
+    const tick=mine&&!o.team&&(m.extId||o.t.mock)?'<span class="ib-tk'+(read?' rd':'')+'" title="'+(read?'Прочитано':'Доставлено')+'">'+(read?ICO.t2:ICO.t1)+'</span>':'';
+    const meta='<div class="ib-mt">'+(m.edited?'<i>изменено</i>':'')+'<span>'+(m.dir==='out'&&m.who&&!o.team?esc(m.who)+' · ':'')+new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'})+'</span>'+tick+'</div>';
+    const act='<div class="ib-act">'+(ibCan(o.t,'reply')||o.team?'<button data-act="reply" title="Ответить">'+ICO.reply+'</button>':'')+'<button data-act="react" title="Реакция">'+ICO.smile+'</button><button data-act="more" title="Ещё: переслать, копировать, изменить, удалить">'+ICO.more+'</button></div>';
+    return '<div class="ib-m '+(mine?'out':'in')+(o.cont?' cont':'')+(m.gone?' gone':'')+'" data-mid="'+esc(m.id)+'"><div class="ib-bw"><div class="ib-b'+(onlyImg?' only-img':'')+'">'+who+q+grid+vo+vi+dc+
+      (m.gone?'<div class="ib-gone">удалено собеседником</div>':'')+(m.text?'<div class="ib-t">'+linkify(esc(m.text))+'</div>':'')+meta+'</div>'+rx+'</div>'+act+'</div>';
+  }
   function ibDrawMsgs(){
-    const mb=$('#ibMsgs'); if(!mb) return;
-    const sig=IB.thread.id+'|'+IB.msgs.length+'|'+(IB.msgs.length?IB.msgs[IB.msgs.length-1].id:'');
+    const mb=$('#ibMsgs'); if(!mb) return; const t=IB.thread;
+    const sig=t.id+'|'+(t.peerRead||'')+'|'+IB.msgs.map(m=>m.id+(m.edited?'e':'')+(m.gone?'g':'')+(m.text||'').length+(m.reacts||m.xreacts?JSON.stringify([m.reacts,m.xreacts]):'')).join(',');
     if(sig===IB.msgSig) return;
-    const first=!IB.msgSig, atBottom=mb.scrollHeight-mb.scrollTop-mb.clientHeight<120; IB.msgSig=sig;
+    const first=!IB.msgSig, atBottom=mb.scrollHeight-mb.scrollTop-mb.clientHeight<120, prevN=IB.msgN||0; IB.msgSig=sig; IB.msgN=IB.msgs.length;
     // где начинаются непрочитанные: последние N входящих
     let markAt=-1; if(IB.unreadMark){ let n=IB.unreadMark; for(let i=IB.msgs.length-1;i>=0;i--){ if(IB.msgs[i].dir==='in'){ n--; if(n===0){ markAt=i; break; } } } }
+    const team=t.ch==='team', grp=!!(t.meta&&t.meta.group), ticks=ibCan(t,'ticks')&&!grp;
     let lastDay='', prev=null; const out=[];
     IB.msgs.forEach((m,i)=>{ const d=ibDay(m.ts); if(d!==lastDay){ out.push('<div class="ib-day"><span>'+d+'</span></div>'); lastDay=d; prev=null; }
       if(i===markAt) out.push('<div class="ib-new" id="ibNew"><span>Новые сообщения</span></div>');
-      const team=IB.thread.ch==='team', grp=!!(IB.thread.meta&&IB.thread.meta.group), mine=team?(m.who||'')===ME:m.dir==='out';
-      const cont=prev&&prev.dir===m.dir&&(prev.who||'')===(m.who||'')&&(new Date(m.ts)-new Date(prev.ts))<5*60e3; prev=m;
-      const imgs=(m.att||[]).map((a,ai)=>[a,ai]).filter(([a])=>ibIsImg(a)), docs=(m.att||[]).map((a,ai)=>[a,ai]).filter(([a])=>!ibIsImg(a));
-      out.push('<div class="ib-m '+(mine?'out':'in')+(cont?' cont':'')+'"><div class="ib-b'+(imgs.length&&!m.text&&!docs.length?' only-img':'')+'">'+((team||grp)&&!mine&&!cont?'<div class="ib-who">'+esc(m.who||'—')+'</div>':'')+
-        imgs.map(([a,ai])=>'<button class="ib-img" data-mid="'+esc(m.id)+'" data-ai="'+ai+'" title="'+esc(a.name||'фото')+'"><img alt="" loading="lazy" '+(a.link?'src="'+esc(a.link)+'"':'data-path="'+esc(a.path)+'"')+'></button>').join('')+
-        (m.text?'<div class="ib-t">'+linkify(esc(m.text))+'</div>':'')+
-        docs.map(([a,ai])=>'<button class="ib-att" data-mid="'+esc(m.id)+'" data-ai="'+ai+'"><span class="ib-att-ic">'+(/^audio\//.test(a.type||'')?'🎤':/pdf/i.test((a.type||'')+(a.name||''))?'📕':'📎')+'</span><span class="ib-att-n">'+esc(a.name||'файл')+(a.size?'<small>'+fsize(a.size)+'</small>':'')+'</span></button>').join('')+
-        '<div class="ib-mt">'+(m.dir==='out'&&m.who&&!team?esc(m.who)+' · ':'')+new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'})+'</div></div></div>'); });
+      const cont=!!prev&&prev.dir===m.dir&&(prev.who||'')===(m.who||'')&&(new Date(m.ts)-new Date(prev.ts))<5*60e3; prev=m;
+      out.push(ibMsgHtml(m,{team,grp,cont,ticks,t})); });
     const keep=mb.scrollTop;
-    mb.innerHTML=IB.msgs.length?out.join(''):'<div class="ib-empty">Сообщений пока нет</div>';
-    $$('.ib-att,.ib-img',mb).forEach(b=>b.onclick=()=>{ const m=IB.msgs.find(x=>x.id===b.dataset.mid); const a=m&&m.att[+b.dataset.ai]; if(a) openFile(a.path?{path:a.path,name:a.name}:{link:a.link,name:a.name}); });
+    mb.innerHTML=IB.msgs.length?out.join(''):'<div class="ib-empty">Сообщений пока нет — напишите первым</div>';
+    const attOf=el=>{ const m=ibMsgById(el.closest('.ib-m').dataset.mid); return m&&[m,m.att[+el.dataset.ai]]; };
+    $$('.ib-img',mb).forEach(b=>b.onclick=e=>{ e.stopPropagation(); const r=attOf(b); if(r&&r[1]) ibLightbox(r[0].id,+b.dataset.ai); });
+    $$('.ib-att',mb).forEach(b=>b.onclick=e=>{ e.stopPropagation(); const r=attOf(b); const a=r&&r[1]; if(a) openFile(a.path?{path:a.path,name:a.name}:{link:a.link,name:a.name}); });
+    $$('.ib-vid button',mb).forEach(b=>b.onclick=async e=>{ e.stopPropagation(); const box=b.parentElement, r=attOf(box); if(!r||!r[1]) return; b.disabled=true; const src=await ibUrl(r[1]); if(!src){ b.disabled=false; toast('Не удалось открыть видео'); return; } box.innerHTML='<video controls autoplay playsinline src="'+esc(src)+'"></video>'; });
+    $$('.ib-voice',mb).forEach(v=>{ v.querySelector('.vp').onclick=e=>{ e.stopPropagation(); ibVoice(v); };
+      v.querySelector('.vw').onclick=e=>{ e.stopPropagation(); if(AUD.box!==v||!AUD.el||!AUD.el.duration){ ibVoice(v); return; } const r=e.currentTarget.getBoundingClientRect(); AUD.el.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*AUD.el.duration; };
+      v.querySelector('.vs').onclick=e=>{ e.stopPropagation(); IB.rate=IB.rate===1.5?2:IB.rate===2?1:1.5; ls.set('riks_ibrate',IB.rate); if(AUD.el) AUD.el.playbackRate=IB.rate; $$('.ib-voice .vs',mb).forEach(x=>x.textContent=IB.rate+'×'); }; });
+    $$('[data-act]',mb).forEach(b=>b.onclick=e=>{ e.stopPropagation(); const m=ibMsgById(b.closest('.ib-m').dataset.mid); if(!m) return; const k=b.dataset.act;
+      if(k==='reply') ibReplyTo(m); else if(k==='react') ibReactPick(b,m); else ibMore(b,m); });
+    $$('.ib-rx button',mb).forEach(b=>b.onclick=e=>{ e.stopPropagation(); const m=ibMsgById(b.closest('.ib-m').dataset.mid); if(m) ibReact(m,b.dataset.e); });
+    $$('.ib-q',mb).forEach(q=>q.onclick=e=>{ e.stopPropagation(); ibJumpTo(q.dataset.q); });
+    // телефон: нажатие на сообщение показывает кнопки действий
+    $$('.ib-b',mb).forEach(b=>b.addEventListener('click',e=>{ if(!window.matchMedia('(hover:none)').matches||e.target.closest('button,a,video')) return; const row=b.closest('.ib-m'), was=row.classList.contains('act-on'); $$('.ib-m.act-on',mb).forEach(x=>x.classList.remove('act-on')); if(!was) row.classList.add('act-on'); }));
     ibLoadImgs(mb);
+    // голосовое, которое сейчас играет, — продолжаем показывать в новой разметке
+    if(AUD.el&&AUD.key){ const [mid,ai]=AUD.key.split('/'); const nb=mb.querySelector('.ib-m[data-mid="'+mid+'"] .ib-voice[data-ai="'+ai+'"]'); AUD.box=nb||null; if(nb){ ibVoiceUi(nb,!AUD.el.paused); ibVoiceProg(nb,AUD.el); } }
     const nw=$('#ibNew');
     if(first&&nw) mb.scrollTop=Math.max(0,nw.offsetTop-60);
     else if(first||atBottom) mb.scrollTop=mb.scrollHeight;
-    else mb.scrollTop=keep;
+    else { mb.scrollTop=keep; if(IB.msgs.length>prevN){ IB.below=(IB.below||0)+IB.msgs.slice(prevN).filter(m=>team?(m.who||'')!==ME:m.dir==='in').length; ibJumpDraw(); } }
     // картинки догружаются — держим низ, если были внизу
     if(first||atBottom) $$('img',mb).forEach(im=>{ if(!im.complete) im.addEventListener('load',()=>{ if(!nw||!first) mb.scrollTop=mb.scrollHeight; },{once:true}); });
+    if(IB.sq) ibSearchRun(0);
   }
+
+  // голосовые: плеер прямо в сообщении
+  const AUD={el:null,box:null,key:''};
+  async function ibVoice(box){
+    const row=box.closest('.ib-m'), key=row.dataset.mid+'/'+box.dataset.ai;
+    if(AUD.el&&AUD.key===key){ if(AUD.el.paused) AUD.el.play().catch(()=>{}); else AUD.el.pause(); return; }
+    if(AUD.el){ AUD.el.pause(); ibVoiceUi(AUD.box,false); ibVoiceProg(AUD.box,AUD.el,0); }
+    const m=ibMsgById(row.dataset.mid), a=m&&m.att[+box.dataset.ai]; if(!a) return;
+    box.classList.add('load'); const src=await ibUrl(a); box.classList.remove('load');
+    if(!src){ toast('Не удалось загрузить голосовое'); return; }
+    const el=new Audio(src); el.playbackRate=IB.rate||1; AUD.el=el; AUD.box=box; AUD.key=key;
+    el.ontimeupdate=()=>ibVoiceProg(AUD.box,el); el.onplay=()=>ibVoiceUi(AUD.box,true); el.onpause=()=>ibVoiceUi(AUD.box,false);
+    el.onended=()=>{ ibVoiceUi(AUD.box,false); ibVoiceProg(AUD.box,el,0); AUD.el=null; AUD.key=''; };
+    el.onerror=()=>{ toast('Браузер не смог воспроизвести этот файл — откройте его: ⋯ → Скачать'); ibVoiceUi(AUD.box,false); AUD.el=null; AUD.key=''; };
+    el.play().catch(()=>{});
+  }
+  function ibVoiceUi(box,on){ if(!box) return; box.classList.toggle('play',on); const b=box.querySelector('.vp'); if(b) b.innerHTML=on?ICO.pause:ICO.play; }
+  function ibVoiceProg(box,el,force){ if(!box) return; const p=force!=null?force:(el.duration?el.currentTime/el.duration:0); const bars=box.querySelectorAll('.vw i'), n=Math.round(p*bars.length); bars.forEach((b,i)=>b.classList.toggle('on',i<n));
+    const t=box.querySelector('.vt'); if(t&&isFinite(el.duration)&&el.duration) t.textContent=force===0?ibDur(el.duration):ibDur(el.currentTime)+' / '+ibDur(el.duration); }
+
+  // просмотр фото: на весь экран, стрелками — по всем фото переписки
+  function ibLightbox(mid,ai){
+    const list=[]; IB.msgs.forEach(m=>(m.att||[]).forEach((a,i)=>{ if(ibIsImg(a)) list.push({m,a,i}); }));
+    let k=list.findIndex(x=>x.m.id===mid&&x.i===ai); if(k<0) k=0; if(!list.length) return;
+    let lb=$('#ibLb'); if(!lb){ lb=document.createElement('div'); lb.id='ibLb'; lb.className='ib-lb'; document.body.appendChild(lb); }
+    const go=d=>{ k=(k+d+list.length)%list.length; show(); };
+    const close=()=>{ lb.classList.remove('on'); lb.innerHTML=''; document.removeEventListener('keydown',key,true); };
+    const key=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } else if(e.key==='ArrowLeft'&&list.length>1) go(-1); else if(e.key==='ArrowRight'&&list.length>1) go(1); };
+    const show=async()=>{ const x=list[k];
+      lb.innerHTML='<div class="lb-top"><span>'+(list.length>1?(k+1)+' из '+list.length+' · ':'')+esc(x.m.dir==='in'?(x.m.who||IB.thread.name||''):(x.m.who||'Вы'))+' · '+esc(ibDay(x.m.ts))+'</span><button data-lb="dl" title="Скачать">⤓</button><button data-lb="x" title="Закрыть (Esc)">✕</button></div>'+
+        (list.length>1?'<button class="lb-nav l" data-lb="p" title="Предыдущее (←)">‹</button><button class="lb-nav r" data-lb="n" title="Следующее (→)">›</button>':'')+'<img alt="" class="lb-img">';
+      $$('[data-lb]',lb).forEach(b=>b.onclick=e=>{ e.stopPropagation(); const v=b.dataset.lb; if(v==='x') close(); else if(v==='p') go(-1); else if(v==='n') go(1); else openFile(x.a.path?{path:x.a.path,name:x.a.name}:{link:x.a.link,name:x.a.name}); });
+      const src=await ibUrl(x.a); const im=lb.querySelector('.lb-img'); if(im&&list[k]===x) im.src=src; };
+    lb.onclick=e=>{ if(e.target===lb) close(); };
+    document.addEventListener('keydown',key,true); lb.classList.add('on'); show();
+  }
+
+  // ответ, правка, реакции, пересылка, удаление
+  function ibReplyTo(m,quote){ IB.edit=null; IB.reply={id:m.id,who:m.dir==='in'?(m.who||IB.thread.name||'Клиент'):(m.who||'Вы'),text:quote||m.text||((m.att||[]).length?'📎 '+(m.att[0].name||'вложение'):''),quote:quote||''}; ibBar(); const ta=$('#ibText'); if(ta) ta.focus(); }
+  function ibEditStart(m){ const ta=$('#ibText'); if(!ta) return; IB.reply=null; IB.edit={id:m.id,was:ta.value}; ta.value=m.text||''; ibBar(); ta.dispatchEvent(new Event('input')); ta.focus(); }
+  function ibBar(){ const b=$('#ibBar'); if(!b) return;
+    const x=IB.edit?{ic:'✎',h:'Исправление сообщения',t:(ibMsgById(IB.edit.id)||{}).text||''}:IB.reply?{ic:ICO.reply,h:'Ответ: '+IB.reply.who,t:(IB.reply.quote?'«'+IB.reply.quote+'»':IB.reply.text)}:null;
+    b.innerHTML=x?'<div class="ib-bar-in"><span class="ic">'+x.ic+'</span><div class="bt"><b>'+esc(x.h)+'</b><span>'+esc(String(x.t).slice(0,200))+'</span></div><button id="ibBarX" title="Отменить (Esc)">✕</button></div>':'';
+    const xb=$('#ibBarX'); if(xb) xb.onclick=ibBarCancel; }
+  function ibBarCancel(){ if(IB.edit){ const ta=$('#ibText'); if(ta){ ta.value=IB.edit.was||''; IB.edit=null; ta.dispatchEvent(new Event('input')); } } IB.edit=null; IB.reply=null; ibBar(); }
+  function ibReactPick(anchor,m){ ibPop(anchor,'<div class="ib-emo">'+IB_EMO.map(e=>'<button data-e="'+e+'">'+e+'</button>').join('')+'</div>',p=>$$('[data-e]',p).forEach(b=>b.onclick=()=>{ ibPopClose(); ibReact(m,b.dataset.e); })); }
+  async function ibReact(m,e){ const who=ME||'Сотрудник';
+    const rs=Object.assign({},m.reacts||{}), had=(rs[e]||[]).includes(who); for(const k of Object.keys(rs)){ rs[k]=rs[k].filter(x=>x!==who); if(!rs[k].length) delete rs[k]; } if(!had) rs[e]=(rs[e]||[]).concat(who);
+    m.reacts=rs; ibDrawMsgs();
+    const j=await ibApi('react',{tid:IB.cur,mid:m.id,emoji:e,who}).catch(()=>({})); if(j.warn) toast(j.warn); else if(!j.ok&&!DEMO) toast('Реакция не сохранилась'); }
+  function ibMore(anchor,m){ const t=IB.thread, own=t.ch==='team'?(m.who||'')===ME:m.dir==='out';
+    const items=[ibCan(t,'reply')||t.ch==='team'?['reply',ICO.reply,'Ответить']:null,['fwd','↪','Переслать'],m.text?['copy','⧉','Копировать текст']:null,(m.att||[]).length?['dl','⤓','Скачать вложение']:null,
+      own&&ibCan(t,'edit')&&m.text&&!(m.att||[]).length&&!m.gone?['edit','✎','Изменить']:null,own&&ibCan(t,'del')&&!m.gone?['del','🗑','Удалить'+(t.ch==='team'||t.mock?'':' у всех')]:null].filter(Boolean);
+    ibPop(anchor,'<div class="ib-menu">'+items.map(x=>'<button data-m="'+x[0]+'"'+(x[0]==='del'?' class="bad"':'')+'><span>'+x[1]+'</span>'+esc(x[2])+'</button>').join('')+'</div>',p=>$$('[data-m]',p).forEach(b=>b.onclick=()=>{ ibPopClose(); const k=b.dataset.m;
+      if(k==='reply') ibReplyTo(m); else if(k==='fwd') ibForward(m); else if(k==='copy'){ try{ navigator.clipboard.writeText(m.text); toast('Текст скопирован'); }catch(e){} }
+      else if(k==='dl') (m.att||[]).forEach(a=>openFile(a.path?{path:a.path,name:a.name}:{link:a.link,name:a.name}));
+      else if(k==='edit') ibEditStart(m); else if(k==='del') ibDelete(m); })); }
+  async function ibDelete(m){ const t=IB.thread; if(!confirm(t.ch==='team'||t.mock?'Удалить сообщение?':'Удалить сообщение у всех — и у собеседника тоже?')) return;
+    const j=await ibApi('del',{tid:IB.cur,mid:m.id}).catch(e=>({error:String(e)})); if(!j.ok&&!DEMO){ toast('Не удалилось: '+(j.error||'')); return; }
+    IB.msgs=IB.msgs.filter(x=>x.id!==m.id); ibDrawMsgs(); toast('Сообщение удалено'); }
+  function ibForward(m){ const cand=IB.threads.filter(x=>x.id!==IB.cur);
+    dialog('Переслать сообщение','<div class="fwd-prev">'+esc((m.text||'').slice(0,240)||('📎 '+(((m.att||[])[0]||{}).name||'вложение')))+'</div><input class="inp" id="fwQ" placeholder="Кому: начните вводить имя или название беседы"><div class="ibc-l" id="fwL"></div>',{noSave:true});
+    const draw=()=>{ const q=$('#fwQ').value.trim().toLowerCase();
+      const l=cand.filter(x=>!q||String(x.name||x.peer||'').toLowerCase().includes(q)).sort((a,b)=>(ibSecOf(b)==='team')-(ibSecOf(a)==='team')||String(b.ts||'').localeCompare(String(a.ts||''))).slice(0,60);
+      $('#fwL').innerHTML=l.map(x=>'<button class="ibc" data-to="'+esc(x.id)+'"><b>'+esc(x.name||x.peer)+'</b><span>'+esc((IBCH[x.ch]||{t:x.ch}).t)+(ibSecOf(x)==='team'?' · свои':ibSecOf(x)==='sup'?' · поставщик':'')+'</span></button>').join('')||'<div class="empty">Никого не нашли</div>';
+      $$('#fwL [data-to]').forEach(b=>b.onclick=async()=>{ b.disabled=true; const j=await ibApi('forward',{tid:IB.cur,mid:m.id,to:b.dataset.to,who:ME}).catch(e=>({error:String(e)}));
+        if(!j.ok&&!DEMO){ toast('Не переслалось: '+(j.error||'')); b.disabled=false; return; } closeDialog(); toast('Переслано'); ibLoad().then(()=>ibDrawList(true)); }); };
+    $('#fwQ').oninput=draw; draw(); setTimeout(()=>{ const i=$('#fwQ'); if(i) i.focus(); },50); }
+  function ibJumpTo(key){ const m=IB.msgs.find(x=>x.id===key||(x.extId&&x.extId===key)); const mb=$('#ibMsgs'); const el=m&&mb&&mb.querySelector('.ib-m[data-mid="'+m.id+'"]');
+    if(!el){ toast('Это сообщение старше загруженной переписки'); return; } el.scrollIntoView({block:'center',behavior:'smooth'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+
+  // поиск по переписке
+  function ibSearchToggle(on){ IB.sOn=on!=null?on:!IB.sOn; const s=$('#ibS'); if(!s) return; s.classList.toggle('on',IB.sOn); const b=$('#ibSrch'); if(b) b.classList.toggle('on',IB.sOn);
+    if(IB.sOn){ const i=$('#ibSQ'); i.focus(); i.select(); } else { IB.sq=''; $('#ibSQ').value=''; ibSearchRun(); const ta=$('#ibText'); if(ta) ta.focus(); } }
+  function ibSearchRun(dir){ const mb=$('#ibMsgs'); if(!mb) return; const q=(IB.sq||'').trim().toLowerCase();
+    if(!dir){ const old=IB.hits[IB.hi]; IB.hits=q?IB.msgs.filter(m=>(m.text||'').toLowerCase().includes(q)||(m.att||[]).some(a=>String(a.name||'').toLowerCase().includes(q))).map(m=>m.id):[]; const k=IB.hits.indexOf(old); IB.hi=dir===0&&k>=0?k:IB.hits.length-1; }
+    else if(IB.hits.length) IB.hi=(IB.hi+dir+IB.hits.length)%IB.hits.length;
+    $$('.ib-m.hit,.ib-m.cur',mb).forEach(x=>x.classList.remove('hit','cur'));
+    IB.hits.forEach(id=>{ const el=mb.querySelector('.ib-m[data-mid="'+id+'"]'); if(el) el.classList.add('hit'); });
+    const el=IB.hits.length?mb.querySelector('.ib-m[data-mid="'+IB.hits[IB.hi]+'"]'):null;
+    if(el){ el.classList.add('cur'); if(dir!==0) el.scrollIntoView({block:'center',behavior:'smooth'}); }
+    const c=$('#ibSC'); if(c) c.textContent=q?(IB.hits.length?(IB.hi+1)+' из '+IB.hits.length:'не найдено'):''; }
+
+  // файлы к сообщению: скрепка, перетаскивание, Ctrl+V
+  async function ibAddFiles(list){ const t=IB.thread; if(!t) return;
+    if(!ibCan(t,'file')){ toast((IBCH[t.ch]||{t:t.ch}).t+': файлы из CRM не отправляются'); return; }
+    if(DEMO){ toast('Демо: файлы не отправляются'); return; }
+    if(!(await filesReady())){ toast('Хранилище файлов недоступно — обновите страницу'); return; }
+    for(const f of [...list].slice(0,10)){
+      if(f.size>50*1048576){ toast('«'+f.name+'» больше 50 МБ — мессенджеры такие не принимают'); continue; }
+      const name=f.name&&f.name!=='image.png'?f.name:'скриншот-'+new Date().toLocaleTimeString('ru-RU').replace(/:/g,'-')+'.png';
+      const p={k:genId(),name,size:f.size,type:f.type||'',st:'up',pct:0,thumb:/^image\//.test(f.type)?URL.createObjectURL(f):''}; IB.pend.push(p); ibPendDraw();
+      const file=name===f.name?f:new File([f],name,{type:f.type});
+      uploadOne(file,'inbox/out',{},pct=>{ p.pct=pct; const el=document.querySelector('#ibPend [data-k="'+p.k+'"] .pp'); if(el) el.style.width=Math.round(pct||0)+'%'; })
+        .then(r=>{ p.st='ok'; p.res={name:r.name,path:r.path,size:r.size,type:r.type}; ibPendDraw(); })
+        .catch(e=>{ p.st='err'; p.err=e.message; ibPendDraw(); }); }
+    const ta=$('#ibText'); if(ta) ta.focus(); }
+  function ibPendDraw(){ const b=$('#ibPend'); if(!b) return;
+    b.innerHTML=(IB.pend||[]).map(p=>'<div class="ib-pf '+p.st+'" data-k="'+p.k+'">'+(p.thumb?'<img src="'+p.thumb+'" alt="">':'<span class="pi">'+(/pdf/i.test(p.type+p.name)?'📕':'📎')+'</span>')+
+      '<div class="pn"><b>'+esc(p.name)+'</b><small>'+(p.st==='err'?'не загрузился'+(p.err?': '+esc(String(p.err).slice(0,60)):''):p.st==='up'?'загрузка…':fsize(p.size))+'</small>'+(p.st==='up'?'<i class="pp" style="width:'+Math.round(p.pct||0)+'%"></i>':'')+'</div><button data-x="'+p.k+'" title="Убрать">✕</button></div>').join('');
+    $$('[data-x]',b).forEach(x=>x.onclick=()=>{ IB.pend=IB.pend.filter(p=>p.k!==x.dataset.x); ibPendDraw(); }); }
   // превью файлов из хранилища CRM: временная ссылка, кэш на 25 минут
   async function ibLoadImgs(root){
     for(const im of $$('img[data-path]',root)){
@@ -1012,11 +1332,22 @@
     on('ibUnCl',async()=>{ await ibApi('link',{tid:t.id,clientId:''}); t.clientId=undefined; const tt=IB.threads.find(x=>x.id===t.id); if(tt) tt.clientId=undefined; ibDrawInfo(); });
   }
   async function ibSend(){
-    const ta=$('#ibText'); if(!ta) return; const text=ta.value.trim(); if(!text) return; const tid=IB.cur, btn=$('#ibGo'); btn.disabled=true;
-    try{ const j=await ibApi('send',{tid,text,who:ME}); if(!j.ok) throw new Error(j.error||'канал не ответил');
+    const ta=$('#ibText'); if(!ta) return; const text=ta.value.trim(), tid=IB.cur, btn=$('#ibGo');
+    if(IB.edit){ // исправление своего сообщения
+      if(!text) return; const id=IB.edit.id; btn.disabled=true;
+      try{ const j=await ibApi('edit',{tid,mid:id,text}); if(!j.ok&&!DEMO) throw new Error(j.error||'не получилось');
+        const m=ibMsgById(id); if(m){ m.text=text; m.edited=true; } const was=IB.edit.was||''; IB.edit=null; ta.value=was; IB.drafts[tid]=was; ibBar(); ta.dispatchEvent(new Event('input')); ibDrawMsgs(); }
+      catch(e){ toast('Не изменено: '+e.message); } finally{ btn.disabled=false; } return; }
+    if((IB.pend||[]).some(p=>p.st==='up')){ toast('Подождите — файлы ещё загружаются'); return; }
+    const att=(IB.pend||[]).filter(p=>p.st==='ok').map(p=>p.res);
+    if(!text&&!att.length) return;
+    btn.disabled=true;
+    try{ const j=await ibApi('send',{tid,text,who:ME,att,replyTo:IB.reply?IB.reply.id:'',quote:IB.reply&&IB.reply.quote||''}); if(!j.ok) throw new Error(j.error||'канал не ответил');
       IB.drafts[tid]=''; IB.unreadMark=0;
-      if(IB.cur===tid){ ta.value=''; ta.style.height='auto'; IB.msgs.push(j.item); IB.msgSig=IB.msgSig||'x'; const mb=$('#ibMsgs'); if(mb) mb.scrollTop=mb.scrollHeight; ibDrawMsgs(); if(mb) mb.scrollTop=mb.scrollHeight; }
-      const t=IB.threads.find(x=>x.id===tid); if(t){ if(t.ch==='team'){ t.seq=(t.seq||0)+1; t.readBy=Object.assign({},t.readBy,{[ME]:t.seq}); Object.assign(t,{last:(ME?ME+': ':'')+text,ts:j.item.ts,lastWho:ME}); } else Object.assign(t,{last:'Вы: '+text,ts:j.item.ts,lastDir:'out',unread:0}); } IB.threads.sort((a,b)=>String(b.ts).localeCompare(String(a.ts))); ibDrawList(); }
+      if(IB.cur===tid){ IB.reply=null; IB.pend=[]; ta.value=''; ta.style.height='auto'; ibBar(); ibPendDraw(); IB.msgs.push(j.item); ibDrawMsgs(); const mb=$('#ibMsgs'); if(mb) mb.scrollTop=mb.scrollHeight; }
+      const line=text||('📎 '+((att[0]||{}).name||'файл'));
+      const t=IB.threads.find(x=>x.id===tid); if(t){ if(t.ch==='team'){ t.seq=(t.seq||0)+1; t.readBy=Object.assign({},t.readBy,{[ME]:t.seq}); Object.assign(t,{last:(ME?ME+': ':'')+line,ts:j.item.ts,lastWho:ME}); } else Object.assign(t,{last:'Вы: '+line,ts:j.item.ts,lastDir:'out',unread:0}); }
+      IB.threads.sort((a,b)=>String(b.ts).localeCompare(String(a.ts))); ibDrawList(); }
     catch(e){ toast('Не отправлено: '+e.message); }
     finally{ const b=$('#ibGo'); if(b) b.disabled=false; }
   }
@@ -2333,8 +2664,10 @@
   $('#meBtn').onclick=askMe;
   let poll=null, ibPoll=null;
   function started(){ $('#gate').style.display='none'; $('#app').style.display='block'; drawNotifs(); if(!ME) askMe(); clearInterval(poll); poll=setInterval(()=>loadAll(true).catch(()=>{}),30000);
-    clearInterval(ibPoll); ibLoad().then(()=>{ if(VIEW==='inbox') ibDrawList(); });
-    ibPoll=setInterval(async()=>{ await ibLoad(); if(VIEW!=='inbox') return; ibDrawList(); if(IB.cur){ const t=IB.threads.find(x=>x.id===IB.cur); if(t&&IB.thread&&t.ts!==IB.thread.ts) ibOpen(IB.cur,true); } },10000); }
+    clearTimeout(ibPoll); ibLoad().then(()=>{ if(VIEW==='inbox') ibDrawList(); });
+    const ibTick=async()=>{ try{ await ibLoad(); if(VIEW==='inbox'){ ibDrawList(); if(IB.cur){ const t=IB.threads.find(x=>x.id===IB.cur); if(t&&IB.thread&&(t.ts!==IB.thread.ts||(t.rev||0)!==(IB.thread.rev||0)||t.peerRead!==IB.thread.peerRead)) await ibOpen(IB.cur,true); } } }catch(e){}
+      ibPoll=setTimeout(ibTick,VIEW==='inbox'&&!document.hidden?4000:12000); };
+    ibPoll=setTimeout(ibTick,4000); }
   async function enter(){ const p=$('#pass').value.trim(); if(!p)return;
     try{ PASS=p; await loadAll(); ls.set('riks_leads_pass',p); started(); }
     catch(e){ $('#err').textContent='Неверный пароль или хранилище недоступно.'; } }

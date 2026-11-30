@@ -172,3 +172,4 @@ module.exports.publicTicket = publicTicket;
 module.exports.upload = upload;
 module.exports.download = download;
 module.exports.saveStream = saveStream;
+module.exports.abs = abs;

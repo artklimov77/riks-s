@@ -65,11 +65,30 @@ module.exports = async (req, res) => {
       else if (t) { if (t.unread) { t.unread = 0; await C.putThread(t); } M.markRead(t); }
       return res.status(200).json({ ok: true });
     }
-    if (b.op === 'send') {
+    if (b.op === 'send') { // { tid, text, who, att?: [{name,path,size,type}], replyTo?: id сообщения }
       const text = String(b.text || '').trim();
-      if (!text) return res.status(400).json({ ok: false, error: 'пустое сообщение' });
-      const msg = await M.send(String(b.tid || ''), text.slice(0, 4000), String(b.who || '').slice(0, 60));
+      const att = Array.isArray(b.att) ? b.att : [];
+      if (!text && !att.length) return res.status(400).json({ ok: false, error: 'пустое сообщение' });
+      const msg = await M.send(String(b.tid || ''), text.slice(0, 4000), String(b.who || '').slice(0, 60), { att, replyTo: b.replyTo ? String(b.replyTo) : '', quote: String(b.quote || '').slice(0, 300) });
       return res.status(200).json({ ok: true, item: msg });
+    }
+    if (b.op === 'react') { // { tid, mid, emoji, who }
+      const emoji = String(b.emoji || '').slice(0, 16);
+      if (!emoji) return res.status(400).json({ ok: false });
+      const r = await M.react(String(b.tid || ''), String(b.mid || ''), emoji, String(b.who || '').slice(0, 60));
+      return res.status(200).json({ ok: true, item: r.item, warn: r.warn });
+    }
+    if (b.op === 'edit') { // { tid, mid, text }
+      const item = await M.edit(String(b.tid || ''), String(b.mid || ''), String(b.text || '').slice(0, 4000));
+      return res.status(200).json({ ok: true, item });
+    }
+    if (b.op === 'del') { // { tid, mid }
+      await M.remove(String(b.tid || ''), String(b.mid || ''));
+      return res.status(200).json({ ok: true });
+    }
+    if (b.op === 'forward') { // { tid, mid, to, who }
+      const item = await M.forward(String(b.tid || ''), String(b.mid || ''), String(b.to || ''), String(b.who || '').slice(0, 60));
+      return res.status(200).json({ ok: true, item });
     }
     if (b.op === 'link') {
       const t = await C.getThread(String(b.tid || ''));
@@ -77,6 +96,10 @@ module.exports = async (req, res) => {
       for (const k of ['leadId', 'clientId', 'dealId']) if (b[k] !== undefined) t[k] = b[k] ? String(b[k]).slice(0, 80) : undefined;
       if (b.kind !== undefined) t.kind = b.kind === 'supplier' ? 'supplier' : undefined;
       if (b.name) t.name = String(b.name).slice(0, 120);
+      if (b.pin !== undefined) { // закрепить чат вверху списка — у каждого сотрудника своё
+        const w = String(b.who || '').slice(0, 60) || '—';
+        t.pinBy = Object.assign({}, t.pinBy); if (b.pin) t.pinBy[w] = Date.now(); else delete t.pinBy[w];
+      }
       await C.putThread(t);
       return res.status(200).json({ ok: true, thread: t });
     }

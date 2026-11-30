@@ -24,11 +24,20 @@ const phoneFrom = (c) => { const p = (c && (c.phones || [])[0]) || {}; return p.
 
 function channel(cfg) {
   let conn = null, me = null;
-  const chats = {};   // chatId → { type, peer }
+  const chats = {};   // chatId → { type, peer, title, count, lastTs, last }
   const people = {};  // userId → { name, phone }
   let queue = Promise.resolve();
   let groups = {};    // chatId → 'supplier' | 'team' (выбрано в CRM)
   let chatsDirty = false;
+  const attachWait = new Map(); // fileId → resolve (MAX сообщает, что загруженный файл обработан)
+
+  const J64 = (v) => JSON.stringify(v, (k, x) => typeof x === 'bigint' ? String(x) : x);
+  const log = (k, v) => C.cmd(['LPUSH', 'riks:inbox:log:maxu', C.now() + ' ' + k + ' ' + (typeof v === 'string' ? v : J64(v)).slice(0, 400)])
+    .then(() => C.cmd(['LTRIM', 'riks:inbox:log:maxu', '0', '60'])).catch(() => {});
+  async function ready() { // идёт переподключение — ждём, а не отказываем сразу
+    for (let i = 0; i < 25 && (!conn || conn.closed); i++) await sleep(1000);
+    if (!conn || conn.closed) throw new Error('MAX: нет соединения, попробуйте через минуту');
+  }
 
   async function person(uid) {
     if (people[uid]) return people[uid];
@@ -81,6 +90,12 @@ function channel(cfg) {
     }
     return chats[k];
   }
+  async function fileUrl(chatId, mid, a) {
+    try {
+      const r = await conn.request(OP.FILE_DOWNLOAD, { requestId: BigInt(Date.now()) * 1000n + BigInt(Math.floor(Math.random() * 1000)), fileId: BigInt(String(a.fileId)), fileName: a.name || '', messageId: BigInt(String(mid)), chatId: BigInt(String(chatId)) });
+      return r.url || '';
+    } catch (e) { return ''; }
+  }
   async function atts(chatId, m, save) {
     const out = [];
     for (const a of m.attaches || []) {
@@ -89,17 +104,33 @@ function channel(cfg) {
         if (t === 'PHOTO' && a.baseUrl) {
           const s = save ? await C.saveRemote('maxu', a.baseUrl, 'foto-max.jpg', 'image/jpeg') : null;
           out.push(s || { name: 'Фото MAX', link: a.baseUrl, type: 'image/jpeg' });
+        } else if (t === 'AUDIO') { // голосовое
+          const dur = Number(a.duration) || 0;
+          const s = save && a.url ? await C.saveRemote('maxu', a.url, 'golosovoe.ogg', '') : null;
+          if (s) { s.name = 'Голосовое'; if (!/^audio\//.test(s.type || '')) s.type = 'audio/ogg'; }
+          out.push(Object.assign(s || (a.url ? { name: 'Голосовое', link: a.url, type: 'audio/ogg' } : { name: 'Голосовое — откройте в MAX', link: 'https://web.max.ru/' }), { dur, voice: true }));
+          if (!a.url) log('audio-no-url', Object.keys(a));
         } else if (t === 'FILE' && a.fileId != null) {
-          let url = '';
-          if (save) { try { const r = await conn.request(OP.FILE_DOWNLOAD, { requestId: BigInt(Date.now()) * 1000n + BigInt(Math.floor(Math.random() * 1000)), fileId: BigInt(String(a.fileId)), fileName: a.name || '', messageId: BigInt(String(m.id)), chatId: BigInt(String(chatId)) }); url = r.url || ''; } catch (e) {} }
+          const url = save ? await fileUrl(chatId, m.id, a) : '';
           const s = url ? await C.saveRemote('maxu', url, a.name || 'fail', '') : null;
           out.push(s || { name: (a.name || 'файл') + ' — откройте в MAX', link: 'https://web.max.ru/' });
         } else if (t === 'STICKER') out.push(null);
-        else if (t === 'CONTROL' || t === 'CALL') out.push(null);
+        else if (t === 'CONTROL' || t === 'CALL' || t === 'INLINE_KEYBOARD') out.push(null);
         else if (t) out.push({ name: '[' + String(t).toLowerCase() + '] — откройте в MAX', link: 'https://web.max.ru/' });
       } catch (e) {}
     }
     return out.filter(Boolean);
+  }
+  // ответ на сообщение / пересланное: link { type: 'REPLY' | 'FORWARD', message }
+  async function linkOf(m) {
+    const l = m.link;
+    if (!l || !l.message) return {};
+    const lm = l.message;
+    const who = String(lm.sender) === String(me) ? 'Вы' : (await person(String(lm.sender))).name;
+    const brief = lm.text || ((lm.attaches || []).length ? '📎 вложение' : '');
+    if (String(l.type).toUpperCase() === 'REPLY') return { reply: { extId: lm.id != null ? String(lm.id) : '', text: C.clip(brief, 200), who } };
+    if (String(l.type).toUpperCase() === 'FORWARD') return { fwd: who, text: lm.text || '', attaches: lm.attaches || [] };
+    return {};
   }
   // одно сообщение → CRM. opt: { history } — загрузка истории при первом входе (без лидов и непрочитанных)
   async function take(chatId, m, opt) {
@@ -108,39 +139,70 @@ function channel(cfg) {
     const ch = await chatOf(chatId);
     const mine = String(m.sender) === String(me);
     const kind = ch.type === 'CHAT' ? groups[String(chatId)] : null;
+    if (!kind && ch.type !== 'DIALOG') return; // остальные группы, каналы, «Избранное» — мимо
+    const hist = !!(opt && opt.history);
+    const L = await linkOf(m);
+    let text = m.text || '';
+    let att = await atts(chatId, m, !hist);
+    if (L.fwd) { // пересланное: берём текст и вложения исходного сообщения
+      if (!text) text = L.text;
+      att = att.concat(await atts(chatId, { id: m.id, attaches: L.attaches }, !hist));
+      text = '↪ Переслано от ' + L.fwd + (text ? ':\n' + text : '');
+    }
+    if (!text && !att.length) return;
+    const ts = m.time ? new Date(Number(m.time)).toISOString() : undefined;
+    const edit = String(m.status || '').toUpperCase() === 'EDITED';
     if (kind) { // беседа, выбранная в CRM: подпись автора у каждого сообщения, лидов нет
-      const att = await atts(chatId, m, !(opt && opt.history));
-      if (!m.text && !att.length) return;
       const who = mine ? 'с телефона' : (await person(String(m.sender))).name;
       await C.addMessage({
-        ch: 'maxu', peer: String(chatId), name: ch.title || 'Беседа MAX', text: m.text || '', att, kind,
-        dir: mine ? 'out' : 'in', who, extId: String(m.id), ts: m.time ? new Date(Number(m.time)).toISOString() : undefined,
-        meta: { group: true, count: ch.count || 0 }, noLead: true, silent: !!(opt && opt.history)
+        ch: 'maxu', peer: String(chatId), name: ch.title || 'Беседа MAX', text, att, kind, reply: L.reply, edit,
+        dir: mine ? 'out' : 'in', who, extId: String(m.id), ts,
+        meta: { group: true, count: ch.count || 0 }, noLead: true, silent: hist
       });
       return;
     }
-    if (ch.type !== 'DIALOG') return; // остальные группы, каналы, «Избранное» — мимо
     const peer = ch.peer || (!mine ? String(m.sender) : null);
     if (!peer) return;
     const p = await person(peer);
-    const text = m.text || '';
-    const att = await atts(chatId, m, !(opt && opt.history));
-    if (!text && !att.length) return;
     await C.addMessage({
-      ch: 'maxu', peer: String(chatId), name: p.name, phone: p.phone, text, att,
-      dir: mine ? 'out' : 'in', who: mine ? 'с телефона' : '', extId: String(m.id),
-      ts: m.time ? new Date(Number(m.time)).toISOString() : undefined,
-      meta: { uid: String(peer) }, noLead: !!(opt && opt.history), silent: !!(opt && opt.history)
+      ch: 'maxu', peer: String(chatId), name: p.name, phone: p.phone, text, att, reply: L.reply, edit,
+      dir: mine ? 'out' : 'in', who: mine ? 'с телефона' : '', extId: String(m.id), ts,
+      meta: { uid: String(peer) }, noLead: hist, silent: hist
     });
   }
-  // прочитали в MAX на телефоне → в CRM снимаем «непрочитано». Отметки собеседника («он прочитал наше») не трогаем.
+  // отметки «прочитано»: наши (прочитали в MAX на телефоне) → снимаем «непрочитано» в CRM;
+  // собеседника (клиент прочитал наш ответ) → в CRM галочки ✓✓
   let markLogged = false;
-  async function markedElsewhere(p) {
-    if (!markLogged) { markLogged = true; C.setState('maxu.lastMark', JSON.stringify(p, (k, v) => typeof v === 'bigint' ? String(v) : v).slice(0, 300)).catch(() => {}); }
+  async function marked(p) {
+    if (!markLogged) { markLogged = true; C.setState('maxu.lastMark', J64(p).slice(0, 300)).catch(() => {}); }
     const uid = p.userId != null ? p.userId : p.contactId;
-    if (p.chatId == null || uid == null || String(uid) !== String(me)) return;
+    if (p.chatId == null || uid == null) return;
     const t = await C.getThread('maxu:' + String(p.chatId));
-    if (t && t.unread) { t.unread = 0; await C.putThread(t); }
+    if (!t) return;
+    if (String(uid) === String(me)) { if (t.unread) { t.unread = 0; await C.putThread(t); } return; }
+    if (t.meta && t.meta.group) return;
+    const at = Number(p.mark) ? new Date(Number(p.mark)).toISOString() : C.now();
+    if (!t.peerRead || at > t.peerRead) await C.bump(t.id, { peerRead: at });
+  }
+  // клиент удалил сообщение в MAX → в CRM помечаем «удалено»
+  async function removed(p) {
+    const chatId = p.chatId != null ? p.chatId : (p.chat && p.chat.id);
+    const ids = p.messageIds || (p.messageId != null ? [p.messageId] : []);
+    if (chatId == null) return;
+    for (const id of ids) await C.updateMsg('maxu:' + String(chatId), String(id), (m) => { m.gone = true; return m; });
+  }
+  // реакции на сообщения изменились (поставил клиент или кто-то в беседе)
+  let reactLogged = false;
+  async function reactions(p) {
+    if (!reactLogged) { reactLogged = true; log('reactions', p); }
+    const chatId = p.chatId != null ? p.chatId : (p.chat && p.chat.id);
+    const mid = p.messageId != null ? p.messageId : (p.message && p.message.id);
+    if (chatId == null || mid == null) return;
+    const info = p.reactionInfo || p;
+    const list = info.counters || info.reactions || [];
+    const x = {};
+    for (const c of list) { const e = c.reaction || c.id || (c.reaction && c.reaction.id); const n = Number(c.count) || 0; if (typeof e === 'string' && n) x[e] = n; }
+    await C.updateMsg('maxu:' + String(chatId), String(mid), (m) => { m.xreacts = x; return m; });
   }
   async function importChat(id, n) {
     try {
@@ -154,6 +216,34 @@ function channel(cfg) {
     for (const c of dialogs) { await importChat(c.id, 30); await sleep(400); }
   }
 
+  // загрузка файла из CRM в MAX → вложение для сообщения
+  async function postFile(url, buf, a) {
+    const fd = new FormData();
+    fd.append('file', new Blob([buf], { type: a.type || 'application/octet-stream' }), a.name || 'file');
+    const r = await fetch(url, { method: 'POST', body: fd, headers: { Accept: '*/*', Origin: W.ORIGIN, Referer: W.ORIGIN + '/', 'User-Agent': W.UA } });
+    if (!r.ok) throw new Error('MAX: файл не загрузился (' + r.status + ')');
+    return r;
+  }
+  async function upload(chatId, a) {
+    const buf = await C.readFile(a.path);
+    if (C.isImg(a)) {
+      const r1 = await conn.request(OP.PHOTO_UPLOAD, { count: 1 });
+      await conn.request(OP.TYPING, { chatId: idOut(chatId), type: 'PHOTO' }).catch(() => {});
+      const j = await (await postFile(r1.url, buf, a)).json();
+      const ph = j.photos, first = Array.isArray(ph) ? ph[0] : (ph && Object.values(ph)[0]);
+      if (!first || !first.token) throw new Error('MAX: фото не загрузилось');
+      return { _type: 'PHOTO', photoToken: first.token };
+    }
+    const r = await conn.request(OP.FILE_UPLOAD, { count: 1 });
+    const info = (r.info || [])[0];
+    if (!info || !info.url || info.fileId == null) throw new Error('MAX: файл не загрузился');
+    const done = new Promise((res) => { attachWait.set(String(info.fileId), res); setTimeout(res, 40000); });
+    await conn.request(OP.TYPING, { chatId: idOut(chatId), type: 'FILE' }).catch(() => {});
+    await postFile(info.url, buf, a);
+    await done; attachWait.delete(String(info.fileId));
+    return { _type: 'FILE', fileId: info.fileId };
+  }
+
   return {
     async run(signal) {
       let token = (await C.getState(tokKey(cfg.token))) || cfg.token;
@@ -163,11 +253,16 @@ function channel(cfg) {
         deviceId: cfg.deviceId, signal,
         onClose: (why) => closed(why),
         onPush: (f, c) => {
-          if (f.opcode === OP.NOTIF_MARK && f.payload) { queue = queue.then(() => markedElsewhere(f.payload)).catch(() => {}); return; }
-          if (f.opcode !== OP.NOTIF_MESSAGE || !f.payload) return;
-          const p = f.payload, m = p.message || p, chatId = p.chatId != null ? p.chatId : m.chatId;
+          const p = f.payload;
+          if (!p) return;
+          if (f.opcode === OP.NOTIF_ATTACH) { const w = attachWait.get(String(p.fileId != null ? p.fileId : p.videoId)); if (w) w(); return; }
+          if (f.opcode === OP.NOTIF_MARK) { queue = queue.then(() => marked(p)).catch(() => {}); return; }
+          if (f.opcode === OP.NOTIF_MSG_DELETE) { queue = queue.then(() => removed(p)).catch(() => {}); return; }
+          if (f.opcode === OP.NOTIF_REACTIONS) { queue = queue.then(() => reactions(p)).catch(() => {}); return; }
+          if (f.opcode !== OP.NOTIF_MESSAGE) return;
+          const m = p.message || p, chatId = p.chatId != null ? p.chatId : m.chatId;
           if (chatId != null && m.id != null) c.reply(f, { chatId, messageId: m.id }); // подтверждение доставки, как у веб-клиента
-          queue = queue.then(() => take(chatId, m)).catch((e) => console.error(new Date().toISOString(), 'inbox maxu', e.message));
+          queue = queue.then(() => take(chatId, m)).catch((e) => log('take', e.message));
         }
       });
       let login;
@@ -212,16 +307,36 @@ function channel(cfg) {
       if (!last || (t.meta && t.meta.readExt === last.extId)) return; // уже отмечали
       const ask = (mid) => conn.request(OP.CHAT_MARK, { type: 'READ_MESSAGE', chatId: idOut(t.peer), messageId: mid, mark: Date.now() });
       let r, how = 'str';
-      try { r = await ask(String(last.extId)); } catch (e) { how = 'num'; r = await ask(idOut(last.extId)); } // формат id у MAX: пробуем оба
+      try { r = await ask(String(last.extId)); }
+      catch (e1) { how = 'num'; try { r = await ask(idOut(last.extId)); } catch (e2) { log('read-fail', e1.message + ' | ' + e2.message + ' ' + J64(e2.payload || {})); throw e2; } }
       const t2 = await C.getThread(t.id);
       if (t2) { t2.meta = Object.assign({}, t2.meta, { readExt: last.extId }); await C.putThread(t2); }
-      await C.setState('maxu.lastRead', JSON.stringify({ at: C.now(), tid: t.id, how, r: JSON.stringify(r || {}, (k, v) => typeof v === 'bigint' ? String(v) : v).slice(0, 200) }));
+      log('read-ok', { tid: t.id, how, r });
     },
-    async send(t, text) {
-      for (let i = 0; i < 25 && (!conn || conn.closed); i++) await sleep(1000); // идёт переподключение — ждём, а не отказываем сразу
-      if (!conn || conn.closed) throw new Error('MAX: нет соединения, попробуйте через минуту');
-      const r = await conn.request(OP.MSG_SEND, { chatId: idOut(t.peer), message: { text, cid: Math.floor(Math.random() * 2e9), elements: [], attaches: [] }, notify: true });
+    async send(t, text, opt) {
+      opt = opt || {};
+      await ready();
+      const attaches = [];
+      for (const a of opt.att || []) attaches.push(await upload(t.peer, a));
+      const body = { text: text || '', cid: Math.floor(Math.random() * 2e9), elements: [], attaches };
+      if (opt.reply && opt.reply.extId) body.link = { type: 'REPLY', messageId: idOut(opt.reply.extId) };
+      let r;
+      try { r = await conn.request(OP.MSG_SEND, { chatId: idOut(t.peer), message: body, notify: true }); }
+      catch (e) { if (!body.link) throw e; log('reply-fail', e.message); delete body.link; r = await conn.request(OP.MSG_SEND, { chatId: idOut(t.peer), message: body, notify: true }); }
       return { extId: r && r.message && r.message.id != null ? String(r.message.id) : '' };
+    },
+    async edit(t, m, text) {
+      await ready();
+      await conn.request(OP.MSG_EDIT, { chatId: idOut(t.peer), messageId: idOut(m.extId), text, elements: [], attaches: [] });
+    },
+    async del(t, m) {
+      await ready();
+      await conn.request(OP.MSG_DELETE, { chatId: idOut(t.peer), messageIds: [idOut(m.extId)], forMe: false });
+    },
+    async react(t, m, emoji) {
+      await ready();
+      if (emoji) await conn.request(OP.MSG_REACTION, { chatId: idOut(t.peer), messageId: idOut(m.extId), reaction: { reactionType: 'EMOJI', id: String(emoji) } });
+      else await conn.request(OP.MSG_CANCEL_REACTION, { chatId: idOut(t.peer), messageId: idOut(m.extId) });
     }
   };
 }

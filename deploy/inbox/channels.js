@@ -12,6 +12,15 @@ async function getJSON(url, opt, signal) {
   return j;
 }
 
+// файл из хранилища CRM → multipart-форма (поле field) для загрузки в мессенджер
+async function formWith(field, a, extra) {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(extra || {})) if (v != null) fd.append(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
+  fd.append(field, new Blob([await C.readFile(a.path)], { type: a.type || 'application/octet-stream' }), a.name || 'file');
+  return fd;
+}
+const quoteOf = (rp) => rp ? '\n\n> ' + String(rp.who || '') + ': ' + String(rp.text || (rp.att && rp.att.length ? 'вложение' : '')).slice(0, 300).replace(/\n/g, '\n> ') : '';
+
 /* ============================== TELEGRAM ==============================
    Бот @BotFather. Клиенты пишут боту — или (Telegram Business, нужен Premium) бот подключается
    к аккаунту компании и видит обычную переписку: Настройки → Telegram для бизнеса → Чат-боты. */
@@ -55,16 +64,19 @@ function telegram(cfg) {
           const att = [];
           if (m.photo && m.photo.length) att.push(await fileAtt(m.photo[m.photo.length - 1].file_id, 'photo-' + m.message_id + '.jpg', 'image/jpeg'));
           if (m.document) att.push(await fileAtt(m.document.file_id, m.document.file_name, m.document.mime_type));
-          if (m.voice) att.push(await fileAtt(m.voice.file_id, 'voice-' + m.message_id + '.ogg', 'audio/ogg'));
+          if (m.voice) { const v = await fileAtt(m.voice.file_id, 'voice-' + m.message_id + '.ogg', 'audio/ogg'); if (v) Object.assign(v, { name: 'Голосовое', dur: m.voice.duration || 0, voice: true }); att.push(v); }
+          if (m.audio) att.push(await fileAtt(m.audio.file_id, m.audio.file_name || 'audio-' + m.message_id + '.mp3', m.audio.mime_type || 'audio/mpeg'));
           if (m.video) att.push(await fileAtt(m.video.file_id, m.video.file_name || 'video-' + m.message_id + '.mp4', 'video/mp4'));
           if (m.video_note) att.push(await fileAtt(m.video_note.file_id, 'video-' + m.message_id + '.mp4', 'video/mp4'));
           if (m.sticker && !text) text = m.sticker.emoji || '[стикер]';
           let phone = '';
           if (m.contact) { phone = m.contact.phone_number; text = (text ? text + '\n' : '') + '📞 ' + phone; }
           if (m.location) text = (text ? text + '\n' : '') + '📍 https://yandex.ru/maps/?pt=' + m.location.longitude + ',' + m.location.latitude + '&z=17';
+          const rt = m.reply_to_message;
+          const reply = rt ? { extId: c.id + ':' + rt.message_id, text: C.clip(rt.text || rt.caption || (rt.photo ? '📷 фото' : rt.document ? '📎 ' + (rt.document.file_name || 'файл') : ''), 200), who: rt.from && rt.from.is_bot ? 'Вы' : name } : undefined;
           const greet = !bc && text === '/start';
           if (greet) text = 'Открыл(а) чат с ботом';
-          await C.addMessage({ ch: 'tg', peer: c.id, name, text, att, phone, dir: out ? 'out' : 'in', who: out ? 'с телефона' : '', extId: c.id + ':' + m.message_id, ts: new Date(m.date * 1000).toISOString(), meta: Object.assign({ username: c.username || '' }, bc ? { bc } : {}) });
+          await C.addMessage({ ch: 'tg', peer: c.id, name, text, att, phone, reply, dir: out ? 'out' : 'in', who: out ? 'с телефона' : '', extId: c.id + ':' + m.message_id, ts: new Date(m.date * 1000).toISOString(), meta: Object.assign({ username: c.username || '' }, bc ? { bc } : {}) });
           if (greet && cfg.greet !== '') {
             const g = cfg.greet || 'Здравствуйте! Это «Рикс+С» — наружная реклама и печать в Йошкар-Оле. Напишите, что нужно сделать (можно прислать фото или эскиз) — менеджер ответит в рабочее время.';
             try { const s = await tg('sendMessage', { chat_id: c.id, text: g }); await C.addMessage({ ch: 'tg', peer: c.id, text: g, dir: 'out', who: 'автоответ', extId: c.id + ':' + s.result.message_id }); } catch (e) {}
@@ -73,12 +85,25 @@ function telegram(cfg) {
         await C.setState('tg.offset', off);
       }
     },
-    async send(t, text) {
-      const body = { chat_id: t.peer, text };
-      if (t.meta && t.meta.bc) body.business_connection_id = t.meta.bc;
-      const r = await tg('sendMessage', body);
-      return { extId: t.peer + ':' + r.result.message_id };
-    }
+    async send(t, text, opt) {
+      opt = opt || {};
+      const base = { chat_id: t.peer };
+      if (t.meta && t.meta.bc) base.business_connection_id = t.meta.bc;
+      const rid = opt.reply && opt.reply.extId ? Number(String(opt.reply.extId).split(':')[1]) : 0;
+      if (rid) base.reply_parameters = { message_id: rid, allow_sending_without_reply: true };
+      let last = null, first = true;
+      for (const a of opt.att || []) { // файлы — отдельными сообщениями, текст подписью к первому
+        const img = C.isImg(a);
+        const extra = Object.assign({}, base, first && text ? { caption: text.slice(0, 1024) } : {});
+        const r = await getJSON(API + (img ? 'sendPhoto' : 'sendDocument'), { method: 'POST', body: await formWith(img ? 'photo' : 'document', a, extra) });
+        last = r.result; if (first && text && text.length <= 1024) text = ''; first = false; delete base.reply_parameters;
+      }
+      if (text) last = (await tg('sendMessage', Object.assign({}, base, { text }))).result;
+      return { extId: last ? t.peer + ':' + last.message_id : '' };
+    },
+    async edit(t, m, text) { await tg('editMessageText', { chat_id: t.peer, message_id: Number(String(m.extId).split(':')[1]), text }); },
+    async del(t, m) { await tg('deleteMessage', { chat_id: t.peer, message_id: Number(String(m.extId).split(':')[1]) }); },
+    async react(t, m, emoji) { await tg('setMessageReaction', { chat_id: t.peer, message_id: Number(String(m.extId).split(':')[1]), reaction: emoji ? [{ type: 'emoji', emoji }] : [] }); }
   };
 }
 
@@ -99,12 +124,15 @@ function vk(cfg) {
     try { const u = (await call('users.get', { user_ids: id }))[0]; names[id] = [u.first_name, u.last_name].filter(Boolean).join(' '); } catch (e) { names[id] = 'ВК ' + id; }
     return names[id];
   }
-  function atts(list) {
+  async function atts(list) {
     const out = [];
     for (const a of list || []) {
       if (a.type === 'photo' && a.photo && a.photo.sizes) { const s = a.photo.sizes.slice().sort((x, y) => x.width * x.height - y.width * y.height).pop(); out.push({ name: 'Фото ВК', link: s.url, type: 'image/jpeg' }); }
       else if (a.type === 'doc' && a.doc) out.push({ name: a.doc.title || 'документ', link: a.doc.url });
-      else if (a.type === 'audio_message' && a.audio_message) out.push({ name: 'Голосовое', link: a.audio_message.link_mp3 });
+      else if (a.type === 'audio_message' && a.audio_message) { // голосовое — сохраняем к себе, слушается прямо в CRM
+        const am = a.audio_message, s = await C.saveRemote('vk', am.link_mp3, 'golosovoe.mp3', 'audio/mpeg');
+        out.push(Object.assign(s || { link: am.link_mp3, type: 'audio/mpeg' }, { name: 'Голосовое', dur: am.duration || 0, voice: true }));
+      }
       else if (a.type === 'sticker') out.push(null);
       else if (a.type) out.push({ name: '[' + a.type + '] — откройте в ВК', link: 'https://vk.com/gim' + (cfg.groupId || '') });
     }
@@ -122,6 +150,13 @@ function vk(cfg) {
         if (r.failed) { if (r.failed === 1) lp.ts = r.ts; else lp = await call('groups.getLongPollServer', { group_id: grp.id }, signal); continue; }
         lp.ts = r.ts;
         for (const u of r.updates || []) {
+          if (u.type === 'message_read') { // клиент прочитал наш ответ → ✓✓ в CRM
+            const o = u.object || {}, tid = 'vk:' + o.peer_id;
+            const t = await C.getThread(tid);
+            if (t) { const ms = await C.listMessages(tid, 200); const hit = ms.find((x) => x.extId === String(o.read_message_id)); const at = hit ? hit.ts : C.now(); if (!t.peerRead || at > t.peerRead) await C.bump(tid, { peerRead: at }); }
+            continue;
+          }
+          if (u.type === 'message_edit') { const m = u.object; if (m && m.peer_id < 2e9) await C.addMessage({ ch: 'vk', peer: m.peer_id, text: m.text || '', edit: true, extId: m.id || (m.peer_id + ':' + m.conversation_message_id) }); continue; }
           if (u.type !== 'message_new' && u.type !== 'message_reply') continue;
           const m = u.type === 'message_new' ? u.object.message : u.object;
           if (!m || m.peer_id >= 2e9) continue; // только личные сообщения сообществу
@@ -129,13 +164,53 @@ function vk(cfg) {
           const uid = m.peer_id;
           let text = m.text || '';
           if (m.geo && m.geo.coordinates) text += (text ? '\n' : '') + '📍 https://yandex.ru/maps/?pt=' + m.geo.coordinates.longitude + ',' + m.geo.coordinates.latitude + '&z=17';
-          await C.addMessage({ ch: 'vk', peer: uid, name: await nameOf(uid), text, att: atts(m.attachments), dir: out ? 'out' : 'in', who: out ? 'из ВК' : '', extId: m.id || (uid + ':' + m.conversation_message_id), ts: new Date(m.date * 1000).toISOString(), meta: { url: 'https://vk.com/id' + uid } });
+          for (const f of m.fwd_messages || []) text += (text ? '\n' : '') + '↪ Переслано' + (f.text ? ':\n' + f.text : '');
+          const rm = m.reply_message;
+          const reply = rm ? { extId: rm.id ? String(rm.id) : '', text: C.clip(rm.text || ((rm.attachments || []).length ? '📎 вложение' : ''), 200), who: rm.from_id < 0 ? 'Вы' : await nameOf(rm.from_id) } : undefined;
+          let att = await atts(m.attachments);
+          for (const f of m.fwd_messages || []) att = att.concat(await atts(f.attachments));
+          await C.addMessage({ ch: 'vk', peer: uid, name: await nameOf(uid), text, att, reply, cmid: m.conversation_message_id, dir: out ? 'out' : 'in', who: out ? 'из ВК' : '', extId: m.id || (uid + ':' + m.conversation_message_id), ts: new Date(m.date * 1000).toISOString(), meta: { url: 'https://vk.com/id' + uid } });
         }
       }
     },
-    async send(t, text) {
-      const id = await call('messages.send', { peer_id: t.peer, message: text, random_id: Math.floor(Math.random() * 2e9) });
+    async send(t, text, opt) {
+      opt = opt || {};
+      const attach = [];
+      for (const a of opt.att || []) {
+        try {
+          if (C.isImg(a)) {
+            const up = await call('photos.getMessagesUploadServer', { peer_id: t.peer });
+            const j = await getJSON(up.upload_url, { method: 'POST', body: await formWith('photo', a) });
+            const ph = (await call('photos.saveMessagesPhoto', { server: j.server, photo: j.photo, hash: j.hash }))[0];
+            attach.push('photo' + ph.owner_id + '_' + ph.id + (ph.access_key ? '_' + ph.access_key : ''));
+          } else {
+            const up = await call('docs.getMessagesUploadServer', { type: 'doc', peer_id: t.peer });
+            const j = await getJSON(up.upload_url, { method: 'POST', body: await formWith('file', a) });
+            const d = await call('docs.save', { file: j.file, title: a.name || 'файл' });
+            const doc = d.doc || (d[0]) || d;
+            attach.push('doc' + doc.owner_id + '_' + doc.id);
+          }
+        } catch (e) {
+          throw new Error(/access|permission|право|denied/i.test(e.message) ? 'ВК: у ключа сообщества нет права на ' + (C.isImg(a) ? '«фотографии»' : '«документы»') + ' — добавьте его в настройках ключа (Управление → Работа с API)' : e.message);
+        }
+      }
+      const p = { peer_id: t.peer, message: text || '', random_id: Math.floor(Math.random() * 2e9) };
+      if (attach.length) p.attachment = attach.join(',');
+      const rp = opt.reply;
+      if (rp && /^\d+$/.test(String(rp.extId || '')) && String(rp.extId) !== '0') p.reply_to = rp.extId;
+      else if (rp && rp.cmid) p.forward = JSON.stringify({ peer_id: Number(t.peer), conversation_message_ids: [Number(rp.cmid)], is_reply: true });
+      const id = await call('messages.send', p);
       return { extId: typeof id === 'number' ? id : '' };
+    },
+    async edit(t, m, text) {
+      const p = { peer_id: t.peer, message: text, keep_forward_messages: 1, keep_snippets: 1 };
+      if (/^\d+$/.test(String(m.extId)) && String(m.extId) !== '0') p.message_id = m.extId; else if (m.cmid) p.conversation_message_id = m.cmid; else throw new Error('ВК: сообщение не найдено');
+      await call('messages.edit', p);
+    },
+    async del(t, m) {
+      const p = { delete_for_all: 1, peer_id: t.peer };
+      if (/^\d+$/.test(String(m.extId)) && String(m.extId) !== '0') p.message_ids = m.extId; else if (m.cmid) p.cmids = m.cmid; else throw new Error('ВК: сообщение не найдено');
+      await call('messages.delete', p);
     }
   };
 }
@@ -160,16 +235,45 @@ function max(cfg) {
           const m = u.message;
           if (!m || !m.recipient || (m.recipient.chat_type && m.recipient.chat_type !== 'dialog') || (m.sender && m.sender.is_bot)) continue;
           const b = m.body || {};
-          const att = (b.attachments || []).map((a) => (a.payload && a.payload.url) ? { name: a.type === 'image' ? 'Фото MAX' : (a.filename || a.type || 'файл'), link: a.payload.url } : null).filter(Boolean);
-          await C.addMessage({ ch: 'max', peer: m.recipient.chat_id, name: (m.sender && (m.sender.name || m.sender.username)) || 'MAX', text: b.text || '', att, extId: b.mid, ts: m.timestamp ? new Date(m.timestamp).toISOString() : undefined });
+          const att = [];
+          for (const a of b.attachments || []) {
+            if (!a.payload || !a.payload.url) continue;
+            if (a.type === 'audio') { const s = await C.saveRemote('max', a.payload.url, 'golosovoe.ogg', ''); att.push(Object.assign(s || { link: a.payload.url }, { name: 'Голосовое', type: (s && /^audio\//.test(s.type)) ? s.type : 'audio/ogg', voice: true })); }
+            else att.push({ name: a.type === 'image' ? 'Фото MAX' : (a.filename || a.type || 'файл'), link: a.payload.url, type: a.type === 'image' ? 'image/jpeg' : '' });
+          }
+          const lk = m.link, lb = lk && lk.message ? lk.message : null;
+          const reply = lk && lb && String(lk.type).toLowerCase() === 'reply' ? { extId: lb.mid || '', text: C.clip(lb.text || '📎 вложение', 200), who: lk.sender && lk.sender.is_bot ? 'Вы' : ((lk.sender && lk.sender.name) || '') } : undefined;
+          let text = b.text || '';
+          if (lk && lb && String(lk.type).toLowerCase() === 'forward') text = '↪ Переслано' + (lk.sender && lk.sender.name ? ' от ' + lk.sender.name : '') + ((lb.text || text) ? ':\n' + (lb.text || text) : '');
+          await C.addMessage({ ch: 'max', peer: m.recipient.chat_id, name: (m.sender && (m.sender.name || m.sender.username)) || 'MAX', text, att, reply, extId: b.mid, ts: m.timestamp ? new Date(m.timestamp).toISOString() : undefined });
         }
         if (r.marker) { marker = r.marker; await C.setState('max.marker', marker); }
       }
     },
-    async send(t, text) {
-      const r = await call('/messages?chat_id=' + encodeURIComponent(t.peer), { method: 'POST', body: JSON.stringify({ text }) });
+    async send(t, text, opt) {
+      opt = opt || {};
+      const attachments = [];
+      for (const a of opt.att || []) {
+        const kind = C.isImg(a) ? 'image' : 'file';
+        const up = await call('/uploads?type=' + kind, { method: 'POST' });
+        const j = await getJSON(up.url, { method: 'POST', body: await formWith('data', a) });
+        const ph = j.photos ? Object.values(j.photos)[0] : null;
+        const token = (ph && ph.token) || j.token || up.token;
+        if (!token) throw new Error('MAX: файл не загрузился');
+        attachments.push({ type: kind, payload: { token } });
+      }
+      const body = { text: text || '' };
+      if (attachments.length) body.attachments = attachments;
+      if (opt.reply && opt.reply.extId) body.link = { type: 'reply', mid: opt.reply.extId };
+      let r;
+      for (let i = 0; ; i++) { // MAX обрабатывает загруженный файл несколько секунд
+        try { r = await call('/messages?chat_id=' + encodeURIComponent(t.peer), { method: 'POST', body: JSON.stringify(body) }); break; }
+        catch (e) { if (i < 8 && /not.ready|не готов/i.test(e.message)) { await sleep(1500); continue; } throw e; }
+      }
       return { extId: r && r.message && r.message.body ? r.message.body.mid : '' };
-    }
+    },
+    async edit(t, m, text) { await call('/messages?message_id=' + encodeURIComponent(m.extId), { method: 'PUT', body: JSON.stringify({ text }) }); },
+    async del(t, m) { await call('/messages?message_id=' + encodeURIComponent(m.extId), { method: 'DELETE' }); }
   };
 }
 
@@ -220,7 +324,8 @@ function avito(cfg) {
         await sleep(30000, signal);
       }
     },
-    async send(t, text) {
+    async send(t, text, opt) {
+      if (opt && opt.att && opt.att.length) throw new Error('Авито: файлы из CRM пока не отправляются — только текст');
       if (!uid) uid = (await call('/core/v1/accounts/self')).id;
       const r = await call('/messenger/v1/accounts/' + uid + '/chats/' + t.peer + '/messages', { method: 'POST', body: JSON.stringify({ message: { text }, type: 'text' }) });
       return { extId: r.id || '' };
@@ -269,11 +374,15 @@ function mail(cfg) {
       await C.setStatus('mail', { ok: true, info: cfg.user });
       while (!signal.aborted) { await sleep(60000, signal); if (signal.aborted) break; await poll(); await C.setStatus('mail', { ok: true, info: cfg.user }); }
     },
-    async send(t, text) {
+    async send(t, text, opt) {
+      opt = opt || {};
       load();
+      text = (text || '') + quoteOf(opt.reply);
+      const attachments = [];
+      for (const a of opt.att || []) attachments.push({ filename: a.name || 'file', content: await C.readFile(a.path), contentType: a.type || undefined });
       const tr = nodemailer.createTransport({ host: cfg.smtpHost || 'smtp.yandex.ru', port: Number(cfg.smtpPort) || 465, secure: true, auth: { user: cfg.user, pass: cfg.pass } });
       const subj = (t.meta && t.meta.newSubject) ? t.meta.newSubject : (t.meta && t.meta.subject) ? (/^re:/i.test(t.meta.subject) ? t.meta.subject : 'Re: ' + t.meta.subject) : 'Рикс+С';
-      const r = await tr.sendMail({ from: { name: cfg.fromName || 'Рикс+С', address: cfg.user }, to: t.peer, subject: subj, text, inReplyTo: t.meta && t.meta.msgId || undefined, references: t.meta && t.meta.msgId || undefined });
+      const r = await tr.sendMail({ from: { name: cfg.fromName || 'Рикс+С', address: cfg.user }, to: t.peer, subject: subj, text, attachments, inReplyTo: t.meta && t.meta.msgId || undefined, references: t.meta && t.meta.msgId || undefined });
       return { extId: r.messageId || '' };
     }
   };

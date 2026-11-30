@@ -83,8 +83,12 @@ async function saveBuffer(ch, buf, name, type) {
 //   m = { ch, peer, name, text, att, extId, dir, who, ts, meta, phone, noLead, silent }
 //   noLead/silent — загрузка старой истории: без лида и без «непрочитанных»
 async function addMessage(m) {
-  if (await seen(m.ch, m.extId)) return null;
   const id = m.ch + ':' + m.peer;
+  if (await seen(m.ch, m.extId)) {
+    // уже есть: собеседник отредактировал сообщение — обновляем текст
+    if (m.edit && m.text != null) await updateMsg(id, m.extId, (x) => { x.text = clip(m.text, 4000); x.edited = true; return x; });
+    return null;
+  }
   const cfg = (await getChannels())[m.ch] || {};
   let t = await getThread(id);
   const isNew = !t;
@@ -94,6 +98,8 @@ async function addMessage(m) {
   t.meta = Object.assign({}, t.meta, m.meta || {});
   if (m.phone && !t.meta.phone) t.meta.phone = clip(m.phone, 40);
   const msg = { id: genId(), dir: m.dir || 'in', text: clip(m.text, 4000), att: (m.att || []).filter(Boolean), ts: m.ts || now(), who: m.who || '', extId: m.extId ? String(m.extId) : '' };
+  if (m.reply) msg.reply = m.reply;   // ответ на сообщение: { extId, text, who }
+  if (m.cmid) msg.cmid = String(m.cmid);
   await cmd(['RPUSH', K.msgs(id), JSON.stringify(msg)]);
   await cmd(['LTRIM', K.msgs(id), '-3000', '-1']);
   t.last = (msg.dir === 'out' ? 'Вы: ' : '') + (msg.text || (msg.att.length ? '📎 ' + (msg.att[0].name || 'вложение') : '')).slice(0, 140);
@@ -117,6 +123,41 @@ async function addMessage(m) {
   return { thread: t, msg };
 }
 
+// изменить одно сообщение диалога (по id из CRM или extId мессенджера); fn(m) → новое m, либо null — удалить
+async function updateMsg(tid, key, fn) {
+  if (!key) return undefined;
+  const list = (await cmd(['LRANGE', K.msgs(tid), '0', '-1'])) || [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const m = J(list[i], null);
+    if (!m || (m.id !== String(key) && (!m.extId || m.extId !== String(key)))) continue;
+    const r = await fn(m);
+    if (r === null) { const mark = '__del__' + genId(); await cmd(['LSET', K.msgs(tid), String(i), mark]); await cmd(['LREM', K.msgs(tid), '1', mark]); }
+    else await cmd(['LSET', K.msgs(tid), String(i), JSON.stringify(r)]);
+    await bump(tid);
+    return r === null ? { deleted: m } : r;
+  }
+  return undefined;
+}
+// диалог изменился без нового сообщения (реакция, правка, «прочитано») — CRM перечитает его
+async function bump(tid, patch) {
+  const t = await getThread(tid);
+  if (!t) return null;
+  Object.assign(t, patch || {});
+  t.rev = (t.rev || 0) + 1;
+  await putThread(t);
+  return t;
+}
+// файл из хранилища CRM (для отправки клиенту)
+async function readFile(p) {
+  if (typeof p !== 'string' || !/^riks\/[A-Za-z0-9._\-\/]{1,400}$/.test(p) || p.includes('..')) throw new Error('файл не найден');
+  const a = files.abs(p);
+  const st = await require('fs').promises.stat(a).catch(() => null);
+  if (!st) throw new Error('файл не найден в хранилище');
+  if (st.size > 50 * 1048576) throw new Error('файл больше 50 МБ — мессенджеры такие не принимают');
+  return require('fs').promises.readFile(a);
+}
+const isImg = (a) => /^image\/(jpeg|png|webp|gif)/.test((a && a.type) || '') || /\.(jpe?g|png|webp|gif)$/i.test((a && (a.name || a.path)) || '');
+
 async function listThreads() {
   const flat = (await cmd(['HGETALL', K.threads])) || [];
   const out = [];
@@ -129,4 +170,4 @@ async function listMessages(tid, n) {
   return raw.map((x) => J(x, null)).filter(Boolean);
 }
 
-module.exports = { K, CH, now, J, clip, cmd, genId, getState, setState, getChannels, setStatus, getStatus, seen, getThread, putThread, addMessage, listThreads, listMessages, saveRemote, saveBuffer };
+module.exports = { K, CH, now, J, clip, cmd, genId, getState, setState, getChannels, setStatus, getStatus, seen, getThread, putThread, addMessage, updateMsg, bump, readFile, isImg, listThreads, listMessages, saveRemote, saveBuffer };
