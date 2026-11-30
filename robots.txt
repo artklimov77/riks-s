@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /leads.html
 Disallow: /admin.html
+Disallow: /raboty-preview.html
+Disallow: /vyveski-preview.html
 Disallow: /api/
 
 Sitemap: https://artklimov77.github.io/riks-s/sitemap.xml

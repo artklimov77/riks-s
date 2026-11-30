@@ -1,0 +1,32 @@
+/* Галерея v2: разделы в две ступени (raboty) и образцы вывесок по видам (vyveski) */
+.vg-l1{margin-top:28px}
+.vg-l2{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding:12px;background:var(--cream);border:1px solid var(--cream-b);border-radius:14px}
+.vg-l2[hidden]{display:none}
+.vg-sub{height:36px;padding:0 14px;border-radius:999px;border:1.5px solid transparent;background:#fff;font-weight:600;font-size:13.5px;color:var(--muted);transition:all .2s}
+.vg-sub small{opacity:.6;font-weight:600;margin-left:4px}
+.vg-sub:hover{color:var(--ink);border-color:var(--line-2)}
+.vg-sub.on{background:var(--red);border-color:var(--red);color:#fff}
+.vk-about .vg-line{margin-top:8px;color:var(--muted);font-size:15px;line-height:1.5;max-width:720px}
+
+/* образцы вывесок по видам */
+.vd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vd-chip{height:42px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line-2);font-weight:600;font-size:14px;color:var(--muted);transition:all .2s;display:inline-flex;align-items:center;gap:6px;background:#fff}
+.vd-chip small{opacity:.6;font-weight:600}
+.vd-chip:hover{color:var(--ink);border-color:var(--ink)}
+.vd-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.vd-about{display:flex;gap:18px 32px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-top:18px;padding:20px 24px;background:var(--cream);border:1px solid var(--cream-b);border-radius:var(--r)}
+.vd-a-t{flex:1;min-width:260px}
+.vd-a-t h3{font-family:var(--disp);font-size:26px;font-weight:800;line-height:1.1}
+.vd-a-t p{margin-top:8px;color:var(--muted);font-size:15px;line-height:1.5;max-width:620px}
+.vd-a-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
+.vd-price{font-weight:800;font-size:16px;color:var(--ink)}
+.vd-links{display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end}
+.vd-links a{color:var(--red);font-weight:800;font-size:14px}
+.vd-links a:hover{text-decoration:underline}
+@media(max-width:760px){
+  .vd-chips,.vg-l2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .vd-chips::-webkit-scrollbar,.vg-l2::-webkit-scrollbar{display:none}
+  .vd-chip,.vg-sub{flex:0 0 auto}
+  .vd-about{padding:16px 18px}.vd-a-r{align-items:flex-start;text-align:left}.vd-links{justify-content:flex-start}
+  .vd-a-t h3{font-size:22px}
+}
