@@ -132,6 +132,18 @@
   .flw .fb.tag{background:#f3f0ec;border-color:#f3f0ec;color:#6e625b}
   .cost-r{display:grid;grid-template-columns:1fr 1fr 1fr 30px;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed #ece5de;align-items:center}
 .cost-r .c-nw{grid-column:1/-1}
+.rz{font-size:13px}.rz-h,.rz-r{display:grid;grid-template-columns:minmax(150px,1.4fr) 70px repeat(5,minmax(90px,1fr));gap:8px;align-items:center;padding:7px 10px}
+.rz-h{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
+.rz-r>span:not(:first-child){text-align:right;white-space:nowrap}.rz-r small{color:var(--muted);font-weight:600}.rz-r .neg{color:var(--bad)}
+.rz summary{list-style:none;cursor:pointer}.rz summary::-webkit-details-marker{display:none}
+.rz-y>summary{font-weight:800;background:#f6f1ec;border-radius:8px;margin-top:6px}.rz-y>summary>span:first-child:before{content:'▸ ';color:var(--muted)}.rz-y[open]>summary>span:first-child:before{content:'▾ '}
+.rz-m>summary{font-weight:700;border-bottom:1px solid #f0ebe6}.rz-m>summary>span:first-child{padding-left:16px}.rz-m>summary>span:first-child:before{content:'▸ ';color:var(--muted)}.rz-m[open]>summary>span:first-child:before{content:'▾ '}
+.rz-k{border-bottom:1px dashed #f0ebe6}.rz-k>span:first-child{padding-left:38px;color:var(--ink)}.rz-k:hover{background:#fff7f1}
+.sf{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}.sf-r{display:grid;grid-template-columns:60px 1fr 220px;gap:10px;align-items:center}
+.sf-c{text-align:right;color:var(--muted);font-size:13px}.sf-c b{color:var(--ink);font-size:15px}
+.sf-b{margin:0 auto;height:38px;border-radius:8px;background:linear-gradient(90deg,var(--red),var(--or));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-weight:700;min-width:180px;transition:filter .15s}
+.sf-r:hover .sf-b{filter:brightness(1.08)}.sf-n{font-size:16px;font-weight:800}.sf-m{font-size:12.5px;color:var(--muted)}
+@media(max-width:760px){.rz-h,.rz-r{grid-template-columns:120px 50px repeat(5,90px)}.rz{overflow-x:auto}.sf-r{grid-template-columns:44px 1fr}.sf-m{grid-column:2}}
 .cost-h{display:none}
 .c-nw{display:flex;gap:4px}.c-nw .c-n{flex:1;min-width:0}.c-cat{border:1px solid var(--line2);border-radius:7px;font-size:11.5px;padding:0 4px;background:#faf7f3;color:var(--muted)}
 .c-q{position:relative}.c-q small{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:10.5px;color:var(--muted);pointer-events:none}
@@ -782,6 +794,7 @@
     mat=Math.round(mat); own=Math.round(own); subc=Math.round(subc); const sub=mat+own+subc;
     const total=design+work+sub, rev=dealTotal(d); return {design,work,sub,mat,own,subc,total,dr,wr,margin:rev-total,pct:rev?Math.round((rev-total)/rev*100):0}; }
 
+  const FGROUPS_DEF=[{t:'Новые',st:['new']},{t:'В работе',st:['sales','ddept','design','calc','agree']},{t:'СП / производство',st:['spsend','spgot','prod']},{t:'Уведомили',st:['mount']},{t:'Оплата и документы',st:['docs']},{t:'Отдали заказ',st:['review','done']}];
   const DEFAULT_SETTINGS={
     id:'main',
     team:[{name:'Катя',role:'Менеджер',tg:''},{name:'Ксюша',role:'Дизайнер',tg:''},{name:'Маша',role:'Руководитель',tg:''},{name:'Игорь',role:'Производство',tg:''}],
@@ -2632,6 +2645,32 @@
 
   /* ---------- АНАЛИТИКА ---------- */
   let PERIOD=ls.get('riks_period',{from:'',to:''});
+  // ---- «Реализация»: как их журнал реализаций — год → месяц → направление: выручка, затраты, маржа ----
+  const RZ_M=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  function realization(done,closedAt){
+    const T={}; const add=(o,d)=>{ const c=dealCost(d), r=dealTotal(d); o.n++; o.rev+=r; o.mat+=c.mat; o.own+=c.design+c.work+c.own; o.subc+=c.subc; o.cost+=c.total; if(c.total>0) o.withC++; };
+    const z=()=>({n:0,rev:0,mat:0,own:0,subc:0,cost:0,withC:0});
+    done.forEach(d=>{ const t=String(closedAt(d)||''); const y=t.slice(0,4), m=t.slice(5,7), k=d.kind||'Без направления'; if(!y) return;
+      const Y=(T[y]=T[y]||{tot:z(),m:{}}); const M=(Y.m[m]=Y.m[m]||{tot:z(),k:{}}); const K=(M.k[k]=M.k[k]||z()); add(Y.tot,d); add(M.tot,d); add(K,d); });
+    const cells=o=>'<span>'+o.n+'</span><span>'+money(o.rev)+'</span><span>'+(o.mat?money(o.mat):'—')+'</span><span>'+(o.own?money(o.own):'—')+'</span><span>'+(o.subc?money(o.subc):'—')+'</span><span class="'+(o.rev-o.cost<0?'neg':'')+'"><b>'+money(o.rev-o.cost)+'</b>'+(o.rev?' <small>'+Math.round((o.rev-o.cost)/o.rev*100)+'%</small>':'')+'</span>';
+    const ys=Object.keys(T).sort().reverse(); const nowY=String(new Date().getFullYear()), nowM=String(new Date().getMonth()+1).padStart(2,'0');
+    const allC=done.length, withC=done.filter(d=>dealCost(d).total>0).length;
+    return '<div class="chart"><h3>📒 Реализация — выручка, затраты, маржа <span class="hint">год → месяц → направление · клик по направлению — список заказов</span></h3>'+
+      (ys.length?'<div class="rz"><div class="rz-h"><span>Период / направление</span><span>Заказов</span><span>Выручка</span><span>Материалы</span><span>Свои работы</span><span>Подрядчики</span><span>Маржа</span></div>'+
+      ys.map(y=>'<details class="rz-y"'+(y===nowY||ys.length===1?' open':'')+'><summary class="rz-r"><span>'+y+'</span>'+cells(T[y].tot)+'</summary>'+
+        Object.keys(T[y].m).sort().reverse().map(m=>'<details class="rz-m"'+(y===nowY&&m===nowM?' open':'')+'><summary class="rz-r"><span>'+RZ_M[+m-1]+'</span>'+cells(T[y].m[m].tot)+'</summary>'+
+          Object.entries(T[y].m[m].k).sort((a,b)=>b[1].rev-a[1].rev).map(([k,o])=>'<div class="rz-r rz-k click" data-rz="'+y+'|'+m+'|'+esc(k)+'"><span>'+esc(k)+'</span>'+cells(o)+'</div>').join('')+'</details>').join('')+'</details>').join('')+'</div>'+
+      '<div class="hint" style="margin-top:8px">Выручка — оплаченные/отданные заказы по дате закрытия. Затраты есть у '+withC+' из '+allC+' заказов: где себестоимость не внесена (в т.ч. перенесённые из Битрикса), маржа = выручке. Свои работы = дизайн + своя работа + работы по прайсу.</div>':'<div class="empty">Закрытых заказов за период нет</div>')+'</div>'; }
+  // ---- короткая воронка: деньги на этапе и % перехода (по листку из встречи) ----
+  function shortFunnel(D,lostK){ const G=(S().fgroups&&S().fgroups.length?S().fgroups:FGROUPS_DEF); const gi=k=>G.findIndex(g=>g.st.includes(k));
+    const live=D.filter(d=>!lostK(d.status)), lost=D.filter(d=>lostK(d.status)).length;
+    const reach=G.map((g,i)=>live.filter(d=>gi(d.status)>=i).length+(i===0?lost:0));
+    const now=G.map(g=>{ const r=live.filter(d=>g.st.includes(d.status)); return {n:r.length,s:r.reduce((a,d)=>a+dealTotal(d),0)}; });
+    const mx=Math.max(1,reach[0]);
+    return '<div class="chart"><h3>🔻 Воронка коротко <span class="hint">сколько сделок дошло до этапа и % перехода с прошлого; клик — кто сейчас на этапе</span></h3><div class="sf">'+
+      G.map((g,i)=>{ const pc=i&&reach[i-1]?Math.round(reach[i]/reach[i-1]*100):null; const w=Math.max(28,Math.round(reach[i]/mx*100));
+        return '<div class="sf-r click" data-fg="'+i+'"><div class="sf-c">'+(pc===null?'':'<b>'+pc+'%</b>')+'</div><div class="sf-b" style="width:'+w+'%"><span class="sf-t">'+esc(g.t)+'</span><span class="sf-n">'+reach[i]+'</span></div><div class="sf-m">сейчас '+now[i].n+' · '+money(now[i].s)+'</div></div>'; }).join('')+
+      '</div><div class="hint">Сделки, созданные за выбранный период'+(lost?'; отказы ('+lost+') считаются только в первом этапе':'')+'. Какие стадии в какой этап — можно поменять (скажите).</div></div>'; }
   function analyticsView(){
     const inP=ts=>{ const t=String(ts||'').slice(0,10); return (!PERIOD.from||t>=PERIOD.from)&&(!PERIOD.to||t<=PERIOD.to); };
     const L=DATA.leads.filter(l=>inP(l.ts)), D=DATA.deals.filter(d=>d.funnel!=='supply'&&inP(d.ts));
@@ -2661,6 +2700,8 @@
         '<div class="kpi click" id="kAdv"><b>'+money(advances)+'</b><span>Авансы · '+advList.length+' ↓</span></div>'+
         '<div class="kpi click" id="kDebt" style="'+(debtors.some(x=>x.over>0)?'border-color:var(--bad)':'')+'"><b style="color:'+(debt?'var(--bad)':'inherit')+'">'+money(debt)+'</b><span>Должники · '+debtors.length+' ↓</span></div></div>'+
       '<div class="chart" id="drillBox" hidden></div>'+
+      shortFunnel(D,lostK)+
+      realization(done,closedAt)+
       '<div class="chart" id="advBox"><h3>💰 Получены авансы — от кого</h3>'+(advList.length?'<div class="table"><table><tbody>'+advList.map(d=>'<tr class="click" data-id="'+esc(d.id)+'"><td class="nm">'+esc(d.client)+'</td><td>'+esc(stOf(st,d.status).t)+'</td><td>аванс <b>'+money((Number(d.prepaid)||0)+(Number(d.paidMore)||0))+'</b></td><td>остаток '+money(dealRem(d))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty" style="padding:14px">Нет</div>')+'</div>'+
       '<div class="chart" id="debtBox"><h3>⏰ Должники — УПД подписан, оплата 30 дней</h3>'+(debtors.length?'<div class="table"><table><thead><tr><th>Клиент</th><th>УПД</th><th>Оплатить до</th><th>Долг</th><th></th></tr></thead><tbody>'+debtors.map(x=>'<tr class="click" data-id="'+esc(x.d.id)+'"><td class="nm">'+esc(x.d.client)+'</td><td>'+fdate(x.d.updDate)+'</td><td>'+x.due.toLocaleDateString('ru-RU')+'</td><td><b>'+money(dealRem(x.d))+'</b></td><td>'+(x.over>0?'<span class="st-pill" style="background:var(--bad)">просрочка '+x.over+' дн.</span>':'<span class="st-pill" style="background:var(--ok)">ещё '+(-x.over)+' дн.</span>')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty" style="padding:14px">Должников нет</div>')+'</div>'+
       '<div class="chart"><h3>📦 Сколько продукции за период</h3>'+(Object.keys(byKind).length?'<div class="table"><table><thead><tr><th>Направление</th><th>Кол-во</th><th>Сумма</th><th>Что именно</th></tr></thead><tbody>'+Object.entries(byKind).sort((a,b)=>b[1].s-a[1].s).map(([k,g])=>'<tr class="click" data-kind="'+esc(k)+'"><td class="nm">'+esc(k)+' <span class="lnk" style="font-size:11px">сделки →</span></td><td>'+g.q+'</td><td>'+money(g.s)+'</td><td style="font-size:12px;color:var(--muted)">'+Object.entries(g.n).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([n,q])=>esc(n)+' — '+q).join('; ')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty" style="padding:14px">Нет позиций в сделках за период</div>')+'</div>'+
@@ -2695,6 +2736,10 @@
       $$('#drillBox [data-dd]').forEach(tr=>tr.onclick=()=>editDeal(tr.dataset.dd)); $$('#drillBox [data-ll]').forEach(tr=>tr.onclick=()=>openLead(tr.dataset.ll));
       box.scrollIntoView({behavior:'smooth',block:'start'}); };
     $$('[data-dr]').forEach(k=>k.onclick=()=>{ const [t,h]=DR[k.dataset.dr](); drill(k.dataset.dr,t,h); });
+    $$('[data-rz]').forEach(r=>r.onclick=ev=>{ ev.preventDefault(); const [y,m,k]=r.dataset.rz.split('|'); const rows=done.filter(d=>String(closedAt(d)).slice(0,7)===y+'-'+m&&(d.kind||'Без направления')===k);
+      drill('rz:'+r.dataset.rz,'📒 '+esc(k)+' · '+RZ_M[+m-1]+' '+y+' · '+rows.length+' сд.',dealRows(rows,'Закрыта',closedAt)); });
+    $$('[data-fg]').forEach(r=>r.onclick=()=>{ const g=+r.dataset.fg; const G=(S().fgroups||FGROUPS_DEF)[g]; const rows=D.filter(d=>G.st.includes(d.status));
+      drill('fg:'+g,'🔻 '+esc(G.t)+' — сейчас на этапе · '+rows.length,dealRows(rows,'Создана',d=>d.ts)); });
     $$('tr[data-kind]').forEach(tr=>tr.onclick=()=>{ const k=tr.dataset.kind; const rows=D.filter(d=>!lostK(d.status)&&((d.items||[]).some(it=>(it.cat||d.kind||'Прочее')===k)));
       drill('kind:'+k,'📦 '+esc(k)+' — сделки · '+rows.length,dealRows(rows,'Создана',d=>d.ts)); });
   }
