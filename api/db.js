@@ -10,7 +10,8 @@ const UDS = require('../data/uds-catalog.json');
 const KEY = {
   leads: 'riks:leads', orders: 'riks:orders', catalog: 'riks:catalog',
   clients: 'riks:clients', settings: 'riks:settings', tasks: 'riks:tasks',
-  supplies: 'riks:supplies' // прайс поставщиков (закупочные цены) — для калькуляции себестоимости
+  supplies: 'riks:supplies', // прайс поставщиков (закупочные цены) — для калькуляции себестоимости
+  portal: 'riks:portal' // «План и статус проекта»: что сделано / в работе / нужно от заказчика / вопросы / встречи
 };
 
 const now = () => new Date().toISOString();

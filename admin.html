@@ -132,6 +132,16 @@
   .flw .fb.tag{background:#f3f0ec;border-color:#f3f0ec;color:#6e625b}
   .cost-r{display:grid;grid-template-columns:1fr 1fr 1fr 30px;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed #ece5de;align-items:center}
 .cost-r .c-nw{grid-column:1/-1}
+.pj-top{display:grid;grid-template-columns:1fr 300px;gap:12px;margin-bottom:12px}.pj-goal,.pj-prog{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.pj-goal h3{margin-bottom:6px}.pj-goal div{line-height:1.55;font-size:14px}
+.pj-pn{font-size:34px;font-weight:900;color:var(--ok)}.pj-bar{height:10px;background:#efe9e3;border-radius:6px;overflow:hidden;margin:6px 0}.pj-bar i{display:block;height:100%;background:linear-gradient(90deg,#2e9e4f,#6cc04a)}
+.pj-sec{margin-bottom:16px}.pj-sec h3{margin:8px 0}.pj-i{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}.pj-i.open{border-color:#d9cfc6;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.pj-h{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}.pj-h:hover{background:#fcfaf8;border-radius:10px}.pj-st{font-size:11px;font-weight:800;color:#fff;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.pj-t{flex:1;font-size:14px}.pj-d{font-size:12px;color:var(--muted);white-space:nowrap}.pj-tag{font-size:11px;background:#f3eee9;border-radius:5px;padding:2px 6px;white-space:nowrap}.pj-tag.ok{background:#eaf6ee;color:#2e7d43}.pj-ar{color:var(--muted)}
+.pj-b{padding:0 14px 12px 14px;border-top:1px solid #f1ebe5}.pj-txt{padding-top:10px;line-height:1.6;font-size:14px}.pj-w{margin-top:8px;font-size:13px;background:#faf6f2;border-radius:8px;padding:7px 10px}
+.pj-ans{margin-top:10px;background:#f6f1fb;border-radius:8px;padding:9px 10px}.pj-ans .k{font-size:11px;font-weight:800;color:#7b3fb3;text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px}.pj-ansv{background:#fff;border-radius:7px;padding:7px 9px;margin-bottom:6px;font-size:13.5px}.pj-ansv small{display:block;color:var(--muted);margin-top:3px}.pj-ansi{margin-bottom:6px}
+.pj-notes{margin-top:10px;display:flex;flex-direction:column;gap:6px}.pj-n{background:#faf7f4;border-radius:7px;padding:6px 9px;font-size:13px}.pj-n small{color:var(--muted)}
+.pj-act{display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap}.pj-act .pj-ni{flex:1;min-width:180px}
+@media(max-width:760px){.pj-top{grid-template-columns:1fr}.pj-h{flex-wrap:wrap}}
 .ln-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ln{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
 .ln-t{display:flex;gap:8px;align-items:center;justify-content:space-between}.ln-t a{font-weight:800;color:var(--ink);word-break:break-word}.ln-t a:hover{color:var(--red)}
 .ln-g{font-size:10.5px;font-weight:700;background:#f3eee9;color:var(--muted);border-radius:5px;padding:2px 6px;white-space:nowrap}.ln-n{font-size:13px}.ln-u{font-size:11.5px;color:var(--muted);word-break:break-all}.ln-a{display:flex;gap:6px;margin-top:4px}
@@ -666,6 +676,10 @@
         <div class="nav" data-view="links"><span class="ic">🔗</span> Важные ссылки</div>
       </div>
       <div class="grp">
+        <div class="gt">Проект</div>
+        <div class="nav" data-view="project"><span class="ic">📌</span> План и статус <span class="cnt" id="pjCnt" style="display:none"></span></div>
+      </div>
+      <div class="grp">
         <div class="gt">Отчёты</div>
         <div class="nav" data-view="analytics"><span class="ic">📊</span> Аналитика</div>
       </div>
@@ -835,7 +849,7 @@
   const OLD_STATUS={kp:'calc',ready:'mount',paid:'done'};
 
   let PASS='', VIEW='leads', Q='', ME=ls.get('riks_me',''), DEMO=false;
-  const DATA={leads:[],deals:[],catalog:[],clients:[],tasks:[],supplies:[],settings:null};
+  const DATA={leads:[],deals:[],catalog:[],clients:[],tasks:[],supplies:[],portal:[],settings:null};
   const S=()=>DATA.settings||DEFAULT_SETTINGS;
   const funnelOf=d=>S().funnels[d.funnel||'sales']||S().funnels.sales;
   const stagesOf=f=>(S().funnels[f]||S().funnels.sales).stages;
@@ -854,8 +868,8 @@
   const SNAP={leads:null,deals:null,tasks:null}; const MINE=new Set();
   async function loadAll(silent){
     if(DEMO){ render(); return; }
-    const [l,o,c,cl,st,tk,sp]=await Promise.all([api('list','leads'),api('list','deals'),api('list','catalog'),api('list','clients'),api('list','settings'),api('list','tasks'),api('list','supplies')]);
-    DATA.leads=l.items||[]; DATA.deals=(o.items||[]).map(normDeal); DATA.catalog=c.items||[]; DATA.clients=cl.items||[]; DATA.tasks=tk.items||[]; DATA.supplies=sp.items||[];
+    const [l,o,c,cl,st,tk,sp,pt]=await Promise.all([api('list','leads'),api('list','deals'),api('list','catalog'),api('list','clients'),api('list','settings'),api('list','tasks'),api('list','supplies'),api('list','portal')]);
+    DATA.leads=l.items||[]; DATA.deals=(o.items||[]).map(normDeal); DATA.catalog=c.items||[]; DATA.clients=cl.items||[]; DATA.tasks=tk.items||[]; DATA.supplies=sp.items||[]; DATA.portal=pt.items||[];
     DATA.settings=normSettings((st.items||[]).find(x=>x.id==='main')); applyKflow();
     DATA._nostore=(l.note==='storage-not-configured');
     if(!DATA._nostore && (!DATA.catalog.length || !DATA.catalog.some(x=>x.src==='uds'))){ const s=await api('importUds','catalog'); if(s.items)DATA.catalog=s.items; }
@@ -946,13 +960,13 @@
   };
 
   /* ================= RENDER ================= */
-  function updateCounters(){ const nu=DATA.leads.filter(l=>(l.stage||'new')==='new').length; const nc=$('#navCnt'); if(nu){nc.style.display='flex';nc.textContent=nu;}else nc.style.display='none';
+  function updateCounters(){ pjBadge(); const nu=DATA.leads.filter(l=>(l.stage||'new')==='new').length; const nc=$('#navCnt'); if(nu){nc.style.display='flex';nc.textContent=nu;}else nc.style.display='none';
     const tc=$('#taskCnt'); const nt=myDue().length; if(tc){ if(nt){tc.style.display='flex';tc.textContent=nt;tc.title='Мои задачи на сегодня и просроченные';}else tc.style.display='none'; } $('#meBtn').textContent='👤 '+(ME||'Кто вы?'); }
   function render(){
     $$('.side .nav').forEach(n=>n.classList.toggle('on',n.dataset.view===VIEW));
     $('#main').classList.toggle('main-ib',VIEW==='inbox');
     updateCounters();
-    ({leads:leadsView,deals:()=>dealsView('sales'),journal:journalView,supply:()=>dealsView('supply'),clients:clientsView,docs:docsView,tasks:tasksView,inbox:inboxView,catalog:catalogView,supplies:suppliesView,links:linksView,analytics:analyticsView,settings:settingsView}[VIEW]||leadsView)();
+    ({leads:leadsView,deals:()=>dealsView('sales'),journal:journalView,supply:()=>dealsView('supply'),clients:clientsView,docs:docsView,tasks:tasksView,inbox:inboxView,catalog:catalogView,supplies:suppliesView,project:projectView,links:linksView,analytics:analyticsView,settings:settingsView}[VIEW]||leadsView)();
   }
   const head=(t,r='')=>'<div class="page-h"><h1>'+t+'</h1>'+r+'</div>';
   const refreshBtn='<button class="btn-sec" id="refresh">↻</button>';
@@ -2570,6 +2584,57 @@
   // Прайс: направления → карточки товаров (группа UDS) → варианты/тиражи. Цены — текстом, правка в окне ✎.
   let CAT_SEL=ls.get('riks_cat','all'), CAT_Q='';
   const CAT_ORDER=['Наружная реклама','Неоновые вывески','Реклама на транспорте','Стенды','Мобильные стойки','Полиграфия','Различные наклейки','Широкоформатная печать','Добрая сувенирка'];
+  /* ---------- ПРОЕКТ: общий план и статус «студия ↔ Рикс+С» (что сделано, что в работе, что нужно от вас, вопросы, встречи) ---------- */
+  const PJ_ST={done:['✓ Сделано','#2e9e4f'],work:['⚙ В работе','#e08a00'],wait:['⏳ Нужно от вас','#c0392b'],q:['❓ Вопрос к вам','#7b3fb3'],plan:['🗓 В планах','#5d6d7e']};
+  let PJ_F=ls.get('riks_pjf','all'), PJ_OPEN={};
+  const pjAll=()=>(DATA.portal||[]).filter(x=>x.id!=='meta');
+  function pjBadge(){ const n=pjAll().filter(x=>(x.st==='wait'||x.st==='q')&&!x.ans).length; const c=$('#pjCnt'); if(c){ c.style.display=n?'':'none'; c.textContent=n; } }
+  async function pjSave(x){ try{ const it=await save('portal',x); Object.assign(x,it); }catch(e){} pjBadge(); }
+  function projectView(){
+    const all=pjAll().slice().sort((a,b)=>(a.ord||0)-(b.ord||0));
+    const meta=(DATA.portal||[]).find(x=>x.id==='meta')||{};
+    const items=all.filter(x=>x.sec!=='Встречи');
+    const cnt=k=>items.filter(x=>x.st===k).length;
+    const pct=items.length?Math.round(cnt('done')/items.length*100):0;
+    const F=[['all','Всё · '+items.length],['you','Нужно от вас · '+items.filter(x=>x.st==='wait'||x.st==='q').length],['work','В работе · '+cnt('work')],['plan','В планах · '+cnt('plan')],['done','Сделано · '+cnt('done')],['meet','Встречи · '+all.filter(x=>x.sec==='Встречи').length]];
+    const pass=x=>PJ_F==='all'?x.sec!=='Встречи':PJ_F==='you'?(x.st==='wait'||x.st==='q'):PJ_F==='meet'?x.sec==='Встречи':(x.st===PJ_F&&x.sec!=='Встречи');
+    const list=all.filter(pass); const secs=[...new Set(list.map(x=>x.sec||'Разное'))];
+    const nl=t=>esc(t||'').replace(/\n/g,'<br>');
+    const row=x=>{ const S2=PJ_ST[x.st]||PJ_ST.plan, open=!!PJ_OPEN[x.id];
+      return '<div class="pj-i'+(open?' open':'')+'" data-pj="'+esc(x.id)+'"><div class="pj-h"><span class="pj-st" style="background:'+S2[1]+'">'+S2[0]+'</span><b class="pj-t">'+esc(x.t)+'</b>'+
+        (x.date?'<span class="pj-d">'+esc(x.date)+'</span>':'')+(x.ans?'<span class="pj-tag">💬 ответили</span>':'')+(x.ok?'<span class="pj-tag ok">👍 принято</span>':'')+((x.notes||[]).length?'<span class="pj-tag">🗨 '+x.notes.length+'</span>':'')+'<span class="pj-ar">'+(open?'▾':'▸')+'</span></div>'+
+        (open?'<div class="pj-b">'+(x.d?'<div class="pj-txt">'+nl(x.d)+'</div>':'')+(x.where?'<div class="pj-w">👉 Где посмотреть: '+nl(x.where)+'</div>':'')+
+          ((x.st==='wait'||x.st==='q'||x.ans)?'<div class="pj-ans"><div class="k">'+(x.st==='q'?'Ваш ответ':'Комментарий / что сделали')+'</div>'+(x.ans?'<div class="pj-ansv">'+nl(x.ans.text)+'<small>— '+esc(x.ans.by||'')+', '+fmt(x.ans.at)+'</small></div>':'')+'<textarea class="inp pj-ansi" rows="2" placeholder="'+(x.ans?'Дополнить ответ…':'Напишите здесь — увидим сразу')+'"></textarea><button class="btn-pri btn-sm pj-ansb">Отправить</button></div>':'')+
+          ((x.notes||[]).length?'<div class="pj-notes">'+x.notes.map(n=>'<div class="pj-n"><b>'+esc(n.by||'—')+'</b> <small>'+fmt(n.at)+'</small><div>'+nl(n.text)+'</div></div>').join('')+'</div>':'')+
+          '<div class="pj-act">'+(x.st==='done'?'<button class="btn-sec btn-sm pj-ok">'+(x.ok?'👍 Принято · '+esc(x.ok.by||''):'👍 Принять работу')+'</button>':'')+'<input class="inp pj-ni" placeholder="Комментарий…"><button class="btn-sec btn-sm pj-nb">🗨 Добавить</button><button class="btn-sec btn-sm pj-ed" title="Изменить пункт">✎</button></div></div>':'')+'</div>'; };
+    $('#main').innerHTML=head('📌 План и статус проекта','<div class="spacer"></div><button class="btn-sec" id="pjAdd">+ пункт</button>'+refreshBtn)+
+      '<div class="pj-top"><div class="pj-goal"><h3>🎯 Цель</h3><div>'+nl(meta.goal||'')+'</div></div><div class="pj-prog"><div class="pj-pn">'+pct+'%</div><div class="pj-bar"><i style="width:'+pct+'%"></i></div><div class="hint">сделано '+cnt('done')+' из '+items.length+' · в работе '+cnt('work')+' · нужно от вас '+(cnt('wait')+cnt('q'))+'</div>'+(meta.upd?'<div class="hint">обновлено '+esc(meta.upd)+'</div>':'')+'</div></div>'+
+      '<div class="note">Здесь — всё по проекту с первого дня: что сделали, что в работе, что нужно от вас и вопросы. Нажмите на пункт, чтобы раскрыть пояснение. На вопросы можно ответить прямо здесь, сделанное — «принять». Видят все, у кого есть вход в CRM.</div>'+
+      '<div class="chips" style="margin-bottom:12px">'+F.map(([k,t])=>'<button data-pf="'+k+'" class="'+(PJ_F===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+
+      (secs.length?secs.map(sec=>{ const xs=list.filter(x=>(x.sec||'Разное')===sec), dn=all.filter(x=>x.sec===sec&&x.st==='done').length, tot=all.filter(x=>x.sec===sec).length;
+        return '<div class="pj-sec"><h3>'+esc(sec)+(sec!=='Встречи'?' <span class="hint">'+dn+' из '+tot+'</span>':'')+'</h3>'+xs.map(row).join('')+'</div>'; }).join(''):'<div class="empty">Пусто</div>')+'<div style="height:40px"></div>';
+    bindCommon(); pjBadge();
+    $$('[data-pf]').forEach(b=>b.onclick=()=>{ PJ_F=b.dataset.pf; ls.set('riks_pjf',PJ_F); projectView(); });
+    $$('.pj-i').forEach(el=>{ const x=all.find(y=>y.id===el.dataset.pj); if(!x) return;
+      el.querySelector('.pj-h').onclick=()=>{ PJ_OPEN[x.id]=!PJ_OPEN[x.id]; projectView(); };
+      const q=c=>el.querySelector(c);
+      if(q('.pj-ansb')) q('.pj-ansb').onclick=async()=>{ const v=q('.pj-ansi').value.trim(); if(!v) return; const was=x.ans?x.ans.text+'\n':''; x.ans={text:was+v,by:ME||'—',at:new Date().toISOString()}; await pjSave(x); toast('Ответ сохранён'); projectView(); };
+      if(q('.pj-ok')) q('.pj-ok').onclick=async()=>{ x.ok=x.ok?null:{by:ME||'—',at:new Date().toISOString()}; await pjSave(x); projectView(); };
+      if(q('.pj-nb')) q('.pj-nb').onclick=async()=>{ const v=q('.pj-ni').value.trim(); if(!v) return; x.notes=(x.notes||[]).concat({by:ME||'—',at:new Date().toISOString(),text:v}); await pjSave(x); projectView(); };
+      if(q('.pj-ni')) q('.pj-ni').onkeydown=e=>{ if(e.key==='Enter') q('.pj-nb').click(); };
+      if(q('.pj-ed')) q('.pj-ed').onclick=()=>pjEdit(x); });
+    $('#pjAdd').onclick=()=>pjEdit(null);
+  }
+  function pjEdit(x){ const secs=[...new Set(pjAll().map(y=>y.sec))]; const n=x?Object.assign({},x):{id:'pj-'+genId(),sec:secs[0]||'Разное',t:'',d:'',st:'plan',ord:Date.now()};
+    dialog(x?'Пункт плана':'Новый пункт','<div class="fld"><div class="k">Раздел</div><input class="inp" id="pjS" list="pjSl" value="'+esc(n.sec)+'"><datalist id="pjSl">'+secs.map(z=>'<option value="'+esc(z)+'">').join('')+'</datalist></div>'+
+      '<div class="fld"><div class="k">Что</div><input class="inp" id="pjT" value="'+esc(n.t)+'"></div><div class="fld"><div class="k">Пояснение</div><textarea class="inp" id="pjD" rows="4">'+esc(n.d||'')+'</textarea></div>'+
+      '<div class="fld"><div class="k">Где посмотреть</div><input class="inp" id="pjW" value="'+esc(n.where||'')+'"></div>'+
+      '<div class="grid2"><div class="fld"><div class="k">Статус</div><select class="inp" id="pjSt">'+Object.entries(PJ_ST).map(([k,v])=>'<option value="'+k+'"'+(n.st===k?' selected':'')+'>'+v[0]+'</option>').join('')+'</select></div><div class="fld"><div class="k">Дата</div><input class="inp" id="pjDt" value="'+esc(n.date||'')+'" placeholder="02.12"></div></div>'+
+      (x?'<button class="btn-sec btn-sm" id="pjDel" style="color:var(--bad)">Удалить пункт</button>':''),{});
+    $('#m2Save').onclick=async()=>{ n.sec=$('#pjS').value.trim()||'Разное'; n.t=$('#pjT').value.trim(); n.d=$('#pjD').value; n.where=$('#pjW').value.trim(); n.st=$('#pjSt').value; n.date=$('#pjDt').value.trim(); if(!n.t){ toast('Напишите, что'); return; }
+      if(!x){ DATA.portal.push(n); x=n; } else Object.assign(x,n); await pjSave(x); closeDialog(); projectView(); };
+    const d=$('#pjDel'); if(d) d.onclick=async()=>{ if(!confirm('Удалить пункт «'+x.t+'»?')) return; DATA.portal=DATA.portal.filter(y=>y!==x); await remove('portal',x.id); closeDialog(); projectView(); }; }
+
   /* ---------- ВАЖНЫЕ ССЫЛКИ (для дизайнера, по рекламе, поставщики…) — хранятся в настройках ---------- */
   let LNK_F='all';
   function linksView(){
