@@ -225,6 +225,8 @@
   .ntf{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);border-left:5px solid var(--red);padding:12px 14px;animation:pop .25s ease}
   .ntf.mine{border-left-color:var(--or);box-shadow:0 10px 30px rgba(247,148,29,.45)}
   .ntf .nt{font-weight:800;font-size:13px}
+  .ntf-all{align-self:flex-end;height:34px;padding:0 16px;border-radius:999px;border:0;background:#141110;color:#fff;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .ntf-all:hover{background:var(--red)}
   .ntf .nx{font-size:13px;color:var(--muted);margin-top:3px}
   .ntf .na{display:flex;gap:8px;margin-top:9px}
   @keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
@@ -841,9 +843,10 @@
     try{ if(window.Notification&&Notification.permission==='granted'&&document.hidden) new Notification(n.title,{body:n.text,icon:'img/logo-mark.png'}); }catch(e){} }
   function drawNotifs(){
     const box=$('#notifs'); const show=NOTIFS.slice(0,4);
-    box.innerHTML=show.map(n=>'<div class="ntf'+(n.owner&&n.owner===ME?' mine':'')+'" data-id="'+esc(n.id)+'"><div class="nt">'+esc(n.title)+'</div><div class="nx">'+esc(n.text)+'</div>'+
+    box.innerHTML=(NOTIFS.length>1?'<button class="ntf-all" id="ntfAll">✕ Закрыть все · '+NOTIFS.length+'</button>':'')+show.map(n=>'<div class="ntf'+(n.owner&&n.owner===ME?' mine':'')+'" data-id="'+esc(n.id)+'"><div class="nt">'+esc(n.title)+'</div><div class="nx">'+esc(n.text)+'</div>'+
       '<div class="na">'+(n.ref?'<button class="btn-pri btn-sm" data-a="open">Открыть</button>':'')+'<button class="btn-sec btn-sm" data-a="ok">✓ Понял(а)</button>'+(NOTIFS.length>4?'<span style="margin-left:auto;font-size:11px;color:var(--muted)">ещё '+(NOTIFS.length-4)+'</span>':'')+'</div></div>').join('');
     const c=$('#bellCnt'); if(NOTIFS.length){c.style.display='flex';c.textContent=NOTIFS.length;}else c.style.display='none';
+    const all=$('#ntfAll'); if(all) all.onclick=()=>{ NOTIFS=[]; ls.set('riks_notifs',NOTIFS); drawNotifs(); };
     $$('.ntf',box).forEach(el=>{ const n=NOTIFS.find(x=>x.id===el.dataset.id);
       el.querySelector('[data-a=ok]').onclick=()=>dismiss(n.id);
       const o=el.querySelector('[data-a=open]'); if(o)o.onclick=()=>{ dismiss(n.id); openRef(n.ref); }; });
