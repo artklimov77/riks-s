@@ -132,6 +132,9 @@
   .flw .fb.tag{background:#f3f0ec;border-color:#f3f0ec;color:#6e625b}
   .cost-r{display:grid;grid-template-columns:1fr 1fr 1fr 30px;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed #ece5de;align-items:center}
 .cost-r .c-nw{grid-column:1/-1}
+.ln-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ln{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:5px}
+.ln-t{display:flex;gap:8px;align-items:center;justify-content:space-between}.ln-t a{font-weight:800;color:var(--ink);word-break:break-word}.ln-t a:hover{color:var(--red)}
+.ln-g{font-size:10.5px;font-weight:700;background:#f3eee9;color:var(--muted);border-radius:5px;padding:2px 6px;white-space:nowrap}.ln-n{font-size:13px}.ln-u{font-size:11.5px;color:var(--muted);word-break:break-all}.ln-a{display:flex;gap:6px;margin-top:4px}
 .rz{font-size:13px}.rz-h,.rz-r{display:grid;grid-template-columns:minmax(150px,1.4fr) 70px repeat(5,minmax(90px,1fr));gap:8px;align-items:center;padding:7px 10px}
 .rz-h{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
 .rz-r>span:not(:first-child){text-align:right;white-space:nowrap}.rz-r small{color:var(--muted);font-weight:600}.rz-r .neg{color:var(--bad)}
@@ -660,6 +663,7 @@
         <div class="nav" data-view="docs"><span class="ic">📄</span> Документы</div>
         <div class="nav" data-view="catalog"><span class="ic">₽</span> Прайс</div>
         <div class="nav" data-view="supplies"><span class="ic">🧾</span> Прайс поставщиков</div>
+        <div class="nav" data-view="links"><span class="ic">🔗</span> Важные ссылки</div>
       </div>
       <div class="grp">
         <div class="gt">Отчёты</div>
@@ -948,7 +952,7 @@
     $$('.side .nav').forEach(n=>n.classList.toggle('on',n.dataset.view===VIEW));
     $('#main').classList.toggle('main-ib',VIEW==='inbox');
     updateCounters();
-    ({leads:leadsView,deals:()=>dealsView('sales'),journal:journalView,supply:()=>dealsView('supply'),clients:clientsView,docs:docsView,tasks:tasksView,inbox:inboxView,catalog:catalogView,supplies:suppliesView,analytics:analyticsView,settings:settingsView}[VIEW]||leadsView)();
+    ({leads:leadsView,deals:()=>dealsView('sales'),journal:journalView,supply:()=>dealsView('supply'),clients:clientsView,docs:docsView,tasks:tasksView,inbox:inboxView,catalog:catalogView,supplies:suppliesView,links:linksView,analytics:analyticsView,settings:settingsView}[VIEW]||leadsView)();
   }
   const head=(t,r='')=>'<div class="page-h"><h1>'+t+'</h1>'+r+'</div>';
   const refreshBtn='<button class="btn-sec" id="refresh">↻</button>';
@@ -2566,6 +2570,30 @@
   // Прайс: направления → карточки товаров (группа UDS) → варианты/тиражи. Цены — текстом, правка в окне ✎.
   let CAT_SEL=ls.get('riks_cat','all'), CAT_Q='';
   const CAT_ORDER=['Наружная реклама','Неоновые вывески','Реклама на транспорте','Стенды','Мобильные стойки','Полиграфия','Различные наклейки','Широкоформатная печать','Добрая сувенирка'];
+  /* ---------- ВАЖНЫЕ ССЫЛКИ (для дизайнера, по рекламе, поставщики…) — хранятся в настройках ---------- */
+  let LNK_F='all';
+  function linksView(){
+    const L=(S().links||[]).map((x,i)=>Object.assign({i},x)); const grp=[...new Set(L.map(x=>x.g||'Общие'))];
+    const list=L.filter(x=>LNK_F==='all'||(x.g||'Общие')===LNK_F);
+    const href=u=>{ u=String(u||'').trim(); return /^https?:\/\//i.test(u)?u:(u?'https://'+u:''); };
+    $('#main').innerHTML=head('Важные ссылки','<div class="spacer"></div><button class="btn-pri" id="lnAdd">+ ссылка</button>')+
+      '<div class="note">Сайты и сервисы, которые нужны в работе: для дизайнера (шрифты, фотобанки, макеты), поставщики, госуслуги и согласования, реклама. Видны всем сотрудникам.</div>'+
+      (grp.length>1?'<div class="chips" style="margin-bottom:12px"><button data-lf="all" class="'+(LNK_F==='all'?'on':'')+'">Все · '+L.length+'</button>'+grp.map(g=>'<button data-lf="'+esc(g)+'" class="'+(LNK_F===g?'on':'')+'">'+esc(g)+' · '+L.filter(x=>(x.g||'Общие')===g).length+'</button>').join('')+'</div>':'')+
+      (list.length?'<div class="ln-grid">'+list.map(x=>'<div class="ln"><div class="ln-t"><a href="'+esc(href(x.u))+'" target="_blank" rel="noopener noreferrer">'+esc(x.t||x.u)+'</a><span class="ln-g">'+esc(x.g||'Общие')+'</span></div>'+(x.n?'<div class="ln-n">'+esc(x.n)+'</div>':'')+'<div class="ln-u">'+esc(x.u||'')+'</div><div class="ln-a"><button class="btn-sec btn-sm" data-le="'+x.i+'">Изменить</button><button class="btn-sec btn-sm" data-lc="'+x.i+'">Копировать</button></div></div>').join('')+'</div>':'<div class="empty">Ссылок пока нет — нажмите «+ ссылка»</div>');
+    bindCommon();
+    $$('[data-lf]').forEach(b=>b.onclick=()=>{ LNK_F=b.dataset.lf; linksView(); });
+    $$('[data-lc]').forEach(b=>b.onclick=()=>{ const x=L[+b.dataset.lc]; try{ navigator.clipboard.writeText(href(x.u)); toast('Ссылка скопирована'); }catch(e){} });
+    const edit=i=>{ const x=i==null?{t:'',u:'',g:LNK_F!=='all'?LNK_F:'',n:''}:Object.assign({},(S().links||[])[i]);
+      dialog(i==null?'Новая ссылка':'Ссылка','<div class="fld"><div class="k">Название</div><input class="inp" id="lnT" value="'+esc(x.t)+'" placeholder="напр. Шрифты Google"></div><div class="fld"><div class="k">Адрес</div><input class="inp" id="lnU" value="'+esc(x.u)+'" placeholder="https://…"></div>'+
+        '<div class="fld"><div class="k">Раздел</div><input class="inp" id="lnG" value="'+esc(x.g)+'" list="lnGl" placeholder="Дизайнеру, Поставщики, Реклама…"><datalist id="lnGl">'+grp.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist></div><div class="fld"><div class="k">Заметка</div><input class="inp" id="lnN" value="'+esc(x.n)+'" placeholder="логин у Кати, для чего…"></div>'+
+        (i!=null?'<button class="btn-sec btn-sm" id="lnDel" style="color:var(--bad)">Удалить ссылку</button>':''),{});
+      const store=async links=>{ const st=JSON.parse(JSON.stringify(S())); st.links=links; try{ const it=await save('settings',Object.assign(st,{id:'main'})); DATA.settings=normSettings(it); applyKflow(); closeDialog(); linksView(); }catch(e){} };
+      $('#m2Save').onclick=()=>{ const y={t:$('#lnT').value.trim(),u:$('#lnU').value.trim(),g:$('#lnG').value.trim(),n:$('#lnN').value.trim()}; if(!y.u){ toast('Укажите адрес'); return; }
+        const links=(S().links||[]).slice(); if(i==null) links.push(y); else links[i]=y; store(links); };
+      const d=$('#lnDel'); if(d) d.onclick=()=>{ if(!confirm('Удалить ссылку «'+(x.t||x.u)+'»?')) return; const links=(S().links||[]).slice(); links.splice(i,1); store(links); }; };
+    $$('[data-le]').forEach(b=>b.onclick=()=>edit(+b.dataset.le)); $('#lnAdd').onclick=()=>edit(null);
+  }
+
   /* ---------- ПРАЙС ПОСТАВЩИКОВ (закупочные цены — для калькуляции себестоимости в сделке) ---------- */
   let SUP_Q='', SUP_G='all';
   const supGroups=()=>[...new Set((DATA.supplies||[]).map(x=>x.sec||'Прочее'))];
