@@ -96,12 +96,15 @@
   .flw .fb{font-size:9.5px;font-weight:700;line-height:1;padding:3px 4px;border-radius:4px;border:1px solid #e3ddd8;color:#b3aaa3;background:#fff;letter-spacing:.01em}
   .flw .fb.ok{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
   .flw .fb.part{background:#fff3d6;border-color:#f0b54a;color:#8a5a00}
+  .flw .fb.no{background:#9a918a;border-color:#9a918a;color:#fff;text-decoration:line-through}
   .flw .fb.due{border-color:#e3241b;color:#c11a12;background:#fff5f4}
   .flw .fb.fbp{background:#1a1513;border-color:#1a1513;color:#fff;height:auto;width:auto;overflow:visible}
   .flw .fb.nt{box-shadow:inset 0 -2px 0 #f0b54a}
   .kf{display:flex;flex-direction:column;gap:6px}
-  .kf-r{display:grid;grid-template-columns:24px 190px 1fr 130px;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:#faf7f3}
-  .kf-r.ok{background:#eaf6ee}.kf-r.part{background:#fff3d6}
+  .kf-r{display:grid;grid-template-columns:24px 270px 1fr 130px;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:#faf7f3}
+  .kf-r.ok{background:#eaf6ee}.kf-r.part{background:#fff3d6}.kf-r.no{background:#efebe7}.kf-r.no b{text-decoration:line-through;color:var(--muted)}
+  .kf-no{border:1px solid var(--line2);background:#fff;border-radius:6px;font-size:11.5px;padding:2px 7px;cursor:pointer;color:var(--muted);white-space:nowrap;margin-left:auto}
+  .kf-no.on{background:#9a918a;border-color:#9a918a;color:#fff}
   .kf-n{font-size:11px;color:var(--muted);text-align:center;font-weight:700}
   .kf-c{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px}
   .kf-c input{width:17px;height:17px;accent-color:#2e9e4f;flex:0 0 17px}
@@ -123,7 +126,7 @@
   .j-warn{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--bad);color:#fff;font-size:10px;font-weight:800}
   .j-rem{color:var(--bad);font-weight:700}
   .j-x td{background:#fffdf6;padding:10px 12px 14px}
-  .jx .kf-r{grid-template-columns:24px 190px minmax(200px,1fr) 140px}
+  .jx .kf-r{grid-template-columns:24px 270px minmax(200px,1fr) 140px}
   .jx-ft{display:flex;align-items:center;gap:12px;margin-top:10px}
   @media (max-width:760px){ .kf-r,.jx .kf-r{grid-template-columns:22px 1fr;}.kf-note,.kf-m{grid-column:2} .kf-m{text-align:left} }
   .flw .fb.tag{background:#f3f0ec;border-color:#f3f0ec;color:#6e625b}
@@ -526,6 +529,7 @@
   .ib-pf.err{border-color:#f3b4ad}.ib-pf.err small{color:var(--bad)}
   .ib-pf button{width:24px;height:24px;border-radius:50%;font-size:11px;color:var(--muted);flex:none}.ib-pf button:hover{background:var(--bg)}
   .ib-clip{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none;border:1px solid var(--line2);background:#fff}
+  .ib-spell{font-size:12px;font-weight:800;letter-spacing:-.3px}.ib-spell.on{color:#2e9e4f;border-color:#2e9e4f;background:#eef8f1}
   .ib-clip:hover{color:var(--or);border-color:var(--or)}.ib-clip svg{width:20px;height:20px}
   .ib-pop{position:fixed;z-index:1000;background:#fff;border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.2);padding:5px;animation:ibPopIn .12s ease}
   @keyframes ibPopIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -683,7 +687,11 @@
   const ls = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
 
   /* ================= КОНСТАНТЫ ================= */
-  const KINDS=['Наружная реклама','Интерьер / оформление','Реклама на транспорте','Мобильные стойки','Различные наклейки','Полиграфия','Широкоформатная печать','Стенды','Неоновые вывески','Добрая сувенирка','Дизайн / логотип'];
+  // их 14 направлений (справочник из их Google-таблицы, 02.12.2026)
+  const KINDS=['Баннер','Полиграфия','Вывеска','Стенд','Индор','Сувенирка','Наклейка','Мобильные стойки','Реклама на троллейбусах','Таблички','Монтаж/демонтаж','Услуги дизайна','Брендирование авто','Паспорт'];
+  const OLD_KIND={'Наружная реклама':'Вывеска','Неоновые вывески':'Вывеска','Интерьер / оформление':'Индор','Реклама на транспорте':'Брендирование авто','Различные наклейки':'Наклейка','Широкоформатная печать':'Баннер','Стенды':'Стенд','Добрая сувенирка':'Сувенирка','Дизайн / логотип':'Услуги дизайна'};
+  const isSign=k=>k==='Вывеска'||k==='Наружная реклама';
+  const isTrans=k=>k==='Реклама на троллейбусах'||k==='Брендирование авто'||k==='Реклама на транспорте';
   const LEAD_STAGES=[
     {k:'new',t:'Новая',col:'#F7941D'},{k:'work',t:'В работе',col:'#e46a1d'},
     {k:'junk',t:'Мусор / не определились',col:'#a59d96'},
@@ -714,8 +722,8 @@
     deadline:{t:'Срок сдачи',ok:d=>!!(d.deadline||'').trim()},
     prepaid:{t:'Предоплата внесена',ok:d=>Number(d.prepaid)>0},
     contract:{t:'Договор подписан',ok:d=>!!(d.docs||{}).contract},
-    preApproval:{t:'Вывеска: предсогласование УАиГ / Минкультуры',when:d=>d.kind==='Наружная реклама',ok:d=>!!(d.docs||{}).preApproval},
-    legal:{t:'Транспорт: юр. заключение (закон о рекламе)',when:d=>d.kind==='Реклама на транспорте',ok:d=>!!(d.docs||{}).legal},
+    preApproval:{t:'Вывеска: предсогласование УАиГ / Минкультуры',when:d=>isSign(d.kind),ok:d=>!!(d.docs||{}).preApproval},
+    legal:{t:'Транспорт: юр. заключение (закон о рекламе)',when:d=>isTrans(d.kind),ok:d=>!!(d.docs||{}).legal},
     updDate:{t:'Дата подписания УПД',ok:d=>!!d.updDate},
     paidFull:{t:'Оплачено полностью',ok:d=>!!d.paidFull},
     designHours:{t:'Время дизайна (или «без дизайна»)',ok:d=>Number(d.designHours)>0||!!d.noDesign},
@@ -723,15 +731,19 @@
   };
   // «Ход заказа» — как в журнале Кати (Excel): 15 действий по порядку, у каждого — галочка и комментарий.
   // [ключ, название, коротко для карточки, с какой стадии уже пора]
-  const KFLOW=[
+  const KFLOW_DEF=[
     ['contract','Договор','Дог','prod'],['requisites','Реквизиты','Рекв','contract'],['invoice','Счёт','Счёт','contract'],['payment','Оплата','Опл','prod'],
     ['tzSent','ТЗ дизайнеру','ТЗ','design'],['sketch','Эскиз','Эск','calc'],['mockupOk','Согласование','Согл','contract'],['printed','Печать','Печ','mount'],
     ['material','Материал','Мат','mount'],['assembly','На сборке','Сбор','mount'],['mounted','Монтаж','Монт','docs'],['notified','Оповещение заказчика','Опов','docs'],
     ['act','Акт / УПД','Акт','done'],['photo','Фотоотчёт','Фото','done'],['review','Отзыв','Отз','done']];
+  let KFLOW=KFLOW_DEF.slice();
+  // свои названия шагов из «Настроек» (s.kflow = {ключ:{t,sh}})
+  function applyKflow(){ const o=(S()&&S().kflow)||{}; KFLOW=KFLOW_DEF.map(x=>{ const v=o[x[0]]||{}; return [x[0],(v.t||'').trim()||x[1],(v.sh||'').trim()||x[2],x[3]]; }); }
   const KF_HINT={contract:'или договор-оферта для физлица',requisites:'ИНН / реквизиты для счёта',invoice:'выставлен и отправлен',payment:'частично — оранжевым',
     sketch:'загружен макет — отметится сам',act:'дата подписания УПД — отметится сама',photo:'фото готовой работы в «Файлах» — отметится само',review:'попросили отзыв (кнопка «⭐ Отзыв» в сообщениях)'};
   // состояние шага: 'ok' сделано, 'part' частично, '' нет. Часть шагов отмечается сама по данным сделки.
   function flowState(d,k){ const f=(d.flow||{})[k], dc=d.docs||{}, files=d.files||[];
+    if(f&&f.no) return 'no'; // «не нужно» — шаг закрыт, тоже закрашен
     if(f) return 'ok';
     if(k==='contract') return dc.contract||dc.offer?'ok':'';
     if(k==='requisites') return String(d.inn||'').trim()||d.ctype==='Физлицо'?'ok':'';
@@ -742,8 +754,8 @@
     if(k==='act') return d.updDate?'ok':'';
     if(k==='photo') return files.some(x=>x&&x.cat==='done')?'ok':'';
     return ''; }
-  const flowDone=d=>KFLOW.filter(x=>flowState(d,x[0])==='ok').length;
-  const flowNext=d=>KFLOW.find(x=>flowState(d,x[0])!=='ok');
+  const flowDone=d=>KFLOW.filter(x=>{ const v=flowState(d,x[0]); return v==='ok'||v==='no'; }).length;
+  const flowNext=d=>KFLOW.find(x=>{ const v=flowState(d,x[0]); return v!=='ok'&&v!=='no'; });
   // «желаемый срок» записан как 25.11 / 25.11.2026 — превращаем в дату
   function dlDate(s){ const m=String(s||'').match(/(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?/); if(!m) return null; const n=new Date();
     let y=m[3]?Number(m[3].length===2?'20'+m[3]:m[3]):n.getFullYear(); const d=new Date(y,Number(m[2])-1,Number(m[1]),23,59);
@@ -811,7 +823,7 @@
     if(DEMO){ render(); return; }
     const [l,o,c,cl,st,tk]=await Promise.all([api('list','leads'),api('list','deals'),api('list','catalog'),api('list','clients'),api('list','settings'),api('list','tasks')]);
     DATA.leads=l.items||[]; DATA.deals=(o.items||[]).map(normDeal); DATA.catalog=c.items||[]; DATA.clients=cl.items||[]; DATA.tasks=tk.items||[];
-    DATA.settings=normSettings((st.items||[]).find(x=>x.id==='main'));
+    DATA.settings=normSettings((st.items||[]).find(x=>x.id==='main')); applyKflow();
     DATA._nostore=(l.note==='storage-not-configured');
     if(!DATA._nostore && (!DATA.catalog.length || !DATA.catalog.some(x=>x.src==='uds'))){ const s=await api('importUds','catalog'); if(s.items)DATA.catalog=s.items; }
     detectChanges();
@@ -821,7 +833,7 @@
     const d=JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); if(!s) return d;
     return Object.assign(d,s,{company:Object.assign(d.company,s.company||{}),funnels:Object.assign(d.funnels,s.funnels||{}),costs:Object.assign(d.costs,s.costs||{})});
   }
-  function normDeal(d){ if(OLD_STATUS[d.status]&&(d.funnel||'sales')==='sales') d.status=OLD_STATUS[d.status]; d.funnel=d.funnel||'sales'; d.docs=d.docs||{}; d.log=d.log||[]; d.files=normFiles(d.files); return d; }
+  function normDeal(d){ if(OLD_STATUS[d.status]&&(d.funnel||'sales')==='sales') d.status=OLD_STATUS[d.status]; if(OLD_KIND[d.kind]) d.kind=OLD_KIND[d.kind]; d.funnel=d.funnel||'sales'; d.docs=d.docs||{}; d.log=d.log||[]; d.files=normFiles(d.files); return d; }
   async function save(col,rec){
     if(DEMO){ toast('Демо: сохранение отключено'); return rec; }
     const r=await api('save',col,{data:rec});
@@ -923,8 +935,12 @@
     ['📞 Перезвоним','Спасибо! Менеджер перезвонит вам в течение рабочего дня. Удобный номер для связи?'],
     ['🎨 Макет','Отправили макет — посмотрите, пожалуйста. Если всё устраивает, напишите «согласовано».'],
     ['💳 Счёт','Выставили счёт, отправили вам. После оплаты запускаем в работу.'],
+    ['⏱ Через 15 минут','Здравствуйте! Сейчас уточню и вернусь к вам в течение 15 минут.'],
+    ['☎️ Удобно говорить?','Подскажите, вам удобно сейчас поговорить по телефону? Можем перезвонить в удобное время.'],
+    ['📧 Куда счёт?','Подскажите, на какую почту отправить счёт? И на кого его выставить — организация или физлицо?'],
     ['✅ Готово','Ваш заказ готов! Забрать можно по адресу: ул. Комсомольская, 134, офис 115 (пн–пт 9:00–17:00).'],
     ['⭐ Отзыв','{hi} Большое спасибо, что воспользовались нашими услугами! Могли бы вы рассказать про свой опыт? Для нас это очень ценно.\nОставить отзыв — 1 минута: https://www.riks-s.ru/otzyv.html\nРекомендуем прикрепить фото вашего заказа: для наших будущих заказчиков это повод нам доверять, а для вас — дополнительная реклама.']];
+  const ibQuick=()=>{ const q=(S()&&S().quick)||[]; const own=q.filter(x=>x&&(x.text||'').trim()).map(x=>[(x.t||'').trim()||x.text.slice(0,18),x.text]); return own.length?own:IB_QUICK; };
   const IB={sec:'cl',threads:[],status:{},on:{},cur:null,thread:null,msgs:[],filter:'all',q:'',note:'',snap:null,drafts:{},listSig:'',msgSig:'',urls:{},unreadMark:0,mxRead:{},reply:null,edit:null,pend:[],sq:'',hits:[],hi:0,below:0,rate:ls.get('riks_ibrate',1),snd:ls.get('riks_ibsnd',true),info:ls.get('riks_ibinfo',true)};
   const IB_DEMO=(()=>{ const t=Date.now(), iso=m=>new Date(t-m*60000).toISOString();
     return {threads:[
@@ -1083,9 +1099,9 @@
       '<div class="ib-s" id="ibS"><input id="ibSQ" placeholder="Поиск в этой переписке" autocomplete="off"><span id="ibSC"></span><button id="ibSU" title="Предыдущее (Shift+Enter)">↑</button><button id="ibSD" title="Следующее (Enter)">↓</button><button id="ibSX" title="Закрыть (Esc)">✕</button></div>'+
       '<div class="ib-mwrap"><div class="ib-msgs" id="ibMsgs"></div><button class="ib-jump" id="ibJump" title="Вниз, к новым">↓<b></b></button><div class="ib-drop" id="ibDrop">Отпустите — файл прикрепится к сообщению</div></div>'+
       (off?'<div class="ib-off">Канал «'+esc(c.t)+'» сейчас не подключён — ответ не уйдёт клиенту. <a id="ibOffGo">Подключить →</a></div>':'')+
-      '<div class="ib-compose">'+(team||(t.meta&&t.meta.group)?'':'<div class="ib-quick">'+IB_QUICK.map((q,i)=>'<button data-iq="'+i+'" title="'+esc(q[1])+'">'+esc(q[0])+'</button>').join('')+'</div>')+
+      '<div class="ib-compose">'+(team||(t.meta&&t.meta.group)?'':'<div class="ib-quick">'+ibQuick().map((q,i)=>'<button data-iq="'+i+'" title="'+esc(q[1])+'">'+esc(q[0])+'</button>').join('')+'</div>')+
       '<div id="ibBar"></div><div class="ib-pend" id="ibPend"></div>'+
-      '<div class="ib-send">'+(canFile?'<button class="ib-clip" id="ibClip" title="Прикрепить файл или фото (можно перетащить в чат или вставить скриншот Ctrl+V)">'+ICO.clip+'</button>':'')+'<textarea class="inp" id="ibText" rows="1" placeholder="'+(team?'Сообщение в «'+esc(t.name)+'» — видят все сотрудники':(t.meta&&t.meta.group?'Сообщение в беседу «'+esc(t.name)+'»':t.kind==='supplier'?'Поставщику':'Ответ клиенту')+' · '+esc(c.t))+'"></textarea><button class="btn-pri" id="ibGo" title="Отправить (Enter)">➤</button></div>'+
+      '<div class="ib-send">'+(canFile?'<button class="ib-clip" id="ibClip" title="Прикрепить файл или фото (можно перетащить в чат или вставить скриншот Ctrl+V)">'+ICO.clip+'</button>':'')+'<button class="ib-clip ib-spell'+(SPELL.on?' on':'')+'" id="ibSpell" title="Автоисправление опечаток при наборе (Яндекс.Спеллер). Отменить исправление — Ctrl+Z">Аб✓</button><textarea class="inp" id="ibText" rows="1" spellcheck="true" lang="ru" placeholder="'+(team?'Сообщение в «'+esc(t.name)+'» — видят все сотрудники':(t.meta&&t.meta.group?'Сообщение в беседу «'+esc(t.name)+'»':t.kind==='supplier'?'Поставщику':'Ответ клиенту')+' · '+esc(c.t))+'"></textarea><button class="btn-pri" id="ibGo" title="Отправить (Enter)">➤</button></div>'+
       '<div class="ib-hint">Enter — отправить · Shift+Enter — новая строка · ↑ — исправить своё последнее'+(canFile?' · файл можно перетащить или вставить Ctrl+V':'')+'</div></div>';
     const ta=$('#ibText'); ta.value=IB.drafts[t.id]||'';
     const fit=()=>{ ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight+2,160)+'px'; };
@@ -1093,12 +1109,13 @@
       if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); ibSend(); return; }
       if(e.key==='Escape'){ if(IB.reply||IB.edit){ ibBarCancel(); return; } if(window.innerWidth<=760) $('#ibBack').click(); return; }
       if(e.key==='ArrowUp'&&!ta.value&&!IB.pend.length&&ibCan(t,'edit')){ const m=IB.msgs.slice().reverse().find(x=>(team?(x.who||'')===ME:x.dir==='out')&&x.text&&!(x.att||[]).length&&!x.gone); if(m){ e.preventDefault(); ibEditStart(m); } } };
-    ta.oninput=()=>{ if(!IB.edit) IB.drafts[t.id]=ta.value; fit(); };
+    ta.oninput=e=>{ if(!IB.edit) IB.drafts[t.id]=ta.value; fit(); spellLive(ta,e,()=>{ if(!IB.edit) IB.drafts[t.id]=ta.value; }); };
+    const sb=$('#ibSpell'); if(sb) sb.onclick=()=>{ SPELL.on=!SPELL.on; ls.set('riks_spell',SPELL.on); sb.classList.toggle('on',SPELL.on); toast(SPELL.on?'Автоисправление включено':'Автоисправление выключено'); ta.focus(); };
     ta.onpaste=e=>{ const fs=[...((e.clipboardData&&e.clipboardData.files)||[])]; if(fs.length){ e.preventDefault(); ibAddFiles(fs); } };
     $('#ibGo').onclick=ibSend;
     const cl=$('#ibClip'); if(cl) cl.onclick=()=>pickFiles(fs=>ibAddFiles(fs));
     const og=$('#ibOffGo'); if(og) og.onclick=()=>{ VIEW='settings'; SET_TAB='channels'; render(); };
-    $$('[data-iq]').forEach(b=>b.onclick=()=>{ const nm=String(t.name||'').trim().split(/\s+/)[0]; const v=IB_QUICK[+b.dataset.iq][1].replace('{hi}',/^[А-ЯЁA-Z][а-яёa-z-]+$/.test(nm)?nm+', добрый день!':'Добрый день!'); ta.value=ta.value?ta.value.replace(/\s+$/,'')+'\n'+v:v; IB.drafts[t.id]=ta.value; fit(); ta.focus(); });
+    $$('[data-iq]').forEach(b=>b.onclick=()=>{ const nm=String(t.name||'').trim().split(/\s+/)[0]; const v=ibQuick()[+b.dataset.iq][1].replace('{hi}',/^[А-ЯЁA-Z][а-яёa-z-]+$/.test(nm)?nm+', добрый день!':'Добрый день!'); ta.value=ta.value?ta.value.replace(/\s+$/,'')+'\n'+v:v; IB.drafts[t.id]=ta.value; fit(); ta.focus(); });
     // перетаскивание файлов в чат
     const drop=$('#ibDrop'); let dn=0;
     box.ondragenter=e=>{ if(!canFile||![...(e.dataTransfer.types||[])].includes('Files')) return; e.preventDefault(); dn++; drop.classList.add('on'); };
@@ -1354,8 +1371,29 @@
     on('ibLinkCl',ibLinkClient);
     on('ibUnCl',async()=>{ await ibApi('link',{tid:t.id,clientId:''}); t.clientId=undefined; const tt=IB.threads.find(x=>x.id===t.id); if(tt) tt.clientId=undefined; ibDrawInfo(); });
   }
+  /* ---------- орфография: исправление опечаток при наборе (Яндекс.Спеллер через наш сервер) ---------- */
+  const SPELL={on:ls.get('riks_spell',true),cache:new Map()};
+  const spellable=w=>w.length>=3&&/^[а-яё]+(-[а-яё]+)?$/.test(w); // только строчные русские: имена и аббревиатуры не трогаем
+  async function spellCheck(text,ms){ if(DEMO) return [];
+    try{ const j=await Promise.race([ibApi('spell',{text}),new Promise(r=>setTimeout(()=>r(null),ms||4000))]); return (j&&j.ok&&j.items)||[]; }catch(e){ return []; } }
+  async function spellWord(w){ if(SPELL.cache.has(w)) return SPELL.cache.get(w);
+    const it=(await spellCheck(w)).find(x=>x.code===1&&x.s&&x.s[0]); const fix=it?it.s[0]:''; SPELL.cache.set(w,fix); return fix; }
+  // после пробела/знака препинания проверяем слово перед ним и тихо заменяем (Ctrl+Z — вернуть как было)
+  function spellLive(ta,e,after){ if(!SPELL.on||!e||e.inputType!=='insertText'||!/^[\s.,!?;:)»"]$/.test(e.data||'')) return;
+    const pos=ta.selectionStart; const m=ta.value.slice(0,pos-1).match(/([А-Яа-яЁё]+(?:-[А-Яа-яЁё]+)?)$/); if(!m||!spellable(m[1])) return;
+    const w=m[1], st=pos-1-w.length;
+    spellWord(w).then(fix=>{ if(!fix||fix===w||document.activeElement!==ta||ta.value.slice(st,st+w.length)!==w) return;
+      const a=ta.selectionStart,b=ta.selectionEnd, d=fix.length-w.length; ta.setSelectionRange(st,st+w.length);
+      if(!document.execCommand('insertText',false,fix)) ta.setRangeText(fix,st,st+w.length,'end');
+      ta.setSelectionRange(a+d,b+d); after&&after(); }); }
+  // перед отправкой — последнее слово и всё, что не успело проверить
+  async function spellFixAll(text){ if(!SPELL.on||!text) return text;
+    const items=(await spellCheck(text,1200)).filter(x=>x.code===1&&x.s&&x.s[0]&&spellable(x.word)).sort((a,b)=>b.pos-a.pos);
+    let t=text; for(const x of items){ if(t.substr(x.pos,x.len)===x.word) t=t.slice(0,x.pos)+x.s[0]+t.slice(x.pos+x.len); } return t; }
+
   async function ibSend(){
-    const ta=$('#ibText'); if(!ta) return; const text=ta.value.trim(), tid=IB.cur, btn=$('#ibGo');
+    const ta=$('#ibText'); if(!ta) return; let text=ta.value.trim(); const tid=IB.cur, btn=$('#ibGo');
+    if(SPELL.on&&text){ btn.disabled=true; const f=await spellFixAll(text); btn.disabled=false; if(f!==text){ text=f; ta.value=f; } }
     if(IB.edit){ // исправление своего сообщения
       if(!text) return; const id=IB.edit.id; btn.disabled=true;
       try{ const j=await ibApi('edit',{tid,mid:id,text}); if(!j.ok&&!DEMO) throw new Error(j.error||'не получилось');
@@ -1584,7 +1622,7 @@
   }
   function jActions(d){
     return '<div class="jx"><div class="kf">'+KFLOW.map(([k,t],i)=>{ const v=flowState(d,k), own=(d.flow||{})[k], auto=v&&!own;
-      return '<div class="kf-r '+(v==='ok'?'ok':v==='part'?'part':'')+'"><span class="kf-n">'+(i+1)+'</span><label class="kf-c"><input type="checkbox" data-jd="'+esc(d.id)+'" data-kf="'+k+'"'+(v==='ok'?' checked':'')+(auto&&v==='ok'?' disabled title="Отмечено автоматически по данным сделки"':'')+'><b>'+t+'</b></label>'+
+      return '<div class="kf-r '+(v==='ok'?'ok':v==='no'?'no':v==='part'?'part':'')+'"><span class="kf-n">'+(i+1)+'</span><label class="kf-c"><input type="checkbox" data-jd="'+esc(d.id)+'" data-kf="'+k+'"'+(v==='ok'?' checked':'')+(auto&&v==='ok'?' disabled title="Отмечено автоматически по данным сделки"':'')+'><b>'+t+'</b><button type="button" class="kf-no'+(v==='no'?' on':'')+'" data-jd="'+esc(d.id)+'" data-kfno="'+k+'" title="Этот шаг в заказе не нужен">✕ не нужно</button></label>'+
         '<input class="inp kf-note" data-jd="'+esc(d.id)+'" data-kn="'+k+'" value="'+esc((d.flowNote||{})[k]||'')+'" placeholder="'+esc(KF_HINT[k]||'комментарий')+'"><span class="kf-m">'+(own&&own.by?esc(own.by)+(own.at?' · '+fdate(own.at):''):auto?(v==='part'?'частично':'авто'):'')+'</span></div>'; }).join('')+'</div>'+
       '<div class="jx-ft"><button class="btn-pri btn-sm" data-jopen="'+esc(d.id)+'">Открыть сделку</button><span class="hint">Изменения сохраняются сразу</span></div></div>';
   }
@@ -1597,6 +1635,9 @@
       if(i.checked){ d.flow[k]={at:new Date().toISOString(),by:ME||'—'}; if(k==='contract') d.docs.contract=d.docs.contract||d.flow[k]; if(k==='invoice') d.docs.invoice=d.docs.invoice||d.flow[k]; }
       else { delete d.flow[k]; if(k==='contract') delete d.docs.contract; if(k==='invoice') delete d.docs.invoice; }
       await jSave(d,(i.checked?'✓ ':'снял(а) ')+t+' (журнал)'); journalView(); });
+    $$('[data-kfno]',box).forEach(b=>b.onclick=async e=>{ e.preventDefault(); e.stopPropagation(); const d=dealOf(b.dataset.jd); if(!d) return; const k=b.dataset.kfno, t=(KFLOW.find(x=>x[0]===k)||[])[1]||k;
+      d.flow=Object.assign({},d.flow); const was=d.flow[k]&&d.flow[k].no; if(was) delete d.flow[k]; else d.flow[k]={no:true,at:new Date().toISOString(),by:ME||'—'};
+      await jSave(d,(was?'снял(а) «не нужно»: ':'не нужно: ')+t+' (журнал)'); journalView(); });
     $$('[data-kn]',box).forEach(i=>i.oninput=()=>{ const d=dealOf(i.dataset.jd); if(!d) return; const k=i.dataset.kn; d.flowNote=Object.assign({},d.flowNote); if(i.value.trim()) d.flowNote[k]=i.value; else delete d.flowNote[k];
       clearTimeout(jSaveT[d.id]); jSaveT[d.id]=setTimeout(()=>jSave(d),700); });
     $$('[data-jopen]',box).forEach(b=>b.onclick=()=>editDeal(b.dataset.jopen));
@@ -1660,7 +1701,7 @@
     const st=stagesOf(d.funnel), at=st.findIndex(x=>x.k===d.status), lost=(st[at]||{}).lost;
     const due=k=>{ const i=st.findIndex(x=>x.k===k); return !lost&&i>=0&&at>=i; };
     const b=KFLOW.map(([k,t,sh,from])=>{ const v=flowState(d,k), late=!v&&due(from), note=((d.flowNote||{})[k]||'').trim();
-      const cls=v==='ok'?'ok':v==='part'?'part':late?'due':''; const tip=t+': '+(v==='ok'?'да':v==='part'?'частично':late?'пора сделать':'нет')+(k==='mounted'&&d.mountBy?' ('+d.mountBy+')':'')+(note?' — '+note:'');
+      const cls=v==='ok'?'ok':v==='no'?'no':v==='part'?'part':late?'due':''; const tip=t+': '+(v==='ok'?'да':v==='no'?'не нужно':v==='part'?'частично':late?'пора сделать':'нет')+(k==='mounted'&&d.mountBy?' ('+d.mountBy+')':'')+(note?' — '+note:'');
       return '<span class="fb '+cls+(note?' nt':'')+'" title="'+esc(tip)+'">'+sh+'</span>'; }).join('');
     const tags=[d.payType,d.docFlow].filter(Boolean).map(x=>'<span class="fb tag">'+esc(x)+'</span>').join('');
     return '<div class="flw"><span class="fb fbp" title="Готовность: '+flowDone(d)+' из '+KFLOW.length+'">'+flowDone(d)+'/'+KFLOW.length+'</span>'+b+tags+'</div>';
@@ -1773,7 +1814,7 @@
   const TRANS_DOCS=[['legal','Юр. заключение: не нарушает закон о рекламе'],['pttContract','Клиент заключил договор аренды с троллейбусным парком (6 мес.)']];
   const BASE_DOCS=[['contract','Договор подписан'],['invoice','Счёт выставлен'],['offer','Физлицо: договор-оферта принят'],['updSent','УПД отправлен (СБИС / живьём)']];
   const DOC_NAME=Object.fromEntries(SIGN_DOCS.concat(TRANS_DOCS,BASE_DOCS));
-  const kindDocList=k=>k==='Наружная реклама'?SIGN_DOCS:k==='Реклама на транспорте'?TRANS_DOCS:[];
+  const kindDocList=k=>isSign(k)?SIGN_DOCS:isTrans(k)?TRANS_DOCS:[];
   // в какую папку класть файл, прикреплённый к пункту документов
   const DOC_CAT={contract:'contract',offer:'contract',invoice:'invoice',updSent:'upd',measure:'photo',facade:'photo',photoBind:'mockup'};
 
@@ -1992,7 +2033,7 @@
       const pre=(Number($('#o_prepaid').value)||0)+(Number($('#o_paidMore').value)||0);
       $('#o_totals').innerHTML='Итого<br><span class="big">'+money(t)+'</span>'+(pre>0?'<br>Оплачено: <b>'+money(pre)+'</b>'+(t-pre>0?' · <span class="rem">остаток '+money(t-pre)+'</span>':' · <span style="color:var(--ok);font-weight:700">всё оплачено</span>'):''); return t; }
     function wireIt(it){
-      it.querySelector('.o-cat').onchange=ev=>{const c=DATA.catalog.find(x=>x.id===ev.target.value);if(c){it.querySelector('.o-name').value=c.name;it.querySelector('.o-price').value=c.price;it.querySelector('.o-catg').value=c.category||'';if(!$('#o_kind').value&&KINDS.includes(c.category)){$('#o_kind').value=c.category;drawDocs();}recalc();liveGate();}};
+      it.querySelector('.o-cat').onchange=ev=>{const c=DATA.catalog.find(x=>x.id===ev.target.value);if(c){it.querySelector('.o-name').value=c.name;it.querySelector('.o-price').value=c.price;it.querySelector('.o-catg').value=c.category||'';if(!$('#o_kind').value&&guessKind(c.category+' '+c.name)){$('#o_kind').value=guessKind(c.category+' '+c.name);drawDocs();}recalc();liveGate();}};
       $$('.o-qty,.o-price',it).forEach(i=>i.oninput=()=>{recalc();liveGate();});
       it.querySelector('.o-name').oninput=liveGate;
       it.querySelector('.o-rm').onclick=()=>{it.remove();recalc();liveGate();};
@@ -2039,9 +2080,9 @@
       const k=$('#o_kind').value, list=kindDocList(k);
       $('#o_baseDocs').innerHTML=BASE_DOCS.map(x=>dchk(x[0],x[1])).join('');
       $('#o_kindSec').style.display=list.length?'':'none';
-      $('#o_kindH').innerHTML=k==='Наружная реклама'?'🪧 Согласование вывески <span class="hint">по порядку, как говорила Катя</span>':'🚎 Реклама на транспорте';
+      $('#o_kindH').innerHTML=isSign(k)?'🪧 Согласование вывески <span class="hint">по порядку, как говорила Катя</span>':'🚎 Реклама на транспорте';
       $('#o_kindDocs').innerHTML=list.map(x=>dchk(x[0],x[1])).join('');
-      $('#o_passSec').style.display=k==='Наружная реклама'?'':'none';
+      $('#o_passSec').style.display=isSign(k)?'':'none';
       $$('#modal [data-doc]').forEach(i=>i.onchange=()=>{ const key=i.dataset.doc; if(i.checked) DOCS[key]={at:new Date().toISOString(),by:ME||'—'}; else delete DOCS[key]; dirty(); drawDocs(); liveGate(); });
       $$('#modal [data-att]').forEach(b=>b.onclick=()=>{ const key=b.dataset.att; pickFiles(fl=>addFiles(fl,{cat:DOC_CAT[key]||'approval',doc:key},$('#o_files'))); });
       $$('#modal .dchk [data-open]').forEach(a=>a.onclick=()=>{ const f=FILES.find(x=>x.id===a.dataset.open); if(f) openFile(f); });
@@ -2086,10 +2127,11 @@
     // ---- ход заказа (кто и когда отметил) ----
     function drawFlow(){ const box=$('#o_kf'); if(!box) return; const rec=collect();
       box.innerHTML=KFLOW.map(([k,t],i)=>{ const v=flowState(rec,k), own=FLOW[k], auto=v&&!own;
-        return '<div class="kf-r '+(v==='ok'?'ok':v==='part'?'part':'')+'"><span class="kf-n">'+(i+1)+'</span>'+
-          '<label class="kf-c"><input type="checkbox" data-kf="'+k+'"'+(v==='ok'?' checked':'')+(auto&&v==='ok'?' disabled title="Отмечено автоматически по данным сделки"':'')+'><b>'+t+'</b></label>'+
+        return '<div class="kf-r '+(v==='ok'?'ok':v==='no'?'no':v==='part'?'part':'')+'"><span class="kf-n">'+(i+1)+'</span>'+
+          '<label class="kf-c"><input type="checkbox" data-kf="'+k+'"'+(v==='ok'?' checked':'')+(auto&&v==='ok'?' disabled title="Отмечено автоматически по данным сделки"':'')+'><b>'+t+'</b><button type="button" class="kf-no'+(v==='no'?' on':'')+'" data-kfno="'+k+'" title="Этот шаг в заказе не нужен">✕ не нужно</button></label>'+
           '<input class="inp kf-note" data-kn="'+k+'" value="'+esc(FNOTE[k]||'')+'" placeholder="'+esc(KF_HINT[k]||'комментарий')+'">'+
           '<span class="kf-m">'+(own&&own.by?esc(own.by)+(own.at?' · '+fdate(own.at):''):auto?(v==='part'?'частично':'авто'):'')+'</span></div>'; }).join('');
+      $$('[data-kfno]',box).forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); const k=b.dataset.kfno; if(FLOW[k]&&FLOW[k].no) delete FLOW[k]; else FLOW[k]={no:true,at:new Date().toISOString(),by:ME||'—'}; dirty(); drawFlow(); drawDocs(); liveGate(); });
       $$('[data-kf]',box).forEach(i=>i.onchange=()=>{ const k=i.dataset.kf; if(i.checked){ FLOW[k]={at:new Date().toISOString(),by:ME||'—'}; if(k==='contract') DOCS.contract=DOCS.contract||FLOW[k]; if(k==='invoice') DOCS.invoice=DOCS.invoice||FLOW[k]; }
         else { delete FLOW[k]; if(k==='contract') delete DOCS.contract; if(k==='invoice') delete DOCS.invoice; } dirty(); drawFlow(); drawDocs(); liveGate(); });
       $$('[data-kn]',box).forEach(i=>i.oninput=()=>{ const k=i.dataset.kn; if(i.value.trim()) FNOTE[k]=i.value; else delete FNOTE[k]; dirty(); });
@@ -2145,7 +2187,9 @@
     };
   }
   function guessKind(s){ s=(s||'').toLowerCase();
-    const m=[[/вывес|букв|короб|фасад|табличк|режим|vyveski/,'Наружная реклама'],[/неон|neon/,'Неоновые вывески'],[/транспорт|авто|троллейб|transport/,'Реклама на транспорте'],[/стойк|ролл|паук|виндер|пресс/,'Мобильные стойки'],[/стенд|уголок|эвакуац|stendy/,'Стенды'],[/наклей/,'Различные наклейки'],[/визит|листов|буклет|полиграф|флаер|poligraf/,'Полиграфия'],[/баннер|печать/,'Широкоформатная печать'],[/кружк|ручк|сувенир/,'Добрая сувенирка'],[/логотип|дизайн/,'Дизайн / логотип']];
+    const m=[[/паспорт/,'Паспорт'],[/^\W*(де)?монтаж/,'Монтаж/демонтаж'],[/троллейб|трал/,'Реклама на троллейбусах'],[/неон|neon|вывес|букв|короб|фасад|кронштейн|лайтбокс|vyveski/,'Вывеска'],[/транспорт|авто|брендир|transport/,'Брендирование авто'],
+      [/табличк|режим|навигац|указател|брайл|tablichki/,'Таблички'],[/стенд|уголок|эвакуац|stendy/,'Стенд'],[/стойк|ролл|паук|виндер|пресс|штендер/,'Мобильные стойки'],[/наклей|плёнк|пленк|стикер|обклейк|аппликац/,'Наклейка'],
+      [/баннер|широкоформ|холст|постер|плакат|бэклит/,'Баннер'],[/кружк|ручк|сувенир|футболк|значк|магнит/,'Сувенирка'],[/визит|листов|буклет|полиграф|флаер|календар|сертиф|диплом|poligraf/,'Полиграфия'],[/интерьер|индор|оформлен|фотозон/,'Индор'],[/логотип|дизайн|макет/,'Услуги дизайна']];
     for(const [re,k] of m) if(re.test(s)) return k; return ''; }
 
   /* ---------- Печать документов ---------- */
@@ -2397,8 +2441,8 @@
   function docsView(){
     const lost=k=>stOf(stagesOf('sales'),k).lost;
     const act=DATA.deals.filter(d=>d.funnel!=='supply'&&!lost(d.status));
-    const sign=act.filter(d=>d.kind==='Наружная реклама'&&!WON(d.status));
-    const trans=act.filter(d=>d.kind==='Реклама на транспорте'&&!WON(d.status));
+    const sign=act.filter(d=>isSign(d.kind)&&!WON(d.status));
+    const trans=act.filter(d=>isTrans(d.kind)&&!WON(d.status));
     const today=new Date(), iso=today.toISOString().slice(0,10);
     const updRows=act.filter(d=>['mount','docs','done'].includes(d.status)||d.updDate||d.updNo).map(d=>{ let due=null,over=0; if(d.updDate){due=new Date(d.updDate);due.setDate(due.getDate()+30);over=Math.floor((today-due)/864e5);} return {d,due,over}; })
       .sort((a,b)=>(a.d.updDate?1:0)-(b.d.updDate?1:0)||b.over-a.over);
@@ -2590,7 +2634,7 @@
   function settingsView(){
     if(!SDRAFT){ SDRAFT=JSON.parse(JSON.stringify(S())); SDIRTY=false; }
     const s=SDRAFT;
-    const tabs='<div class="tabs">'+[['funnel','Воронка продаж'],['supply','Воронка поставщиков'],['team','Команда'],['costs','Себестоимость'],['company','Реквизиты'],['channels','Каналы связи'],['backup','Бэкапы']].map(([k,t])=>'<button data-st="'+k+'" class="'+(SET_TAB===k?'on':'')+'">'+t+'</button>').join('')+'</div>';
+    const tabs='<div class="tabs">'+[['funnel','Воронка продаж'],['supply','Воронка поставщиков'],['team','Команда'],['flow','Ход заказа'],['quick','Быстрые ответы'],['costs','Себестоимость'],['company','Реквизиты'],['channels','Каналы связи'],['backup','Бэкапы']].map(([k,t])=>'<button data-st="'+k+'" class="'+(SET_TAB===k?'on':'')+'">'+t+'</button>').join('')+'</div>';
     const ownerOpts=v=>'<option value="">— никто —</option>'+s.team.filter(m=>m.name).map(m=>'<option'+(m.name===v?' selected':'')+'>'+esc(m.name)+'</option>').join('');
     let body='';
     if(SET_TAB==='funnel'||SET_TAB==='supply'){
@@ -2621,6 +2665,16 @@
           '<div class="fld"><div class="k">Telegram chat id</div><div style="display:flex;gap:6px"><input class="inp t-tg" value="'+esc(m.tg||'')+'" placeholder="напр. 123456789"><button class="btn-sec btn-sm" data-test="'+i+'" title="Отправить тестовое сообщение">📨 Проверить</button></div></div>'+
           '<div class="hint">'+(o.length?'Отвечает за: '+o.map(esc).join(', '):'Ни за одну стадию не отвечает')+'</div></div><button class="ic-btn del t-rm" title="Удалить">🗑</button></div>'; }).join('')+
         '<button class="tm tm-add" id="tmAdd">+ сотрудник</button></div><div style="height:70px"></div>';
+    } else if(SET_TAB==='flow'){
+      s.kflow=s.kflow||{};
+      body='<div class="note">Шаги «хода заказа» — значки на карточке сделки и в «Журнале заказов». Название можно поменять под себя; «Коротко» — подпись на значке (3–4 буквы). Пусто — как было. У каждого шага в сделке есть «✕ не нужно»: такой шаг тоже закрашивается.</div>'+
+        '<div class="table"><table><tr><th>#</th><th>Название шага</th><th>Коротко</th><th>Было</th></tr>'+KFLOW_DEF.map(([k,t,sh],i)=>{ const v=s.kflow[k]||{};
+          return '<tr><td>'+(i+1)+'</td><td><input class="inp kfs-t" data-k="'+k+'" value="'+esc(v.t||'')+'" placeholder="'+esc(t)+'"></td><td><input class="inp kfs-s" data-k="'+k+'" value="'+esc(v.sh||'')+'" placeholder="'+esc(sh)+'" maxlength="5" style="width:80px"></td><td class="hint">'+esc(t)+' · '+esc(sh)+'</td></tr>'; }).join('')+'</table></div><div style="height:70px"></div>';
+    } else if(SET_TAB==='quick'){
+      if(!Array.isArray(s.quick)||!s.quick.length) s.quick=IB_QUICK.map(([t,text])=>({t,text}));
+      body='<div class="note">Кнопки над полем ответа в «Сообщениях». <b>{hi}</b> в тексте — подставится «Имя, добрый день!» (или «Добрый день!», если имени нет).</div>'+
+        '<div class="qr-list">'+s.quick.map((q,i)=>'<div class="chart qr" data-i="'+i+'"><div style="display:flex;gap:8px;align-items:center"><input class="inp qr-t" value="'+esc(q.t||'')+'" placeholder="Кнопка, напр. 👋 Приветствие" style="max-width:260px"><div class="spacer"></div><button class="ic-btn qr-up" title="Выше"'+(i?'':' disabled')+'>▲</button><button class="ic-btn qr-dn" title="Ниже"'+(i<s.quick.length-1?'':' disabled')+'>▼</button><button class="ic-btn del qr-rm" title="Удалить">🗑</button></div><textarea class="inp qr-x" rows="2" style="margin-top:8px">'+esc(q.text||'')+'</textarea></div>').join('')+'</div>'+
+        '<div style="display:flex;gap:8px;margin:10px 0 70px"><button class="btn-sec" id="qrAdd">+ фраза</button><div class="spacer"></div><button class="btn-sec" id="qrReset">Вернуть стандартные</button></div>';
     } else if(SET_TAB==='costs'){
       s.costs=s.costs||{designRate:200,workRate:0};
       body='<div class="note">Справочник затрат. Дизайнер в сделке пишет, сколько часов потратил, — CRM сама считает стоимость дизайна по ставке и сохраняет её в сделке для аналитики. Так же — своя работа (резка, сборка, монтаж). Затраты на подрядчиков и материалы менеджер вписывает в сделке. Ставка сохраняется в сделке на момент заполнения — если потом поменяете ставку, старые сделки не пересчитаются.</div>'+
@@ -2643,7 +2697,7 @@
     $$('[data-st]').forEach(b=>b.onclick=()=>{SET_TAB=b.dataset.st;ST_OPEN=null;settingsView();});
     const markDirty=()=>{ SDIRTY=true; const b=$('#setBar'); if(b)b.classList.add('on'); };
     const sb=$('#setSave'); if(sb) sb.onclick=async()=>{ if(SET_TAB==='team'&&s.team.some(m=>!m.name.trim())) s.team=s.team.filter(m=>m.name.trim());
-      try{ const it=await save('settings',Object.assign(JSON.parse(JSON.stringify(s)),{id:'main'})); DATA.settings=normSettings(it); SDRAFT=null; toast('Настройки сохранены'); settingsView(); }catch(e){} };
+      try{ const it=await save('settings',Object.assign(JSON.parse(JSON.stringify(s)),{id:'main'})); DATA.settings=normSettings(it); applyKflow(); SDRAFT=null; toast('Настройки сохранены'); settingsView(); }catch(e){} };
     const ub=$('#setUndo'); if(ub) ub.onclick=()=>{ SDRAFT=null; ST_OPEN=null; settingsView(); toast('Изменения отменены'); };
     if(SET_TAB==='funnel'||SET_TAB==='supply'){
       const fk=SET_TAB==='funnel'?'sales':'supply'; const st=s.funnels[fk].stages;
@@ -2660,6 +2714,17 @@
       $$('.fn-pill').forEach(p=>p.onclick=()=>{ const el=$$('.stc')[+p.dataset.go]; if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),900); } });
       $('#stAdd').onclick=()=>{ const lostAt=st.findIndex(x=>x.lost); const at=lostAt<0?st.length:lostAt; st.splice(at,0,{k:'s'+genId().slice(-5),t:'Новая стадия',col:SCOLORS[at%SCOLORS.length],owner:'',req:[]}); ST_OPEN=fk+':'+at; markDirty(); settingsView(); setTimeout(()=>{const i=$$('.stc .s-t')[at];if(i){i.focus();i.select();}},30); };
       $('#stReset').onclick=()=>{ if(!confirm('Вернуть стадии по умолчанию? Ваши стадии и обязательные поля заменятся стандартными (после «Сохранить»).'))return; s.funnels[fk]=JSON.parse(JSON.stringify(DEFAULT_SETTINGS.funnels[fk])); ST_OPEN=null; markDirty(); settingsView(); };
+    } else if(SET_TAB==='flow'){
+      const set=(k,f,v)=>{ s.kflow[k]=Object.assign({},s.kflow[k],{[f]:v}); markDirty(); };
+      $$('.kfs-t').forEach(i=>i.oninput=()=>set(i.dataset.k,'t',i.value)); $$('.kfs-s').forEach(i=>i.oninput=()=>set(i.dataset.k,'sh',i.value));
+    } else if(SET_TAB==='quick'){
+      const q=el=>s.quick[+el.closest('.qr').dataset.i];
+      $$('.qr .qr-t').forEach(i=>i.oninput=()=>{ q(i).t=i.value; markDirty(); }); $$('.qr .qr-x').forEach(i=>i.oninput=()=>{ q(i).text=i.value; markDirty(); });
+      const mv=(i,d)=>{ const j=i+d; if(j<0||j>=s.quick.length) return; [s.quick[i],s.quick[j]]=[s.quick[j],s.quick[i]]; markDirty(); settingsView(); };
+      $$('.qr .qr-up').forEach(b=>b.onclick=()=>mv(+b.closest('.qr').dataset.i,-1)); $$('.qr .qr-dn').forEach(b=>b.onclick=()=>mv(+b.closest('.qr').dataset.i,1));
+      $$('.qr .qr-rm').forEach(b=>b.onclick=()=>{ s.quick.splice(+b.closest('.qr').dataset.i,1); markDirty(); settingsView(); });
+      $('#qrAdd').onclick=()=>{ s.quick.push({t:'',text:''}); markDirty(); settingsView(); setTimeout(()=>{ const a=$$('.qr .qr-t'); if(a.length) a[a.length-1].focus(); },30); };
+      $('#qrReset').onclick=()=>{ if(!confirm('Вернуть стандартные фразы? Ваши заменятся (после «Сохранить»).')) return; s.quick=IB_QUICK.map(([t,text])=>({t,text})); markDirty(); settingsView(); };
     } else if(SET_TAB==='team'){
       const m=el=>s.team[+el.closest('.tm').dataset.i];
       $$('.tm .t-n').forEach(i=>i.oninput=()=>{ m(i).name=i.value; markDirty(); i.closest('.tm').querySelector('.tm-av').textContent=(i.value||'?').slice(0,1).toUpperCase(); });

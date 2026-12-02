@@ -59,6 +59,18 @@ module.exports = async (req, res) => {
       if (!t) return res.status(404).json({ ok: false, error: 'нет диалога' });
       return res.status(200).json({ ok: true, thread: t, items: await C.listMessages(t.id, 400) });
     }
+    if (b.op === 'spell') { // { text } → ошибки по Яндекс.Спеллеру (автоисправление в поле ответа)
+      const text = String(b.text || '').slice(0, 2000);
+      if (!text.trim()) return res.status(200).json({ ok: true, items: [] });
+      try {
+        // 1 — пропускать слова ЗАГЛАВНЫМИ (ПВХ, АКП), 2 — с цифрами, 4 — ссылки, 512 — не трогать регистр
+        const r = await fetch('https://speller.yandex.net/services/spellservice.json/checkText', {
+          method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ text, lang: 'ru,en', options: '519' }).toString(), signal: AbortSignal.timeout(5000) });
+        const j = await r.json();
+        return res.status(200).json({ ok: true, items: (Array.isArray(j) ? j : []).map(x => ({ word: x.word, pos: x.pos, len: x.len, code: x.code, s: (x.s || []).slice(0, 3) })) });
+      } catch (e) { return res.status(200).json({ ok: false, items: [] }); }
+    }
     if (b.op === 'read') {
       const t = await C.getThread(String(b.tid || ''));
       if (t && t.ch === 'team') { const w = String(b.who || '').slice(0, 60); if (w) { t.readBy = Object.assign({}, t.readBy, { [w]: t.seq || 0 }); await C.putThread(t); } }
