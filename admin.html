@@ -37,7 +37,12 @@
   .topbar .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;white-space:nowrap}
   .topbar .brand img{width:36px;height:36px;background:#fff;border-radius:50%;object-fit:contain;padding:2px}
   .topbar .search{flex:1;max-width:460px}
-  .topbar .search input{width:100%;height:36px;border:none;border-radius:8px;padding:0 14px;font-size:14px;outline:none;background:rgba(255,255,255,.96)}
+  .topbar .search{position:relative}
+  .topbar .search input{width:100%;height:36px;border:none;border-radius:8px;padding:0 38px 0 14px;font-size:14px;outline:none;background:rgba(255,255,255,.96);color:var(--ink);caret-color:var(--ink)}
+  .topbar .search input::placeholder{color:#8a817a}
+  .topbar .search input::-webkit-search-cancel-button{display:none}
+  .topbar .search .qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:0;border-radius:6px;background:#eee;color:var(--ink);font-size:16px;line-height:26px;cursor:pointer;display:none}
+  .topbar .search .qx.on{display:block}.topbar .search .qx:hover{background:var(--red);color:#fff}
   .topbar .sp{flex:1}
   .tb-btn{color:#fff;font-size:13px;font-weight:700;padding:7px 12px;border-radius:7px;background:rgba(255,255,255,.18);white-space:nowrap;position:relative}
   .tb-btn:hover{background:rgba(255,255,255,.3)}
@@ -224,7 +229,9 @@
   .notifs{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:10px;width:340px;max-width:calc(100vw - 32px)}
   .ntf{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);border-left:5px solid var(--red);padding:12px 14px;animation:pop .25s ease}
   .ntf.mine{border-left-color:var(--or);box-shadow:0 10px 30px rgba(247,148,29,.45)}
-  .ntf .nt{font-weight:800;font-size:13px}
+  .ntf{position:relative}.ntf .nt{font-weight:800;font-size:13px;padding-right:24px}
+  .ntf-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:#8a817a;font-size:20px;line-height:24px;cursor:pointer}
+  .ntf-x:hover{background:#f1ece8;color:var(--ink)}
   .ntf-all{align-self:flex-end;height:34px;padding:0 16px;border-radius:999px;border:0;background:#141110;color:#fff;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
   .ntf-all:hover{background:var(--red)}
   .ntf .nx{font-size:13px;color:var(--muted);margin-top:3px}
@@ -607,7 +614,7 @@
 <div class="app" id="app">
   <div class="topbar">
     <div class="brand"><img src="img/logo-mark.png" alt="">Рикс<b>+</b>С</div>
-    <div class="search"><input id="q" type="search" placeholder="Поиск: имя, телефон, услуга…"></div>
+    <div class="search"><input id="q" type="search" placeholder="Поиск: имя, телефон, услуга…" autocomplete="off"><button class="qx" id="qx" title="Сбросить поиск (Esc)">×</button></div>
     <div class="sp"></div>
     <button class="tb-btn" id="bell" title="Уведомления">🔔<span class="bd" id="bellCnt" style="display:none"></span></button>
     <button class="me" id="meBtn" title="Кто сейчас работает">👤 —</button>
@@ -678,7 +685,7 @@
   /* ================= КОНСТАНТЫ ================= */
   const KINDS=['Наружная реклама','Интерьер / оформление','Реклама на транспорте','Мобильные стойки','Различные наклейки','Полиграфия','Широкоформатная печать','Стенды','Неоновые вывески','Добрая сувенирка','Дизайн / логотип'];
   const LEAD_STAGES=[
-    {k:'new',t:'Потенциальные клиенты',col:'#F7941D'},{k:'work',t:'Отдел продаж',col:'#e46a1d'},
+    {k:'new',t:'Новая',col:'#F7941D'},{k:'work',t:'В работе',col:'#e46a1d'},
     {k:'junk',t:'Мусор / не определились',col:'#a59d96'},
     {k:'won',t:'В сделке',col:'#2e9e4f'},{k:'lost',t:'Отказ',col:'#7a2620'}];
   const SRC=[
@@ -752,8 +759,10 @@
     team:[{name:'Катя',role:'Менеджер',tg:''},{name:'Ксюша',role:'Дизайнер',tg:''},{name:'Маша',role:'Руководитель',tg:''},{name:'Игорь',role:'Производство',tg:''}],
     funnels:{
       sales:{name:'Продажи',stages:[
-        // как у них в Битриксе (02.12.2026); «Потенциальные клиенты» и «Отдел продаж» — это лиды
-        {k:'new',t:'Отдел дизайна',col:'#1E88C8',owner:'Ксюша',req:[]},
+        // как у них в Битриксе (02.12.2026). Лиды — только новые входящие; знакомых клиентов заводят сразу сюда
+        {k:'new',t:'Потенциальные клиенты',col:'#2a8bd8',owner:'Катя',req:[]},
+        {k:'sales',t:'Отдел продаж',col:'#3a6fc4',owner:'Катя',req:[]},
+        {k:'ddept',t:'Отдел дизайна',col:'#1E88C8',owner:'Ксюша',req:[]},
         {k:'design',t:'Дизайн сегодня',col:'#5f8f24',owner:'Ксюша',req:['source','kind','payType','docFlow','sizes','materials','tz']},
         {k:'calc',t:'Отправлено в просчёт СубП',col:'#d98200',owner:'Катя',req:['mockupPath','designHours']},
         {k:'agree',t:'На согласовании',col:'#c96a0a',owner:'Катя',req:['items','total']},
@@ -842,13 +851,13 @@
   function pushNotif(n){ if(NOTIFS.some(x=>x.id===n.id))return; NOTIFS.unshift(n); NOTIFS=NOTIFS.slice(0,30); ls.set('riks_notifs',NOTIFS); drawNotifs();
     try{ if(window.Notification&&Notification.permission==='granted'&&document.hidden) new Notification(n.title,{body:n.text,icon:'img/logo-mark.png'}); }catch(e){} }
   function drawNotifs(){
-    const box=$('#notifs'); const show=NOTIFS.slice(0,4);
-    box.innerHTML=(NOTIFS.length>1?'<button class="ntf-all" id="ntfAll">✕ Закрыть все · '+NOTIFS.length+'</button>':'')+show.map(n=>'<div class="ntf'+(n.owner&&n.owner===ME?' mine':'')+'" data-id="'+esc(n.id)+'"><div class="nt">'+esc(n.title)+'</div><div class="nx">'+esc(n.text)+'</div>'+
-      '<div class="na">'+(n.ref?'<button class="btn-pri btn-sm" data-a="open">Открыть</button>':'')+'<button class="btn-sec btn-sm" data-a="ok">✓ Понял(а)</button>'+(NOTIFS.length>4?'<span style="margin-left:auto;font-size:11px;color:var(--muted)">ещё '+(NOTIFS.length-4)+'</span>':'')+'</div></div>').join('');
+    const box=$('#notifs'); const show=NOTIFS.slice(0,3);
+    box.innerHTML=(NOTIFS.length>1?'<button class="ntf-all" id="ntfAll">✕ Закрыть все · '+NOTIFS.length+'</button>':'')+show.map(n=>'<div class="ntf'+(n.owner&&n.owner===ME?' mine':'')+'" data-id="'+esc(n.id)+'"><button class="ntf-x" data-a="x" title="Закрыть">×</button><div class="nt">'+esc(n.title)+'</div><div class="nx">'+esc(n.text)+'</div>'+
+      '<div class="na">'+(n.ref?'<button class="btn-pri btn-sm" data-a="open">Открыть</button>':'')+'<button class="btn-sec btn-sm" data-a="ok">✓ Понял(а)</button>'+(NOTIFS.length>3?'<span style="margin-left:auto;font-size:11px;color:var(--muted)">ещё '+(NOTIFS.length-3)+'</span>':'')+'</div></div>').join('');
     const c=$('#bellCnt'); if(NOTIFS.length){c.style.display='flex';c.textContent=NOTIFS.length;}else c.style.display='none';
     const all=$('#ntfAll'); if(all) all.onclick=()=>{ NOTIFS=[]; ls.set('riks_notifs',NOTIFS); drawNotifs(); };
     $$('.ntf',box).forEach(el=>{ const n=NOTIFS.find(x=>x.id===el.dataset.id);
-      el.querySelector('[data-a=ok]').onclick=()=>dismiss(n.id);
+      el.querySelector('[data-a=ok]').onclick=()=>dismiss(n.id); el.querySelector('[data-a=x]').onclick=()=>dismiss(n.id);
       const o=el.querySelector('[data-a=open]'); if(o)o.onclick=()=>{ dismiss(n.id); openRef(n.ref); }; });
   }
   function dismiss(id){ NOTIFS=NOTIFS.filter(x=>x.id!==id); ls.set('riks_notifs',NOTIFS); drawNotifs(); }
@@ -2677,7 +2686,20 @@
 
   /* ================= ВХОД ================= */
   $$('.side .nav').forEach(n=>n.onclick=()=>{VIEW=n.dataset.view;render();});
-  $('#q').addEventListener('input',e=>{Q=e.target.value;render();});
+  const setQ=v=>{ Q=v; const i=$('#q'); if(i.value!==v) i.value=v; $('#qx').classList.toggle('on',!!v); render(); };
+  $('#q').addEventListener('input',e=>setQ(e.target.value));
+  // канбан: мышь у левого/правого края — колонки сами едут (и при перетаскивании карточки)
+  (()=>{ let kb=null,v=0,raf=0; const EDGE=90;
+    const tick=()=>{ if(kb&&v){ kb.scrollLeft+=v; raf=requestAnimationFrame(tick); } else raf=0; };
+    const at=(x,y)=>{ const el=document.elementFromPoint(x,y); const k=el&&el.closest&&el.closest('.kanban'); if(!k||k.scrollWidth<=k.clientWidth+2){ v=0; return; }
+      const r=k.getBoundingClientRect(); const dr=r.right-x, dl=x-r.left;
+      v=dr<EDGE?Math.ceil((EDGE-dr)/6):dl<EDGE?-Math.ceil((EDGE-dl)/6):0; kb=k; if(v&&!raf) raf=requestAnimationFrame(tick); };
+    document.addEventListener('mousemove',e=>at(e.clientX,e.clientY),{passive:true});
+    document.addEventListener('dragover',e=>at(e.clientX,e.clientY));
+    document.addEventListener('mouseleave',()=>{v=0;}); window.addEventListener('blur',()=>{v=0;}); })();
+  $('#q').addEventListener('search',e=>setQ(e.target.value));
+  $('#q').addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); setQ(''); } });
+  $('#qx').onclick=()=>{ setQ(''); $('#q').focus(); };
   function askMe(){ showModal('Кто сейчас работает?','<div class="pillsel" id="meSel">'+S().team.map(m=>'<button data-v="'+esc(m.name)+'" class="'+(m.name===ME?'on':'')+'">'+esc(m.name)+' · '+esc(m.role||'')+'</button>').join('')+'</div><p style="color:var(--muted);font-size:12px;margin-top:10px">Вход общий; это нужно, чтобы в истории сделки было видно, кто что сделал, и чтобы ваши уведомления подсвечивались.</p>',{sm:true,noSave:true});
     $$('#meSel button').forEach(b=>b.onclick=()=>{ME=b.dataset.v;ls.set('riks_me',ME);hideModal();render();}); }
   $('#meBtn').onclick=askMe;
