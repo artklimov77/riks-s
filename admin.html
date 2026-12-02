@@ -851,9 +851,14 @@
   }
   function detectChanges(){
     const pl=SNAP.leads, pd=SNAP.deals;
-    if(pl){ DATA.leads.forEach(l=>{ if(!pl[l.id]&&!MINE.has('leads:'+l.id+':'+l.upd)) pushNotif({id:'L'+l.id,title:'🔥 Новая заявка'+(l.service?': '+l.service:''),text:(l.name||'Без имени')+' · '+(l.phone||'')+' · '+srcOf(l.source).t,owner:stOf(stagesOf('sales'),'new').owner,ref:{t:'lead',id:l.id}}); }); }
-    if(pd){ DATA.deals.forEach(d=>{ const p=pd[d.id]; if(MINE.has('deals:'+d.id+':'+d.upd)) return;
+    // массовая загрузка (импорт из Битрикса и т.п.): одно сообщение вместо сотни
+    const nNew=(pl?DATA.leads.filter(l=>!pl[l.id]).length:0)+(pd?DATA.deals.filter(d=>!pd[d.id]).length:0);
+    if(nNew>8){ pushNotif({id:'BULK'+Date.now(),title:'📥 Загружено записей: '+nNew,text:'Массовая загрузка (например, перенос из Битрикса) — по одной не показываем.'});
+    }
+    if(pl&&nNew<=8){ DATA.leads.forEach(l=>{ if(!pl[l.id]&&!l.bx&&!MINE.has('leads:'+l.id+':'+l.upd)) pushNotif({id:'L'+l.id,title:'🔥 Новая заявка'+(l.service?': '+l.service:''),text:(l.name||'Без имени')+' · '+(l.phone||'')+' · '+srcOf(l.source).t,owner:stOf(stagesOf('sales'),'new').owner,ref:{t:'lead',id:l.id}}); }); }
+    if(pd&&nNew<=8){ DATA.deals.forEach(d=>{ const p=pd[d.id]; if(MINE.has('deals:'+d.id+':'+d.upd)) return;
       const st=stOf(stagesOf(d.funnel),d.status);
+      if(!p&&d.bx) return;
       if(!p) pushNotif({id:'D'+d.id+d.upd,title:'💼 Новая сделка → «'+st.t+'»',text:(d.client||'')+(st.owner?' · отвечает '+st.owner:''),owner:st.owner,ref:{t:'deal',id:d.id}});
       else if(p.status!==d.status) pushNotif({id:'D'+d.id+d.upd,title:'➡️ Сделка в «'+st.t+'»',text:(d.client||'')+(st.owner?' · отвечает '+st.owner:''),owner:st.owner,ref:{t:'deal',id:d.id}});
       else if(p.upd!==d.upd) pushNotif({id:'E'+d.id+d.upd,title:'✎ Изменена сделка',text:(d.client||'')+' · «'+st.t+'»'+(d.log&&d.log[0]?' · '+d.log[0].who:''),owner:st.owner,ref:{t:'deal',id:d.id}});
@@ -1508,17 +1513,22 @@
   }
 
   /* ---------- СДЕЛКИ ---------- */
+  const DEAL_ALL={};
   function dealsView(fk){
     const F=S().funnels[fk]; const rows=filt(DATA.deals.filter(d=>(d.funnel||'sales')===fk));
     const cols=F.stages.map(st=>{
       const it=rows.filter(d=>(d.status||'new')===st.k); const sum=it.reduce((a,d)=>a+dealTotal(d),0);
+      // закрытых и отказов сотни (история из Битрикса) — показываем свежие, остальное по кнопке
+      const cut=(st.k==='done'||st.lost)&&!DEAL_ALL[fk+st.k]&&it.length>40;
+      const show=cut?it.slice().sort((a,b)=>String(b.upd||b.ts||'').localeCompare(String(a.upd||a.ts||''))).slice(0,40):it;
       return '<div class="col" data-stage="'+st.k+'"><div class="ch" style="background:'+st.col+'"><div class="cn">'+esc(st.t)+'</div><div class="cm"><span>'+it.length+' сд.'+(sum?' · '+money(sum):'')+'</span>'+(st.owner?'<span class="ow">👤 '+esc(st.owner)+'</span>':'')+'</div></div>'+
-        '<div class="cards">'+it.map(dealCard).join('')+'</div></div>';
+        '<div class="cards">'+show.map(dealCard).join('')+(cut?'<button class="btn-sec btn-sm" data-allst="'+st.k+'" style="width:100%;margin-top:6px">Показать все · '+it.length+'</button>':'')+'</div></div>';
     }).join('');
     $('#main').innerHTML=head(fk==='supply'?'Поставщики':'Сделки','<div class="spacer"></div>'+(fk==='sales'?'<button class="btn-sec" id="dealsXlsx" title="Все сделки с себестоимостью и маржой — для Excel и Google-таблиц">📊 Excel</button>':'')+'<button class="btn-pri" id="addDeal">+ '+(fk==='supply'?'Заказ поставщику':'Сделка')+'</button>'+refreshBtn)+storeNote()+
       (fk==='sales'?'<div class="note">Перетаскивайте карточки по стадиям. Если не заполнены обязательные поля — сделка дальше не пойдёт и CRM покажет, чего не хватает. Стадии, ответственные и обязательные поля — в «Настройках».</div>':'')+
       '<div class="kanban">'+cols+'</div>';
     bindCommon(); bindDnD('deals');
+    $$('[data-allst]').forEach(b=>b.onclick=()=>{ DEAL_ALL[fk+b.dataset.allst]=1; dealsView(fk); });
     $('#addDeal').onclick=()=>editDeal(null,null,fk);
     const xb=$('#dealsXlsx'); if(xb) xb.onclick=()=>exportDealsXlsx(rows);
   }
