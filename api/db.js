@@ -9,7 +9,8 @@ const UDS = require('../data/uds-catalog.json');
 
 const KEY = {
   leads: 'riks:leads', orders: 'riks:orders', catalog: 'riks:catalog',
-  clients: 'riks:clients', settings: 'riks:settings', tasks: 'riks:tasks'
+  clients: 'riks:clients', settings: 'riks:settings', tasks: 'riks:tasks',
+  supplies: 'riks:supplies' // прайс поставщиков (закупочные цены) — для калькуляции себестоимости
 };
 
 const now = () => new Date().toISOString();
