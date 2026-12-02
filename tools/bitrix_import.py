@@ -14,16 +14,19 @@ MSK = timezone(timedelta(hours=3))
 # стадии Битрикса → лиды
 LEAD_ST = {'Потенциальные клиенты': 'new', 'Отдел продаж': 'work'}
 # стадии Битрикса → сделки (воронка «Продажи»)
-DEAL_ST = {
-    'Отдел дизайна': 'design', 'Дизайн сегодня': 'design',
-    'Отправлено в просчет СубП': 'calc', 'Отправить в СП': 'calc', 'Получено СП': 'calc',
-    'На согласовании': 'agree', 'Свое производство': 'prod', 'Уведомили': 'mount',
-    'Полная оплата/Все доки': 'docs',
-    'Сделка успешна': 'done', 'Отзывы/рекомендации': 'done',
-    'Сделка провалена': 'lost', 'Анализ причины провала': 'lost',
+DEAL_ST = {  # колонки как в Битриксе (ключи — из admin.html DEFAULT_SETTINGS.funnels.sales)
+    'Отдел дизайна': 'new', 'Дизайн сегодня': 'design', 'Отправлено в просчет СубП': 'calc',
+    'На согласовании': 'agree', 'Отправить в СП': 'spsend', 'Получено СП': 'spgot',
+    'Свое производство': 'prod', 'Уведомили': 'mount', 'Полная оплата/Все доки': 'docs',
+    'Отзывы/рекомендации': 'review', 'Сделка успешна': 'done',
+    'Сделка провалена': 'lost', 'Анализ причины провала': 'lostwhy',
 }
-ST_T = {'design': 'В дизайне', 'calc': 'Расчёт', 'agree': 'Согласование с клиентом', 'prod': 'Производство',
-        'mount': 'Монтаж / выдача', 'docs': 'Документы / УПД', 'done': 'Закрыта · оплачено', 'lost': 'Отказ'}
+ST_T = {'new': 'Отдел дизайна', 'design': 'Дизайн сегодня', 'calc': 'Отправлено в просчёт СубП', 'agree': 'На согласовании',
+        'spsend': 'Отправить в СП', 'spgot': 'Получено СП', 'prod': 'Своё производство', 'mount': 'Уведомили',
+        'docs': 'Полная оплата / Все доки', 'review': 'Отзывы / рекомендации', 'done': 'Сделка успешна',
+        'lost': 'Сделка провалена', 'lostwhy': 'Анализ причины провала'}
+WON = ('done', 'review')
+LOST = ('lost', 'lostwhy')
 WHO = {'Екатерина Устюгова': 'Катя', 'Мария Устюгова': 'Маша', 'Ксения Клюкина': 'Ксюша'}
 SRC = {'Рекомендации': 'Рекомендация', 'Яндекс': 'Яндекс Карты', '2GIS': '2ГИС', 'ВК': 'ВКонтакте',
        'TГ канал': 'Telegram', 'Мероприятие': 'Мероприятие', 'Мой бизнес': 'Мой бизнес',
@@ -163,23 +166,23 @@ def main():
 
         status = DEAL_ST.get(st)
         if not status:
-            unknown[st] += 1; status = 'tz'
+            unknown[st] += 1; status = 'new'
         if prods:
             items = [{'name': x['Товар'].strip(), 'spec': '', 'qty': num(x['Количество']), 'price': num(x['Цена']), 'cat': kind} for x in prods]
         else:
             items = [{'name': clean_title(title) or 'Заказ', 'spec': '', 'qty': 1, 'price': total, 'cat': kind}]
         log = [{'ts': ts, 'who': who, 't': 'создал(а) сделку (Битрикс)'}]
-        if status in ('done', 'lost'):
+        if status in WON + LOST:
             log.insert(0, {'ts': stTs, 'who': who, 't': '→ ' + ST_T[status]})
         comp_pay = (r.get('Компания: Способ оплаты') or '').strip(); comp_doc = (r.get('Компания: Где подписываем документы') or '').strip()
         d = {'id': 'bx-' + did, 'funnel': 'sales', 'status': status, 'docs': {}, 'log': log,
              'client': cname or comp, 'phone': phone, 'source': src, 'kind': kind,
              'ctype': 'Юрлицо / ИП' if comp else '', 'company': comp, 'inn': '', 'email': (c or {}).get('email', ''),
              'items': items, 'total': total, 'payType': PAY.get(comp_pay, ''), 'docFlow': DOCF.get(comp_doc, ''),
-             'prepaid': 0, 'paidMore': 0, 'paidFull': status == 'done', 'note': note, 'resp': who,
+             'prepaid': 0, 'paidMore': 0, 'paidFull': status in WON, 'note': note, 'resp': who,
              'files': [], 'flow': {}, 'flowNote': {}, 'costs': [], 'ts': ts, 'upd': upd,
              'clientId': (c or {}).get('id', ''), 'bx': {'id': did, 'stage': st, 'title': title}}
-        if status == 'done': d['issueDate'] = stTs[:10]
+        if status in WON: d['issueDate'] = stTs[:10]
         orders.append(d)
         rep['deal ' + status] += 1
 
@@ -191,8 +194,8 @@ def main():
     with open(a.out, 'w', encoding='utf-8') as fh: json.dump(out, fh, ensure_ascii=False)
     print('сделок в файле:', len(deals), '| лидов:', len(leads), '| сделок:', len(orders), '| клиентов:', len(clients))
     for k, v in sorted(rep.items()): print('  ', k, v)
-    if unknown: print('НЕИЗВЕСТНЫЕ СТАДИИ (→ Сбор ТЗ):', dict(unknown))
-    print('выручка (закрыто·оплачено):', int(sum(d['total'] for d in orders if d['status'] == 'done')))
+    if unknown: print('НЕИЗВЕСТНЫЕ СТАДИИ (→ Отдел дизайна):', dict(unknown))
+    print('выручка (закрыто·оплачено):', int(sum(d['total'] for d in orders if d['status'] in WON)))
 
 
 if __name__ == '__main__':

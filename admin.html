@@ -676,7 +676,7 @@
   /* ================= КОНСТАНТЫ ================= */
   const KINDS=['Наружная реклама','Интерьер / оформление','Реклама на транспорте','Мобильные стойки','Различные наклейки','Полиграфия','Широкоформатная печать','Стенды','Неоновые вывески','Добрая сувенирка','Дизайн / логотип'];
   const LEAD_STAGES=[
-    {k:'new',t:'Новая',col:'#F7941D'},{k:'work',t:'В работе',col:'#e46a1d'},
+    {k:'new',t:'Потенциальные клиенты',col:'#F7941D'},{k:'work',t:'Отдел продаж',col:'#e46a1d'},
     {k:'junk',t:'Мусор / не определились',col:'#a59d96'},
     {k:'won',t:'В сделке',col:'#2e9e4f'},{k:'lost',t:'Отказ',col:'#7a2620'}];
   const SRC=[
@@ -750,17 +750,20 @@
     team:[{name:'Катя',role:'Менеджер',tg:''},{name:'Ксюша',role:'Дизайнер',tg:''},{name:'Маша',role:'Руководитель',tg:''},{name:'Игорь',role:'Производство',tg:''}],
     funnels:{
       sales:{name:'Продажи',stages:[
-        {k:'new',t:'Новая',col:'#F7941D',owner:'Катя',req:[]},
-        {k:'tz',t:'Сбор ТЗ (до дизайна)',col:'#ef7d1a',owner:'Катя',req:['source','kind']},
-        {k:'design',t:'В дизайне',col:'#d9534f',owner:'Ксюша',req:['payType','docFlow','sizes','materials','tz']},
-        {k:'calc',t:'Расчёт',col:'#c0392b',owner:'Катя',req:['mockupPath','designHours']},
-        {k:'agree',t:'Согласование с клиентом',col:'#9b59b6',owner:'Катя',req:['items','total']},
-        {k:'contract',t:'Договор / предоплата',col:'#6c5ce7',owner:'Катя',req:['deadline']},
-        {k:'prod',t:'Производство',col:'#2d3436',owner:'Игорь',req:['preApproval','legal']},
-        {k:'mount',t:'Монтаж / выдача',col:'#00838f',owner:'Игорь',req:[]},
-        {k:'docs',t:'Документы / УПД',col:'#5d6d7e',owner:'Катя',req:['costs']},
-        {k:'done',t:'Закрыта · оплачено',col:'#2e9e4f',owner:'',req:['updDate','paidFull']},
-        {k:'lost',t:'Отказ',col:'#7a2620',owner:'',req:[],lost:true}]},
+        // как у них в Битриксе (02.12.2026); «Потенциальные клиенты» и «Отдел продаж» — это лиды
+        {k:'new',t:'Отдел дизайна',col:'#1E88C8',owner:'Ксюша',req:[]},
+        {k:'design',t:'Дизайн сегодня',col:'#5f8f24',owner:'Ксюша',req:['source','kind','payType','docFlow','sizes','materials','tz']},
+        {k:'calc',t:'Отправлено в просчёт СубП',col:'#d98200',owner:'Катя',req:['mockupPath','designHours']},
+        {k:'agree',t:'На согласовании',col:'#c96a0a',owner:'Катя',req:['items','total']},
+        {k:'spsend',t:'Отправить в СП',col:'#1497a8',owner:'Катя',req:[]},
+        {k:'spgot',t:'Получено СП',col:'#0a7fb0',owner:'Катя',req:[]},
+        {k:'prod',t:'Своё производство',col:'#157f8c',owner:'Игорь',req:['deadline','preApproval','legal']},
+        {k:'mount',t:'Уведомили',col:'#12806a',owner:'Катя',req:[]},
+        {k:'docs',t:'Полная оплата / Все доки',col:'#b07800',owner:'Катя',req:['costs']},
+        {k:'review',t:'Отзывы / рекомендации',col:'#4f8a12',owner:'Катя',req:[]},
+        {k:'done',t:'Сделка успешна',col:'#2e9e4f',owner:'',req:['updDate','paidFull']},
+        {k:'lost',t:'Сделка провалена',col:'#7a2620',owner:'',req:[],lost:true},
+        {k:'lostwhy',t:'Анализ причины провала',col:'#5d4037',owner:'Маша',req:[],lost:true}]},
       supply:{name:'Поставщики',stages:[
         {k:'new',t:'Запрос поставщику',col:'#F7941D',owner:'Катя',req:[]},
         {k:'bill',t:'Счёт получен',col:'#e46a1d',owner:'Катя',req:[]},
@@ -818,6 +821,8 @@
 
   const filt = arr => { const q=Q.trim().toLowerCase(); if(!q)return arr; return arr.filter(x=>JSON.stringify(x).toLowerCase().includes(q)); };
   const dealOf = id => DATA.deals.find(d=>d.id===id);
+  // отдали и оплачено: «Сделка успешна» и «Отзывы / рекомендации» (после оплаты) — это выручка
+  const WON = k => k==='done'||k==='review';
   const dealTotal = d => (d.items||[]).reduce((a,i)=>a+(Number(i.qty)||0)*(Number(i.price)||0),0);
   const dealRem = d => dealTotal(d)-(Number(d.prepaid)||0)-(Number(d.paidMore)||0);
 
@@ -825,6 +830,7 @@
   function missingFor(d,k){
     const st=stagesOf(d.funnel||'sales'); const idx=st.findIndex(s=>s.k===k); if(idx<0) return [];
     if(st[idx].lost) return [];
+    if(d.bx) return []; // перенесённые из Битрикса заводились без наших обязательных полей — не держим их
     const req=new Set(); st.slice(0,idx+1).forEach(s=>{ if(!s.lost)(s.req||[]).forEach(f=>req.add(f)); });
     return [...req].filter(f=>FIELDS[f]&&(!FIELDS[f].when||FIELDS[f].when(d))&&!FIELDS[f].ok(d));
   }
@@ -1519,7 +1525,7 @@
     const cols=F.stages.map(st=>{
       const it=rows.filter(d=>(d.status||'new')===st.k); const sum=it.reduce((a,d)=>a+dealTotal(d),0);
       // закрытых и отказов сотни (история из Битрикса) — показываем свежие, остальное по кнопке
-      const cut=(st.k==='done'||st.lost)&&!DEAL_ALL[fk+st.k]&&it.length>40;
+      const cut=(WON(st.k)||st.lost)&&!DEAL_ALL[fk+st.k]&&it.length>40;
       const show=cut?it.slice().sort((a,b)=>String(b.upd||b.ts||'').localeCompare(String(a.upd||a.ts||''))).slice(0,40):it;
       return '<div class="col" data-stage="'+st.k+'"><div class="ch" style="background:'+st.col+'"><div class="cn">'+esc(st.t)+'</div><div class="cm"><span>'+it.length+' сд.'+(sum?' · '+money(sum):'')+'</span>'+(st.owner?'<span class="ow">👤 '+esc(st.owner)+'</span>':'')+'</div></div>'+
         '<div class="cards">'+show.map(dealCard).join('')+(cut?'<button class="btn-sec btn-sm" data-allst="'+st.k+'" style="width:100%;margin-top:6px">Показать все · '+it.length+'</button>':'')+'</div></div>';
@@ -1538,7 +1544,7 @@
     const all=DATA.deals.filter(d=>(d.funnel||'sales')==='sales').slice().sort((a,b)=>String(a.ts||'').localeCompare(String(b.ts||'')));
     const no=new Map(all.map((d,i)=>[d.id,i+1]));
     const st=stagesOf('sales'), stT=k=>stOf(st,k);
-    const isDone=d=>d.status==='done'||(stT(d.status)||{}).lost;
+    const isDone=d=>WON(d.status)||(stT(d.status)||{}).lost;
     const late=d=>{ if(isDone(d)) return false; const dt=dlDate(d.deadline); return !!dt&&dt<new Date(); };
     let rows=filt(all).filter(d=>JF==='all'||(JF==='done'?isDone(d):!isDone(d))).reverse();
     const cnt={work:all.filter(d=>!isDone(d)).length,done:all.filter(isDone).length,all:all.length};
@@ -1546,12 +1552,12 @@
     const nextNote=d=>{ const n=flowNext(d), fn=d.flowNote||{}; const notes=KFLOW.filter(x=>(fn[x[0]]||'').trim()); const last=notes.length?notes[notes.length-1]:null;
       return (n?'<span class="jn-next">→ '+esc(n[1])+'</span>':'<span class="jn-next ok">всё готово</span>')+(last?'<span class="jn-note">'+esc(last[1])+': '+esc(fn[last[0]])+'</span>':''); };
     const H=['№','Дата','ФИО','Организация','Телефон','Заказ','Откуда','Вопросы','Желаемый срок','Готовность','Комментарий','Дата выдачи','Оплата','Сумма','Остаток'];
-    const row=d=>{ const tot=dealTotal(d), rem=dealRem(d), done=flowDone(d), cls=isDone(d)?(d.status==='done'?'j-done':'j-lost'):late(d)?'j-late':'';
+    const row=d=>{ const tot=dealTotal(d), rem=dealRem(d), done=flowDone(d), cls=isDone(d)?(WON(d.status)?'j-done':'j-lost'):late(d)?'j-late':'';
       const items=(d.items||[]).map(i=>i.name+(i.qty>1?' ×'+i.qty:'')).join(', ')||d.kind||'';
       return '<tr class="j-r '+cls+(JOPEN[d.id]?' open':'')+'" data-jid="'+esc(d.id)+'"><td class="c">'+no.get(d.id)+'</td><td>'+fdate(d.ts)+'</td><td><b>'+esc(d.client||'—')+'</b></td><td>'+esc(d.company||'')+'</td><td class="nw">'+esc(d.phone||'')+'</td>'+
         '<td class="j-ord">'+esc(items)+'</td><td>'+esc(srcOf(d.source).t)+'</td><td class="j-q">'+esc(d.questions||'')+'</td><td class="nw">'+esc(d.deadline||'')+(late(d)?' <span class="j-warn" title="Срок прошёл">!</span>':'')+'</td>'+
         '<td><div class="j-prog" title="'+done+' из '+KFLOW.length+'"><i style="width:'+Math.round(done/KFLOW.length*100)+'%"></i></div><small>'+done+'/'+KFLOW.length+'</small></td>'+
-        '<td class="j-cm">'+(isDone(d)?'<span class="jn-next ok">'+(d.status==='done'?'отдали':'отказ')+'</span>':nextNote(d))+'</td><td class="nw">'+(d.issueDate?fdate(d.issueDate):'')+'</td><td class="c">'+pay(d)+'</td>'+
+        '<td class="j-cm">'+(isDone(d)?'<span class="jn-next ok">'+(WON(d.status)?'отдали':'отказ')+'</span>':nextNote(d))+'</td><td class="nw">'+(d.issueDate?fdate(d.issueDate):'')+'</td><td class="c">'+pay(d)+'</td>'+
         '<td class="r">'+(tot?money(tot):'')+'</td><td class="r'+(rem>0&&tot?' j-rem':'')+'">'+(tot&&rem>0?money(rem):'')+'</td></tr>'+
         (JOPEN[d.id]?'<tr class="j-x"><td colspan="'+H.length+'">'+jActions(d)+'</td></tr>':''); };
     $('#main').innerHTML=head('Журнал заказов','<div class="spacer"></div><button class="btn-sec" id="jXlsx">📊 Excel</button>'+refreshBtn)+storeNote()+
@@ -2379,8 +2385,8 @@
   function docsView(){
     const lost=k=>stOf(stagesOf('sales'),k).lost;
     const act=DATA.deals.filter(d=>d.funnel!=='supply'&&!lost(d.status));
-    const sign=act.filter(d=>d.kind==='Наружная реклама'&&d.status!=='done');
-    const trans=act.filter(d=>d.kind==='Реклама на транспорте'&&d.status!=='done');
+    const sign=act.filter(d=>d.kind==='Наружная реклама'&&!WON(d.status));
+    const trans=act.filter(d=>d.kind==='Реклама на транспорте'&&!WON(d.status));
     const today=new Date(), iso=today.toISOString().slice(0,10);
     const updRows=act.filter(d=>['mount','docs','done'].includes(d.status)||d.updDate||d.updNo).map(d=>{ let due=null,over=0; if(d.updDate){due=new Date(d.updDate);due.setDate(due.getDate()+30);over=Math.floor((today-due)/864e5);} return {d,due,over}; })
       .sort((a,b)=>(a.d.updDate?1:0)-(b.d.updDate?1:0)||b.over-a.over);
@@ -2504,12 +2510,12 @@
     const lostK=k=>stOf(stagesOf('sales'),k).lost;
     // выручка — по дате закрытия (взяли в октябре, закрыли в ноябре → выручка ноября)
     const doneT='→ '+stOf(stagesOf('sales'),'done').t;
-    const closedAt=d=>{ const x=(d.log||[]).find(e=>e.t===doneT); return (x&&x.ts)||d.updDate||d.upd||d.ts; };
-    const done=DATA.deals.filter(d=>d.funnel!=='supply'&&d.status==='done'&&inP(closedAt(d))).sort((a,b)=>String(closedAt(b)).localeCompare(String(closedAt(a))));
-    const open=D.filter(d=>d.status!=='done'&&!lostK(d.status)), lostD=D.filter(d=>lostK(d.status));
+    const closedAt=d=>{ const x=(d.log||[]).find(e=>e.t===doneT); return (x&&x.ts)||(d.bx&&d.issueDate)||d.updDate||d.upd||d.ts; };
+    const done=DATA.deals.filter(d=>d.funnel!=='supply'&&WON(d.status)&&inP(closedAt(d))).sort((a,b)=>String(closedAt(b)).localeCompare(String(closedAt(a))));
+    const open=D.filter(d=>!WON(d.status)&&!lostK(d.status)), lostD=D.filter(d=>lostK(d.status));
     const conv=L.length?Math.round(L.filter(l=>l.dealId||l.stage==='won').length/L.length*100):0;
     const revenue=done.reduce((a,d)=>a+dealTotal(d),0), pipeline=open.reduce((a,d)=>a+dealTotal(d),0);
-    const advList=DATA.deals.filter(d=>d.funnel!=='supply'&&d.status!=='done'&&!lostK(d.status)&&(Number(d.prepaid)||0)>0);
+    const advList=DATA.deals.filter(d=>d.funnel!=='supply'&&!WON(d.status)&&!lostK(d.status)&&(Number(d.prepaid)||0)>0);
     const advances=advList.reduce((a,d)=>a+(Number(d.prepaid)||0)+(Number(d.paidMore)||0),0);
     const today=new Date();
     const debtors=DATA.deals.filter(d=>d.funnel!=='supply'&&!lostK(d.status)&&d.updDate&&!d.paidFull&&dealRem(d)>0).map(d=>{const due=new Date(d.updDate);due.setDate(due.getDate()+30);return {d,due,over:Math.floor((today-due)/864e5)};}).sort((a,b)=>b.over-a.over);
