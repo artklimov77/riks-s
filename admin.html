@@ -139,7 +139,7 @@
 .pc-sum{white-space:nowrap}.pc-ar{color:var(--muted)}.pc-b{padding:4px 12px 12px;border-top:1px solid #f1ebe5}
 .pc-row{display:grid;grid-template-columns:1.4fr 1fr 80px 110px 100px;gap:8px;align-items:end}
 .pc-step{border-left:3px solid #e9e1d9;padding:6px 0 8px 12px;margin:10px 0 4px}.pc-step.ok{border-left-color:#2e9e4f}.pc-sh{font-weight:800;font-size:13.5px;margin-bottom:7px}
-.ptz{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:6px}.ptz-f .k{font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:700}.ptz-f.need .k{color:var(--bad)}
+.ptz{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:6px}.ptz-f .k{font-size:11.5px;color:var(--muted);margin-bottom:4px;font-weight:700}.ptz-f.wide{grid-column:1/-1}.ptz-f .ask{border:1px solid var(--line2);background:#fff;border-radius:6px;font-size:11px;padding:1px 7px;margin-left:6px;color:var(--ink);cursor:pointer;font-weight:600}.ptz-f .ask:hover{border-color:var(--red);color:var(--red)}.ptz-f.need .k{color:var(--bad)}
 .pp{display:flex;flex-wrap:wrap;gap:4px}.pp button{font-size:12.5px;padding:5px 10px;border-radius:7px;border:1.5px solid var(--line2);background:#fff;color:var(--ink)}.pp button:hover{border-color:var(--ink)}.pp button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .pz{display:flex;align-items:center;gap:6px}.pz .inp{max-width:110px}.pz span{color:var(--muted)}
 .plock{font-size:13px;color:var(--muted);background:#faf7f4;border-radius:8px;padding:8px 10px}.plock a{color:var(--red);cursor:pointer;font-weight:700}
@@ -762,16 +762,27 @@
     'Брендирование авто':[['what','Транспорт','one',['Легковой','Газель / фургон','Другое'],1],['area','Объём','one',['Логотип / надписи','Борта','Полностью'],1],['mat','Плёнка','one',['Печатная','Oracal 641']]],
     'Паспорт':[['what','Что','one',['Паспорт ИК','Предсогласование','Рекламная конструкция (госпошлина)'],1],['center','Исторический центр','one',['Да','Нет']],['mat','Документы','many',['Согласие собственника','Доверенность','Фото фасада'],1]]
   };
-  const tzF=k=>(TZT[k]||[]).map(([id,q,type,opts,req])=>({id,q,type,opts:opts||[],req:!!req}));
+  // общий вопрос «Дизайн» в ТЗ позиции: рисуем мы → что есть у клиента; макет клиента → тех. требования и проверка файла
+  const TZ_NODESIGN=['Паспорт','Монтаж/демонтаж'];
+  const TZ_ASK={
+    design:'Подскажите, макет у вас уже есть или нарисуем мы? Если делаете сами — пришлём технические требования к файлу. Если нужен наш дизайн — сделаем в вашем фирменном стиле.',
+    brand:'Чтобы сделать в вашем стиле, пришлите, пожалуйста, что есть: логотип (лучше в векторе — cdr, ai, eps, pdf), фирменные цвета и шрифты или брендбук, тексты, фото или пример — как должно выглядеть.',
+    tech:'Технические требования к макету и готовые шаблоны: https://www.riks-s.ru/shablony/ . Пришлите готовый файл — проверим его перед печатью (проверка файла — от 100 ₽).'};
+  const tzF=(k,tz)=>{ const base=(TZT[k]||[]).map(([id,q,type,opts,req])=>({id,q,type,opts:opts||[],req:!!req}));
+    if(!TZT[k]||TZ_NODESIGN.includes(k)) return base; const dz=(tz||{}).design;
+    const x=[{id:'design',q:'Дизайн',type:'one',opts:['Рисуем мы','Макет клиента'],req:true,ask:'design'}];
+    if(dz==='Рисуем мы') x.push({id:'brand',q:'Что есть у клиента для дизайна',type:'many',opts:['Фирменный стиль / брендбук','Логотип в векторе','Логотип картинкой','Шрифты и цвета','Тексты','Фото / пример','Ничего нет — с нуля'],ask:'brand'});
+    if(dz==='Макет клиента') x.push({id:'check',q:'Файл клиента',type:'one',opts:['Отправили тех. требования','Файл получен','Проверили (от 100 ₽)'],ask:'tech'});
+    return base.concat(x); };
   const tzHas=(tz,f)=>{ const v=(tz||{})[f.id]; if(f.type==='size') return !!(v&&Number(v.w)>0&&Number(v.h)>0); if(Array.isArray(v)) return v.length>0; return v!=null&&String(v).trim()!==''; };
   const tzVal=(tz,f)=>{ const v=(tz||{})[f.id]; if(f.type==='size') return v&&(v.w||v.h)?(v.w||'?')+'×'+(v.h||'?')+' мм':''; if(Array.isArray(v)) return v.join(', '); return v==null?'':String(v); };
-  const posTzOk=p=>Number(p.qty)>0&&(!TZT[p.kind]?!!((p.tzNote||'').trim()||(p.spec||'').trim()||p.name):tzF(p.kind).filter(f=>f.req).every(f=>tzHas(p.tz,f)));
+  const posTzOk=p=>Number(p.qty)>0&&(!TZT[p.kind]?!!((p.tzNote||'').trim()||(p.spec||'').trim()||p.name):tzF(p.kind,p.tz).filter(f=>f.req).every(f=>tzHas(p.tz,f)));
   const posMkOk=p=>{ const m=p.mk||{}; return m.st==='ok'||m.st==='client'||m.st==='none'; };
   const posProdOk=p=>{ const r=p.prod||{}; return !!(r.ok||((r.mat||'').trim()&&(r.spec||'').trim())); };
   const posSize=p=>{ const v=(p.tz||{}).size; return v&&Number(v.w)>0&&Number(v.h)>0?{w:Number(v.w),h:Number(v.h)}:null; };
   const posArea=p=>{ const z=posSize(p); return z?Math.round(z.w*z.h/1e6*(Number(p.qty)||1)*100)/100:0; };
   const posPerim=p=>{ const z=posSize(p); return z?Math.round(2*(z.w+z.h)/1000*(Number(p.qty)||1)*100)/100:0; };
-  const tzText=p=>tzF(p.kind).map(f=>{ const v=tzVal(p.tz,f); return v?f.q+': '+v:''; }).filter(Boolean).concat((p.tzNote||'').trim()?[(p.tzNote||'').trim()]:[]).join('; ');
+  const tzText=p=>tzF(p.kind,p.tz).map(f=>{ const v=tzVal(p.tz,f); return v?f.q+': '+v:''; }).filter(Boolean).concat((p.tzNote||'').trim()?[(p.tzNote||'').trim()]:[]).join('; ');
   const posAll=(d,fn)=>(d.items||[]).length>0&&d.items.every(fn);
   const POS_ICON={'Вывеска':'🪧','Баннер':'🏳','Полиграфия':'🗂','Стенд':'📋','Индор':'🏢','Сувенирка':'🎁','Наклейка':'🏷','Мобильные стойки':'🧍','Реклама на троллейбусах':'🚎','Таблички':'🔖','Монтаж/демонтаж':'🔧','Услуги дизайна':'🎨','Брендирование авто':'🚗','Паспорт':'📜'};
   const isSign=k=>k==='Вывеска'||k==='Наружная реклама';
@@ -1029,6 +1040,9 @@
     ['📞 Перезвоним','Спасибо! Менеджер перезвонит вам в течение рабочего дня. Удобный номер для связи?'],
     ['🎨 Макет','Отправили макет — посмотрите, пожалуйста. Если всё устраивает, напишите «согласовано».'],
     ['💳 Счёт','Выставили счёт, отправили вам. После оплаты запускаем в работу.'],
+    ['🎨 Дизайн нужен?','Подскажите, макет у вас уже есть или нарисуем мы? Если делаете сами — пришлём технические требования к файлу. Если нужен наш дизайн — сделаем в вашем фирменном стиле.'],
+    ['🏷 Фирменный стиль','Чтобы сделать в вашем стиле, пришлите, пожалуйста, что есть: логотип (лучше в векторе — cdr, ai, eps, pdf), фирменные цвета и шрифты или брендбук, тексты, фото или пример — как должно выглядеть.'],
+    ['📐 Свой макет','Технические требования к макету и готовые шаблоны: https://www.riks-s.ru/shablony/ . Пришлите готовый файл — проверим его перед печатью (проверка файла — от 100 ₽).'],
     ['⏱ Через 15 минут','Здравствуйте! Сейчас уточню и вернусь к вам в течение 15 минут.'],
     ['☎️ Удобно говорить?','Подскажите, вам удобно сейчас поговорить по телефону? Можем перезвонить в удобное время.'],
     ['📧 Куда счёт?','Подскажите, на какую почту отправить счёт? И на кого его выставить — организация или физлицо?'],
@@ -2130,10 +2144,10 @@
       const body=f.type==='size'?'<div class="pz"><input class="inp pz-w" type="number" min="0" placeholder="ширина" value="'+esc(v&&v.w||'')+'"><span>×</span><input class="inp pz-h" type="number" min="0" placeholder="высота" value="'+esc(v&&v.h||'')+'"><span>мм</span></div>':
         f.type==='text'?'<input class="inp pt-t" value="'+esc(v||'')+'">':f.type==='num'?'<input class="inp pt-t" type="number" min="0" value="'+esc(v||'')+'" style="max-width:120px">':
         pp(p.id,f.id,f.opts,v,f.type==='many')+(f.type==='one'&&v&&!f.opts.includes(v)?'<div class="hint">'+esc(v)+'</div>':'');
-      return '<div class="ptz-f'+(f.req&&!tzHas(p.tz,f)?' need':'')+'" data-tzf="'+f.id+'"><div class="k">'+esc(f.q)+(f.req?' <span class="rq">*</span>':'')+'</div>'+body+'</div>'; };
+      return '<div class="ptz-f'+(f.req&&!tzHas(p.tz,f)?' need':'')+(f.ask?' wide':'')+'" data-tzf="'+f.id+'"><div class="k">'+esc(f.q)+(f.req?' <span class="rq">*</span>':'')+(f.ask?' <button type="button" class="ask" data-ask="'+f.ask+'" title="'+esc(TZ_ASK[f.ask])+'">💬 вопрос клиенту</button>':'')+'</div>'+body+'</div>'; };
     const posFiles=(p,cat)=>FILES.filter(f=>f.pos===p.id&&(cat==='mockup'?f.cat==='mockup':f.cat!=='mockup'));
     const lockBox=(p,step,why)=>'<div class="plock">🔒 '+why+' · <a data-force="'+p.id+':'+step+'">заполнить сейчас</a></div>';
-    function posCard(p){ const open=!!POS_OPEN[p.id], F=tzF(p.kind), mk=p.mk||{}, pr=p.prod||{};
+    function posCard(p){ const open=!!POS_OPEN[p.id], F=tzF(p.kind,p.tz), mk=p.mk||{}, pr=p.prod||{};
       const tzOk=posTzOk(p), mkOk=posMkOk(p), prOk=posProdOk(p);
       const head='<div class="pc-h"><span class="pc-ic">'+(POS_ICON[p.kind]||'📦')+'</span><div class="pc-tt"><b>'+esc(p.name||p.kind||'Позиция')+'</b><small>'+esc(p.kind||'')+(Number(p.qty)?' · '+esc(p.qty)+' шт':'')+'</small></div><div class="pc-chips">'+posChips(p)+'</div><b class="pc-sum">'+money(pSum(p))+'</b><span class="pc-ar">'+(open?'▾':'▸')+'</span></div>';
       if(!open) return '<div class="pz-card" data-pid="'+p.id+'">'+head+'</div>';
@@ -2179,7 +2193,7 @@
         q('.p-cat').onchange=ev=>{ const c=DATA.catalog.find(x=>x.id===ev.target.value); if(!c) return; if(!p.name) p.name=c.name; p.price=Number(c.price)||0; if(!p.kind) p.kind=guessKind(c.category+' '+c.name); dirty(); drawPos(); liveGate(); };
         const sp=q('.p-spec'); if(sp) sp.oninput=ev=>{ p.spec=ev.target.value; dirty(); };
         const nt=q('.p-note'); if(nt) nt.oninput=ev=>{ p.tzNote=ev.target.value; ch(); };
-        $$('.ptz-f',el).forEach(fe=>{ const f=tzF(p.kind).find(x=>x.id===fe.dataset.tzf); if(!f) return;
+        $$('.ptz-f',el).forEach(fe=>{ const f=tzF(p.kind,p.tz).find(x=>x.id===fe.dataset.tzf); if(!f) return;
           const w=fe.querySelector('.pz-w'), h=fe.querySelector('.pz-h'), t=fe.querySelector('.pt-t');
           const setSz=()=>{ p.tz[f.id]={w:Number(w.value)||'',h:Number(h.value)||''}; fe.classList.toggle('need',f.req&&!tzHas(p.tz,f)); ch(); };
           if(w) w.oninput=setSz; if(h) h.oninput=setSz;
@@ -2189,7 +2203,10 @@
           else if(f==='prod.machine'){ p.prod.machine=p.prod.machine===val?'':val; } else if(f==='prod.lam'){ p.prod.lam=p.prod.lam===val?'':val; }
           else if(multi){ const a=Array.isArray(p.tz[f])?p.tz[f].slice():[]; const i=a.indexOf(val); if(i>=0) a.splice(i,1); else a.push(val); p.tz[f]=a; }
           else p.tz[f]=p.tz[f]===val?'':val;
+          if(f==='design'&&p.tz.design==='Рисуем мы'&&!p.mk.st){ p.mk.st='need'; p.mk.by=ME||'—'; p.mk.at=new Date().toISOString(); }
+          if(f==='check'&&p.tz.check==='Проверили (от 100 ₽)'&&(!p.mk.st||p.mk.st==='need')){ p.mk.st='client'; p.mk.by=ME||'—'; p.mk.at=new Date().toISOString(); }
           dirty(); drawPos(); liveGate(); }));
+        $$('[data-ask]',el).forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const t=TZ_ASK[b.dataset.ask]; try{ navigator.clipboard.writeText(t); toast('Вопрос скопирован — вставьте в переписку (Ctrl+V)'); }catch(e){ toast(t); } });
         const mp=q('.p-mkpath'); if(mp) mp.oninput=ev=>{ p.mk.path=ev.target.value; dirty(); };
         const pm=q('.p-pmat'); if(pm) pm.oninput=ev=>{ p.prod.mat=ev.target.value; ch(); };
         const ps=q('.p-pspec'); if(ps){ ps.oninput=ev=>{ p.prod.spec=ev.target.value; ch(); }; ps.onfocus=()=>{ if(!ps.value&&ps.placeholder&&posSize(p)){ ps.value=ps.placeholder; p.prod.spec=ps.value; ch(); } }; }
@@ -2278,7 +2295,7 @@
         docs:Object.assign({},DOCS),note:v('#o_note'),leadId:e.leadId||'',ts:e.ts||new Date().toISOString(),
         flow:Object.assign({},FLOW),flowNote:Object.assign({},FNOTE),issueDate:v('#o_issueDate'),questions:v('#o_questions'),mountBy:pv('mountBy'),prodMachine:sup?'':[...new Set(rows.map(p=>(p.prod||{}).machine).filter(Boolean))].join(', '),prodLam:sup?'':agg(p=>(p.prod||{}).lam||''),prodMat:sup?'':agg(p=>(p.prod||{}).mat||''),prodSpec:sup?'':agg(p=>(p.prod||{}).spec||''),
         designHours:$('#o_designHours')?(Number(v('#o_designHours'))||0):(e.designHours||0),workHours:$('#o_workHours')?(Number(v('#o_workHours'))||0):(e.workHours||0),
-        noDesign:$('#o_noDesign')?$('#o_noDesign').checked:!!e.noDesign,costs:COSTS.filter(x=>(x.name||'').trim()||Number(x.sum)).map(x=>{ const o={name:(x.name||'').trim(),sum:Number(x.sum)||0,cat:x.cat||'Услуги подрядчиков'}; if(x.pid) o.pid=x.pid; if(Number(x.qty)) o.qty=Number(x.qty); if(Number(x.price)) o.price=Number(x.price); if(x.unit) o.unit=x.unit; if(o.qty&&o.price) o.sum=Math.round(o.qty*o.price*100)/100; return o; })});
+        noDesign:($('#o_noDesign')?$('#o_noDesign').checked:!!e.noDesign)||(rows.length>0&&rows.every(r=>(r.tz||{}).design==='Макет клиента')),costs:COSTS.filter(x=>(x.name||'').trim()||Number(x.sum)).map(x=>{ const o={name:(x.name||'').trim(),sum:Number(x.sum)||0,cat:x.cat||'Услуги подрядчиков'}; if(x.pid) o.pid=x.pid; if(Number(x.qty)) o.qty=Number(x.qty); if(Number(x.price)) o.price=Number(x.price); if(x.unit) o.unit=x.unit; if(o.qty&&o.price) o.sum=Math.round(o.qty*o.price*100)/100; return o; })});
     }
     function liveGate(){
       if(!$('#o_paidFull')) return [];
