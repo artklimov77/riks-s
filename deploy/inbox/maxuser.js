@@ -224,7 +224,30 @@ function channel(cfg) {
     if (!r.ok) throw new Error('MAX: файл не загрузился (' + r.status + ')');
     return r;
   }
-  async function upload(chatId, a) {
+  const videoCache = new Map(); // путь файла → { videoId, token, at } — одно видео рассылки грузим один раз
+  async function uploadVideo(chatId, a, fresh) {
+    const hit = videoCache.get(a.path);
+    if (hit && !fresh && Date.now() - hit.at < 6 * 3600e3) return { _type: 'VIDEO', videoId: hit.videoId, token: hit.token, videoType: 0 };
+    const f = await C.fileStat(a.path);
+    if (f.size > 1024 * 1048576) throw new Error('видео больше 1 ГБ — сожмите его');
+    const r = await conn.request(OP.VIDEO_UPLOAD, { count: 1, type: 0, uploaderType: 0, profile: false });
+    const info = (r.info || [])[0];
+    if (!info || !info.url || info.videoId == null) throw new Error('MAX: видео не загрузилось (нет адреса)');
+    const done = new Promise((res) => { attachWait.set(String(info.videoId), res); setTimeout(res, 180000); });
+    await conn.request(OP.TYPING, { chatId: idOut(chatId), type: 'VIDEO' }).catch(() => {});
+    const { Readable } = require('stream');
+    const body = Readable.toWeb(require('fs').createReadStream(f.abs));
+    const resp = await fetch(info.url, { method: 'POST', body, duplex: 'half', headers: {
+      'Content-Disposition': 'attachment; filename=' + encodeURIComponent(a.name || 'video.mp4'), 'Content-Range': 'bytes 0-' + (f.size - 1) + '/' + f.size,
+      'Content-Length': String(f.size), 'Content-Type': 'application/octet-stream', Origin: W.ORIGIN, Referer: W.ORIGIN + '/', 'User-Agent': W.UA } });
+    if (!resp.ok) throw new Error('MAX: видео не загрузилось (' + resp.status + ')');
+    await done; attachWait.delete(String(info.videoId));
+    videoCache.set(a.path, { videoId: info.videoId, token: info.token, at: Date.now() });
+    log('video-up', { path: a.path, size: f.size, videoId: info.videoId });
+    return { _type: 'VIDEO', videoId: info.videoId, token: info.token, videoType: 0 };
+  }
+  async function upload(chatId, a, fresh) {
+    if (C.isVideo(a)) return uploadVideo(chatId, a, fresh);
     const buf = await C.readFile(a.path);
     if (C.isImg(a)) {
       const r1 = await conn.request(OP.PHOTO_UPLOAD, { count: 1 });
@@ -324,6 +347,35 @@ function channel(cfg) {
       try { r = await conn.request(OP.MSG_SEND, { chatId: idOut(t.peer), message: body, notify: true }); }
       catch (e) { if (!body.link) throw e; log('reply-fail', e.message); delete body.link; r = await conn.request(OP.MSG_SEND, { chatId: idOut(t.peer), message: body, notify: true }); }
       return { extId: r && r.message && r.message.id != null ? String(r.message.id) : '' };
+    },
+    // найти человека в MAX по номеру: { uid, name, phone } или null (нет в MAX)
+    async findByPhone(phone) {
+      await ready();
+      const n = String(phone || '').replace(/\D/g, ''); if (n.length < 10) return null;
+      let r;
+      try { r = await conn.request(OP.CONTACT_INFO_BY_PHONE, { phone: '+' + (n.length === 10 ? '7' + n : n) }); }
+      catch (e) { log('phone-miss', (e.code || '') + ' ' + e.message); if (/not.?found|no.?user|contact/i.test(String(e.code || e.message))) return null; throw e; }
+      const c = r && (r.contact || (r.contacts || [])[0]);
+      if (!c || c.id == null) return null;
+      people[String(c.id)] = { name: nameFrom(c) || ('MAX ' + c.id), phone: phoneFrom(c) || ('+' + n) };
+      return { uid: String(c.id), name: people[String(c.id)].name, phone: people[String(c.id)].phone };
+    },
+    // написать человеку первым (рассылка): номер диалога = id собеседника XOR наш id
+    async sendToUser(uid, text, opt) {
+      opt = opt || {};
+      await ready();
+      const chatId = (BigInt(String(uid)) ^ BigInt(String(me))).toString();
+      chats[chatId] = Object.assign({ type: 'DIALOG', peer: String(uid) }, chats[chatId] || {}, { type: 'DIALOG', peer: String(uid) });
+      const send = async (fresh) => {
+        const attaches = [];
+        for (const a of opt.att || []) attaches.push(await upload(chatId, a, fresh));
+        const body = { text: text || '', cid: Math.floor(Math.random() * 2e9), elements: [], attaches };
+        return conn.request(OP.MSG_SEND, { chatId: idOut(chatId), message: body, notify: true });
+      };
+      let r;
+      try { r = await send(false); }
+      catch (e) { if (!(opt.att || []).some(C.isVideo)) throw e; log('send-retry-video', e.message); r = await send(true); } // токен видео устарел — грузим заново
+      return { chatId, extId: r && r.message && r.message.id != null ? String(r.message.id) : '' };
     },
     async edit(t, m, text) {
       await ready();

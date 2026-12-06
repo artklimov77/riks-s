@@ -132,6 +132,16 @@
   .flw .fb.tag{background:#f3f0ec;border-color:#f3f0ec;color:#6e625b}
   .cost-r{display:grid;grid-template-columns:1fr 1fr 1fr 30px;gap:5px;margin-top:8px;padding-top:8px;border-top:1px dashed #ece5de;align-items:center}
 .cost-r .c-nw{grid-column:1/-1}
+.sg-b{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.ml-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ml-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.ml-card:hover{border-color:var(--red)}
+.ml-state{font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;margin-left:8px;background:#efe9e3}.ml-state.s-run{background:#e3f3e8;color:#2e7d43}.ml-state.s-pause{background:#fff3d6;color:#8a5a00}.ml-state.s-done{background:#e8eefb;color:#2b4f9e}
+.ml-top{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start;margin-bottom:8px}.ml-prog{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13.5px}
+.ml-pace{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}.ml-pace summary{cursor:pointer;font-weight:700}
+.ml-grps{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}.ml-grp{background:#fff;border:1px solid var(--line);border-left:5px solid;border-radius:12px;padding:12px 14px}
+.ml-gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ml-att{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.ml-f{background:#f3eee9;border-radius:7px;padding:4px 8px;font-size:12.5px}
+.ml-prev summary{cursor:pointer;font-size:12.5px;color:var(--muted)}.ml-bubble{background:#eef6ff;border-radius:12px 12px 12px 4px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin-top:6px;max-width:440px}.ml-vid{margin-top:8px;background:#1a1513;color:#fff;border-radius:8px;padding:18px;text-align:center;font-size:12px}
+.ml-t tr.off td{opacity:.45}.ml-b{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:2px 8px;white-space:nowrap}.ml-t .nw{white-space:nowrap}
+@media(max-width:760px){.ml-top{grid-template-columns:1fr}.ml-grps{grid-template-columns:1fr}}
 .pz-card{border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:#fff;display:block}.pz-card.open{border-color:#d9cfc6;box-shadow:0 4px 14px rgba(0,0,0,.05)}
 .pc-h{display:flex;align-items:center;gap:10px;padding:9px 11px;cursor:pointer}.pc-h:hover{background:#fcfaf8;border-radius:11px}.pc-ic{font-size:20px}
 .pc-tt{flex:1;min-width:0;display:flex;flex-direction:column}.pc-tt b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-tt small{color:var(--muted);font-size:12px}
@@ -689,6 +699,7 @@
         <div class="nav" data-view="docs"><span class="ic">📄</span> Документы</div>
         <div class="nav" data-view="catalog"><span class="ic">₽</span> Прайс</div>
         <div class="nav" data-view="supplies"><span class="ic">🧾</span> Прайс поставщиков</div>
+        <div class="nav" data-view="mail"><span class="ic">📣</span> Рассылки</div>
         <div class="nav" data-view="links"><span class="ic">🔗</span> Важные ссылки</div>
       </div>
       <div class="grp">
@@ -907,7 +918,7 @@
   const OLD_STATUS={kp:'calc',ready:'mount',paid:'done'};
 
   let PASS='', VIEW='leads', Q='', ME=ls.get('riks_me',''), DEMO=false;
-  const DATA={leads:[],deals:[],catalog:[],clients:[],tasks:[],supplies:[],portal:[],settings:null};
+  const DATA={leads:[],deals:[],catalog:[],clients:[],tasks:[],supplies:[],portal:[],campaigns:[],settings:null};
   const S=()=>DATA.settings||DEFAULT_SETTINGS;
   const funnelOf=d=>S().funnels[d.funnel||'sales']||S().funnels.sales;
   const stagesOf=f=>(S().funnels[f]||S().funnels.sales).stages;
@@ -926,8 +937,8 @@
   const SNAP={leads:null,deals:null,tasks:null}; const MINE=new Set();
   async function loadAll(silent){
     if(DEMO){ render(); return; }
-    const [l,o,c,cl,st,tk,sp,pt]=await Promise.all([api('list','leads'),api('list','deals'),api('list','catalog'),api('list','clients'),api('list','settings'),api('list','tasks'),api('list','supplies'),api('list','portal')]);
-    DATA.leads=l.items||[]; DATA.deals=(o.items||[]).map(normDeal); DATA.catalog=c.items||[]; DATA.clients=cl.items||[]; DATA.tasks=tk.items||[]; DATA.supplies=sp.items||[]; DATA.portal=pt.items||[];
+    const [l,o,c,cl,st,tk,sp,pt,cm]=await Promise.all([api('list','leads'),api('list','deals'),api('list','catalog'),api('list','clients'),api('list','settings'),api('list','tasks'),api('list','supplies'),api('list','portal'),api('list','campaigns')]);
+    DATA.leads=l.items||[]; DATA.deals=(o.items||[]).map(normDeal); DATA.catalog=c.items||[]; DATA.clients=cl.items||[]; DATA.tasks=tk.items||[]; DATA.supplies=sp.items||[]; DATA.portal=pt.items||[]; DATA.campaigns=cm.items||[];
     DATA.settings=normSettings((st.items||[]).find(x=>x.id==='main')); applyKflow();
     DATA._nostore=(l.note==='storage-not-configured');
     if(!DATA._nostore && (!DATA.catalog.length || !DATA.catalog.some(x=>x.src==='uds'))){ const s=await api('importUds','catalog'); if(s.items)DATA.catalog=s.items; }
@@ -1024,7 +1035,7 @@
     $$('.side .nav').forEach(n=>n.classList.toggle('on',n.dataset.view===VIEW));
     $('#main').classList.toggle('main-ib',VIEW==='inbox');
     updateCounters();
-    ({leads:leadsView,deals:()=>dealsView('sales'),journal:journalView,supply:()=>dealsView('supply'),clients:clientsView,docs:docsView,tasks:tasksView,inbox:inboxView,catalog:catalogView,supplies:suppliesView,project:projectView,links:linksView,analytics:analyticsView,settings:settingsView}[VIEW]||leadsView)();
+    ({leads:leadsView,deals:()=>dealsView('sales'),journal:journalView,supply:()=>dealsView('supply'),clients:clientsView,docs:docsView,tasks:tasksView,inbox:inboxView,catalog:catalogView,supplies:suppliesView,mail:mailView,project:projectView,links:linksView,analytics:analyticsView,settings:settingsView}[VIEW]||leadsView)();
   }
   const head=(t,r='')=>'<div class="page-h"><h1>'+t+'</h1>'+r+'</div>';
   const refreshBtn='<button class="btn-sec" id="refresh">↻</button>';
@@ -2480,16 +2491,19 @@
   /* ---------- КЛИЕНТЫ ---------- */
   const normPhone=p=>{let x=String(p||'').replace(/\D/g,'');if(x.length===11&&x[0]==='8')x='7'+x.slice(1);if(x.length===10)x='7'+x;return x;};
   const clientByPhone=p=>{const n=normPhone(p);return n?DATA.clients.find(c=>normPhone(c.phone)===n):null;};
+  let CLI_SEG='all';
   function clientsView(){
-    const rows=filt(DATA.clients);
+    const rows=filt(DATA.clients).filter(c=>CLI_SEG==='all'||(CLI_SEG==='amb'?!!c.amb:segOf(c)===CLI_SEG));
     $('#main').innerHTML=head('Клиенты','<span class="tag">'+DATA.clients.length+'</span><div class="spacer"></div><button class="btn-pri" id="addClient">+ Клиент</button><label class="btn-or" style="cursor:pointer">⬆ Импорт из UDS / Битрикс (Excel, CSV)<input type="file" id="impFile" accept=".xlsx,.xls,.csv" hidden></label>'+refreshBtn)+storeNote()+
       '<div class="note">Клиент — центр всего: у него <b>заказы</b>, а у заказов — макеты, договоры, УПД, согласования. Открыв клиента, видно все его заказы и все файлы. Новые клиенты появляются сами, когда сохраняется сделка. Выгрузку из UDS («Kunden» → «Export in Excel») или Битрикса можно загрузить файлом — колонки распознаются сами, повторная загрузка обновит данные по телефону.</div>'+
-      (rows.length?'<div class="table"><table><thead><tr><th>Клиент</th><th>Телефон</th><th>Организация / ИНН</th><th>Заказов</th><th>Файлов</th><th>Покупок на</th><th>Откуда</th></tr></thead><tbody>'+
+      '<div class="chips" style="margin-bottom:10px"><button data-cs="all" class="'+(CLI_SEG==='all'?'on':'')+'">Все · '+DATA.clients.length+'</button>'+SEGS.map(([k,t])=>'<button data-cs="'+k+'" class="'+(CLI_SEG===k?'on':'')+'">'+t+' · '+DATA.clients.filter(c=>k==='amb'?!!c.amb:segOf(c)===k).length+'</button>').join('')+'</div>'+
+      (rows.length?'<div class="table"><table><thead><tr><th>Клиент</th><th>Группа</th><th>Телефон</th><th>Организация / ИНН</th><th>Заказов</th><th>Файлов</th><th>Покупок на</th><th>Откуда</th></tr></thead><tbody>'+
         rows.slice(0,500).map(c=>{const ds=dealsOfClient(c), nf=ds.reduce((a,d)=>a+normFiles(d.files).length,0)+normFiles(c.files).length;
-          return '<tr class="click" data-id="'+esc(c.id)+'"><td class="nm">'+(esc(c.name)||'—')+(c.note?'<div style="font-weight:400;color:var(--muted);font-size:12px">'+esc(c.note)+'</div>':'')+'</td><td class="ph">'+esc(c.phone)+'</td><td>'+esc(c.company||'')+(c.inn?'<div style="color:var(--muted);font-size:12px">ИНН '+esc(c.inn)+'</div>':'')+'</td><td>'+(ds.length||'')+'</td><td>'+(nf?'📎 '+nf:'')+'</td><td>'+(c.paid?money(c.paid):'—')+'</td><td>'+esc(c.from||(c.src==='crm'?'из сделки':''))+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">Клиентов пока нет — они появятся из сделок, или загрузите выгрузку из UDS.</div>');
+          return '<tr class="click" data-id="'+esc(c.id)+'"><td class="nm">'+(esc(c.name)||'—')+(c.note?'<div style="font-weight:400;color:var(--muted);font-size:12px">'+esc(c.note)+'</div>':'')+'</td><td><span class="sg-b" style="background:'+SEG_C(segOf(c))+'">'+SEG_T(segOf(c))+(c.seg?' ✎':'')+'</span>'+(c.amb?' <span class="sg-b" style="background:'+SEG_C('amb')+'">амбассадор</span>':'')+'</td><td class="ph">'+esc(c.phone)+'</td><td>'+esc(c.company||'')+(c.inn?'<div style="color:var(--muted);font-size:12px">ИНН '+esc(c.inn)+'</div>':'')+'</td><td>'+(ds.length||'')+'</td><td>'+(nf?'📎 '+nf:'')+'</td><td>'+(c.paid?money(c.paid):'—')+'</td><td>'+esc(c.from||(c.src==='crm'?'из сделки':''))+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">Клиентов пока нет — они появятся из сделок, или загрузите выгрузку из UDS.</div>');
     bindCommon();
     $('#impFile').onchange=ev=>importClients(ev.target.files[0]);
     $('#addClient').onclick=()=>openClient(null);
+    $$('[data-cs]').forEach(b=>b.onclick=()=>{ CLI_SEG=b.dataset.cs; clientsView(); });
     $$('tr[data-id]').forEach(tr=>tr.onclick=()=>openClient(tr.dataset.id));
   }
   function openClient(id){
@@ -2502,6 +2516,8 @@
       '<div class="sec"><h4>👤 Данные</h4><div class="grid3">'+fld('Имя / контакт',inp('name'))+fld('Телефон',inp('phone','+7 …'))+fld('Тип','<select class="inp" data-ck="ctype">'+['','Юрлицо / ИП','Физлицо'].map(o=>'<option'+(o===(c.ctype||'')?' selected':'')+'>'+o+'</option>').join('')+'</select>')+'</div>'+
         '<div class="grid3">'+fld('Организация',inp('company','ООО «…»'))+fld('ИНН',inp('inn'))+fld('E-mail',inp('email'))+'</div>'+
         '<div class="grid2">'+fld('Адрес',inp('addr'))+fld('Заметка',inp('note','сфера, особенности, кто решает…'))+'</div>'+
+        '<div class="grid2">'+fld('Группа для рассылок','<select class="inp" data-ck="seg"><option value="">авто: '+SEG_T(segAuto(c))+'</option>'+SEGS.filter(x=>x[0]!=='amb').map(([k,t])=>'<option value="'+k+'"'+(c.seg===k?' selected':'')+'>'+t+'</option>').join('')+'</select>')+
+          fld('&nbsp;','<label class="chk"><input type="checkbox" id="c_amb"'+(c.amb?' checked':'')+'><span>Амбассадор — может разослать по своим контактам</span></label>')+'</div>'+
         (c.paid||c.points?'<div class="hint" style="margin-bottom:10px">Из UDS: покупок на '+money(c.paid)+' · баллов '+esc(c.points||0)+(c.reg?' · с нами с '+esc(c.reg):'')+'</div>':'')+'</div>'+
       (c0?'<div class="sec"><h4>💼 Заказы · '+ds.length+' <span class="spacer"></span><button class="btn-pri btn-sm" id="cNewDeal">+ Заказ</button></h4>'+(ds.length?'<div class="files" style="margin-bottom:10px">'+ds.map(d=>{const s=stOf(stagesOf(d.funnel),d.status);const nf=normFiles(d.files).length;
           return '<div class="file click" data-deal="'+esc(d.id)+'"><div class="fi">💼</div><div style="flex:1;min-width:0"><div class="fn">'+esc(d.kind||'Заказ')+(d.items&&d.items[0]?' · '+esc(d.items[0].name):'')+'</div><div class="fm">'+fdate(d.ts)+(d.addr?' · '+esc(d.addr):'')+(nf?' · 📎 '+nf:'')+'</div></div><span class="st-pill" style="background:'+s.col+'">'+esc(s.t)+'</span><b style="white-space:nowrap">'+money(dealTotal(d))+'</b></div>';}).join('')+'</div>':'<div class="empty" style="padding:14px">Заказов пока нет</div>')+'</div>':'')+
@@ -2526,7 +2542,7 @@
     $$('[data-deal]').forEach(a=>a.onclick=()=>{ if($('#modal').dataset.dirty==='1'&&!confirm('Есть несохранённые изменения клиента. Перейти без сохранения?'))return; hideModal(); VIEW='deals'; render(); editDeal(a.dataset.deal); });
     const nd=$('#cNewDeal'); if(nd) nd.onclick=()=>{ hideModal(); VIEW='deals'; render(); editDeal(null,{name:c.name||c.company,phone:c.phone,source:'Повторный',detail:'',clientId:c.id,company:c.company,inn:c.inn,ctype:c.ctype}); };
     $('#mSave').onclick=async()=>{
-      $$('[data-ck]').forEach(i=>c[i.dataset.ck]=i.value.trim());
+      $$('[data-ck]').forEach(i=>c[i.dataset.ck]=i.value.trim()); { const a=$('#c_amb'); if(a) c.amb=a.checked; } STAT_SIG='';
       if(!c.name&&!c.phone&&!c.company){toast('Заполните имя, телефон или организацию');return;}
       c.files=CF;
       try{ const it=await save('clients',c); const i=DATA.clients.findIndex(x=>x.id===it.id); if(i>=0)DATA.clients[i]=it; else DATA.clients.unshift(it); toast('Клиент сохранён'); hideModal(); render(); }catch(e){}
@@ -2780,6 +2796,133 @@
     $('#m2Save').onclick=async()=>{ n.sec=$('#pjS').value.trim()||'Разное'; n.t=$('#pjT').value.trim(); n.d=$('#pjD').value; n.where=$('#pjW').value.trim(); n.st=$('#pjSt').value; n.date=$('#pjDt').value.trim(); if(!n.t){ toast('Напишите, что'); return; }
       if(!x){ DATA.portal.push(n); x=n; } else Object.assign(x,n); await pjSave(x); closeDialog(); projectView(); };
     const d=$('#pjDel'); if(d) d.onclick=async()=>{ if(!confirm('Удалить пункт «'+x.t+'»?')) return; DATA.portal=DATA.portal.filter(y=>y!==x); await remove('portal',x.id); closeDialog(); projectView(); }; }
+
+  /* ---------- ГРУППЫ КЛИЕНТОВ: считаются по оплаченным заказам; можно задать руками в карточке клиента ---------- */
+  const SEGS=[['love','Любимые действующие','#2e9e4f'],['gone','Любимые отвалившиеся','#d98200'],['other','Остальные','#8a817a'],['amb','Амбассадоры','#7b3fb3']];
+  const SEG_T=k=>(SEGS.find(x=>x[0]===k)||SEGS[2])[1], SEG_C=k=>(SEGS.find(x=>x[0]===k)||SEGS[2])[2];
+  const SEG_RULE={activeDays:90,loveOrders:3,loveSum:30000,goneOrders:2,goneSum:15000};
+  let STAT_CACHE=null, STAT_SIG='';
+  function clientStats(){ const sig=DATA.deals.length+':'+DATA.clients.length+':'+(DATA.deals[0]||{}).upd; if(STAT_CACHE&&STAT_SIG===sig) return STAT_CACHE;
+    const byId={}, byPh={}; DATA.clients.forEach(c=>{ byId[c.id]=c; const n=normPhone(c.phone); if(n) byPh[n]=c; });
+    const S2={}; const lostK=k=>(stOf(stagesOf('sales'),k)||{}).lost;
+    DATA.deals.forEach(d=>{ if((d.funnel||'sales')!=='sales') return; const c=(d.clientId&&byId[d.clientId])||byPh[normPhone(d.phone)]; if(!c) return;
+      const o=S2[c.id]=S2[c.id]||{won:0,sum:0,last:'',open:0};
+      if(WON(d.status)){ o.won++; o.sum+=dealTotal(d); const t=String((d.bx&&d.issueDate)||d.updDate||d.upd||d.ts||''); if(t>o.last) o.last=t; } else if(!lostK(d.status)) o.open++; });
+    STAT_CACHE=S2; STAT_SIG=sig; return S2; }
+  function segAuto(c){ const s=clientStats()[c.id]||{won:0,sum:0,last:'',open:0}; const days=s.last?(Date.now()-new Date(s.last))/864e5:1e9;
+    if((s.won>=SEG_RULE.loveOrders||s.sum>=SEG_RULE.loveSum)&&(s.open>0||days<=SEG_RULE.activeDays)) return 'love';
+    if((s.won>=SEG_RULE.goneOrders||s.sum>=SEG_RULE.goneSum)&&!s.open&&s.last&&days>SEG_RULE.activeDays) return 'gone'; return 'other'; }
+  const segOf=c=>c.seg||segAuto(c);
+
+  /* ---------- РАССЫЛКИ: текст и видео на группу, свой текст любому, отправка с рабочего MAX по одному с паузами ---------- */
+  const MAIL_DRAFT={
+    love:'{hi} Это Мария, «Рикс+С».\nСпасибо, что весь этот год вы были с нами — вы одни из самых любимых наших клиентов 🧡 Мы записали для вас короткое новогоднее видео 🎄\n\nИ маленькая просьба: если не сложно, запишите и нам пару слов на видео (30–60 секунд, прямо на телефон) — как вам работается с нами. Для нас это лучший подарок к Новому году!\n\nС наступающим! 🎉',
+    gone:'{hi} Это Мария, «Рикс+С».\nДавно не виделись — поздравляем вас с наступающим Новым годом 🎄 и записали для вас короткое видео.\n\nБудем рады снова помочь: вывески, полиграфия, стенды, оформление к праздникам. И если не сложно — расскажите, как вам было работать с нами: можно парой слов или коротким видео. Нам очень важно ваше мнение 🙏',
+    other:'{hi} Это «Рикс+С» — вывески, полиграфия, стенды в Йошкар-Оле.\nПоздравляем вас с наступающим Новым годом 🎄 Записали для вас короткое видео.\n\nЕсли вы уже делали у нас заказ — будем благодарны за короткий отзыв (можно видео 30–60 секунд). Хороших праздников! 🎉',
+    amb:'{hi} Это Мария, «Рикс+С».\nСпасибо, что вы с нами и рекомендуете нас — это очень ценно 🧡 Поздравляем с наступающим Новым годом 🎄\n\nМы записали новогоднее видео-поздравление. Если вам удобно — перешлите его, пожалуйста, своим коллегам, клиентам или в свои чаты: будем очень благодарны! И если найдёте минутку — запишите и нам пару слов на видео о работе с нами 🙏'};
+  const MAIL_ST={sent:['✓ отправлено','#2e9e4f'],vk:['✓ в ВК','#2787f5'],nomax:['нет в MAX','#8a817a'],err:['ошибка','#c0392b'],sending:['отправляется…','#e08a00']};
+  let MAIL_CUR=null, MAIL_ST_DATA={st:{},today:0}, MAIL_F={seg:'all',st:'all',q:''}, MAIL_OPEN={}, MAIL_POLL=null, MAIL_DIRTY=false;
+  const mailOf=id=>(DATA.campaigns||[]).find(x=>x.id===id);
+  async function mailRecips(){ // кому: клиенты с телефоном + новые из переписки (лиды), группа по клиенту; ВК — если была переписка
+    if(!IB.threads.length) await ibLoad().catch(()=>{});
+    const vk=IB.threads.filter(t=>t.ch==='vk'); const out=[], seenP=new Set();
+    const vkOf=(c)=>{ const t=vk.find(t=>t.clientId===c.id)||vk.find(t=>(t.name||'').trim().toLowerCase()===(c.name||'').trim().toLowerCase()&&c.name); return t?t.id:''; };
+    DATA.clients.forEach(c=>{ const ph=normPhone(c.phone); const v=vkOf(c); if(!ph&&!v) return; if(ph){ if(seenP.has(ph)) return; seenP.add(ph); }
+      out.push({rid:c.id,cid:c.id,name:c.name||c.company||'',org:c.company||'',phone:ph,seg:c.amb?'amb':segOf(c),on:true,vkTid:v}); });
+    DATA.leads.filter(l=>!l.bx&&!l.dealId).forEach(l=>{ const ph=normPhone(l.phone); const t=l.thread&&IB.threads.find(x=>x.id===l.thread); const v=t&&t.ch==='vk'?t.id:'';
+      if(!ph&&!v) return; if(ph&&seenP.has(ph)) return; if(ph) seenP.add(ph); out.push({rid:'l-'+l.id,name:l.name||'',org:'',phone:ph,seg:'other',on:true,vkTid:v,lead:true}); });
+    return out; }
+  async function mailSave(c,quiet){ try{ const it=await save('campaigns',c); const i=DATA.campaigns.findIndex(x=>x.id===it.id); if(i>=0) DATA.campaigns[i]=it; else DATA.campaigns.unshift(it); MAIL_DIRTY=false; if(!quiet) toast('Сохранено'); return it; }catch(e){ return null; } }
+  async function mailStatus(){ if(!MAIL_CUR) return; const j=await ibApi('campStatus',{id:MAIL_CUR}).catch(()=>null); if(j&&j.ok){ MAIL_ST_DATA=j; } }
+  function mailView(){
+    clearInterval(MAIL_POLL); MAIL_POLL=null;
+    if(MAIL_CUR&&mailOf(MAIL_CUR)) return mailEdit();
+    const L=(DATA.campaigns||[]).slice().sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||'')));
+    $('#main').innerHTML=head('📣 Рассылки','<div class="spacer"></div><button class="btn-pri" id="mlNew">+ Новая рассылка</button>'+refreshBtn)+
+      '<div class="note">Рассылка уходит с рабочего номера MAX — по одному сообщению с паузой 1–2 минуты, днём, не больше ~90 в день: так MAX не примет номер за спам. Если человека нет в MAX, но он писал вам в ВК — уйдёт в ВК. Ответы клиентов приходят в обычные «Сообщения».</div>'+
+      (L.length?'<div class="ml-list">'+L.map(c=>{ const on=(c.recips||[]).filter(r=>r.on!==false).length; return '<div class="ml-card click" data-ml="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><span class="ml-state s-'+esc(c.state||'draft')+'">'+({draft:'черновик',run:'идёт',pause:'на паузе',done:'завершена'}[c.state||'draft'])+'</span><div class="hint">'+on+' получателей · создана '+fdate(c.ts)+(c.by?' · '+esc(c.by):'')+'</div></div>'; }).join('')+'</div>':'<div class="empty">Рассылок пока нет — нажмите «+ Новая рассылка»</div>');
+    bindCommon();
+    $$('[data-ml]').forEach(b=>b.onclick=async()=>{ MAIL_CUR=b.dataset.ml; MAIL_OPEN={}; await mailStatus(); mailView(); });
+    $('#mlNew').onclick=async()=>{ toast('Собираю список клиентов…'); const recips=await mailRecips();
+      const c={id:'cm-'+genId(),name:'Новогодняя рассылка '+new Date().getFullYear(),state:'draft',by:ME||'—',ts:new Date().toISOString(),
+        texts:Object.fromEntries(SEGS.map(([k])=>[k,{text:MAIL_DRAFT[k]||'',att:[]}])),recips,pace:{gapMin:70,gapMax:140,perDay:90,from:10,to:20}};
+      const it=await mailSave(c,true); if(it){ MAIL_CUR=it.id; MAIL_ST_DATA={st:{},today:0}; mailView(); } };
+  }
+  function mailEdit(){
+    const c=mailOf(MAIL_CUR); if(!c){ MAIL_CUR=null; return mailView(); }
+    c.texts=c.texts||{}; c.recips=c.recips||[]; c.pace=Object.assign({gapMin:70,gapMax:140,perDay:90,from:10,to:20},c.pace||{});
+    const ST=MAIL_ST_DATA.st||{}; const stOfR=r=>(ST[r.rid]||{}).st||'';
+    const on=c.recips.filter(r=>r.on!==false);
+    const cnt=k=>on.filter(r=>stOfR(r)===k).length; const left=on.filter(r=>!stOfR(r)).length;
+    const perDay=Number(c.pace.perDay)||90; const etaDays=Math.ceil(left/perDay);
+    const sample=seg=>{ const r=on.find(x=>x.seg===seg)||{name:'Ольга Иванова'}; const t=(c.texts[seg]||{}).text||''; const n=(String(r.name||'').trim().split(/\s+/)[0]||''); const nm=/^[А-ЯЁ][а-яё]{1,20}$/.test(n)?n:''; return t.replace(/\{hi\}/g,nm?nm+', добрый день!':'Добрый день!').replace(/\{имя\}/g,nm); };
+    const grp=([k,t,col])=>{ const g=c.texts[k]=c.texts[k]||{text:'',att:[]}; const n=on.filter(r=>r.seg===k).length;
+      return '<div class="ml-grp" style="border-left-color:'+col+'"><div class="ml-gh"><b>'+t+'</b><span class="hint">'+n+' получателей</span></div>'+
+        '<textarea class="inp ml-text" data-seg="'+k+'" rows="6" placeholder="Текст для группы. {hi} — «Имя, добрый день!»">'+esc(g.text||'')+'</textarea>'+
+        '<div class="ml-att">'+(g.att||[]).map((a,i)=>'<span class="ml-f">🎬 '+esc(a.name)+' <small>'+fsize(a.size||0)+'</small><button class="ic-btn del" data-attrm="'+k+':'+i+'" title="Убрать">✕</button></span>').join('')+
+          '<button class="btn-sec btn-sm" data-attadd="'+k+'">🎬 '+((g.att||[]).length?'заменить видео':'прикрепить видео')+'</button></div>'+
+        '<details class="ml-prev"><summary>Как увидит клиент</summary><div class="ml-bubble">'+esc(sample(k)).replace(/\n/g,'<br>')+((g.att||[]).length?'<div class="ml-vid">▶ '+esc(g.att[0].name)+'</div>':'')+'</div></details></div>'; };
+    const q=MAIL_F.q.trim().toLowerCase();
+    const list=c.recips.filter(r=>(MAIL_F.seg==='all'||r.seg===MAIL_F.seg)&&(MAIL_F.st==='all'||(MAIL_F.st==='off'?r.on===false:MAIL_F.st==='wait'?(r.on!==false&&!stOfR(r)):stOfR(r)===MAIL_F.st))&&(!q||(r.name+' '+r.org+' '+r.phone).toLowerCase().includes(q)));
+    const row=r=>{ const s=ST[r.rid]||{}, b=MAIL_ST[s.st]; const op=!!MAIL_OPEN[r.rid];
+      return '<tr data-rid="'+esc(r.rid)+'" class="'+(r.on===false?'off':'')+'"><td><input type="checkbox" class="ml-on"'+(r.on!==false?' checked':'')+'></td><td class="nm">'+(esc(r.name)||'—')+(r.org&&r.org!==r.name?'<div class="hint">'+esc(r.org)+'</div>':'')+((r.text||'').trim()?'<div class="hint" style="color:#7b3fb3">✎ свой текст</div>':'')+'</td>'+
+        '<td class="ph">'+esc(r.phone?'+'+r.phone:'')+(r.vkTid?' <span class="tag">ВК</span>':'')+'</td>'+
+        '<td><select class="inp ml-seg">'+SEGS.map(([k,t])=>'<option value="'+k+'"'+(r.seg===k?' selected':'')+'>'+t+'</option>').join('')+'</select></td>'+
+        '<td>'+(b?'<span class="ml-b" style="background:'+b[1]+'" title="'+esc((s.err||s.note||'')+(s.at?' · '+fmt(s.at):''))+'">'+b[0]+'</span>':(r.on===false?'<span class="hint">пропустить</span>':'<span class="hint">в очереди</span>'))+'</td>'+
+        '<td class="nw"><button class="btn-sec btn-sm ml-own">✎ свой текст</button> <button class="btn-sec btn-sm ml-now" title="Отправить этому человеку прямо сейчас">▶ сейчас</button>'+(s.st?' <button class="ic-btn ml-rs" title="Сбросить статус — отправить ещё раз">↺</button>':'')+(s.tid?' <button class="ic-btn ml-chat" title="Открыть переписку">💬</button>':'')+'</td></tr>'+
+        (op?'<tr data-rid2="'+esc(r.rid)+'"><td></td><td colspan="5"><textarea class="inp ml-otext" rows="4" placeholder="Свой текст этому человеку (пусто — текст группы). {hi} — «Имя, добрый день!»">'+esc(r.text||'')+'</textarea><label class="chk" style="margin-top:6px"><input type="checkbox" class="ml-noatt"'+(r.noAtt?' checked':'')+'><span>без видео</span></label></td></tr>':''); };
+    const segCnt=k=>c.recips.filter(r=>r.seg===k).length;
+    $('#main').innerHTML=head('📣 '+esc(c.name),'<div class="spacer"></div><button class="btn-sec" id="mlBack">← все рассылки</button><button class="btn-sec" id="mlSave">💾 Сохранить</button>'+
+        (c.state==='run'?'<button class="btn-sec" id="mlPause">⏸ Пауза</button>':'<button class="btn-pri" id="mlRun">▶ '+(c.state==='pause'?'Продолжить':'Запустить рассылку')+'</button>'))+
+      (c.pauseWhy&&c.state==='pause'?'<div class="note red">'+esc(c.pauseWhy)+'</div>':'')+
+      '<div class="ml-top"><div class="fld"><div class="k">Название</div><input class="inp" id="mlName" value="'+esc(c.name)+'"></div>'+
+        '<div class="ml-prog"><b>'+({draft:'Черновик',run:'Идёт рассылка',pause:'На паузе',done:'Завершена'}[c.state||'draft'])+'</b> · всего '+on.length+' · ✓ '+(cnt('sent')+cnt('vk'))+' · нет в MAX '+cnt('nomax')+' · ошибок '+cnt('err')+' · осталось '+left+
+          '<div class="pj-bar"><i style="width:'+(on.length?Math.round((on.length-left)/on.length*100):0)+'%"></i></div><div class="hint">сегодня отправлено '+(MAIL_ST_DATA.today||0)+' из '+perDay+' · осталось примерно '+etaDays+' дн. · пишем с '+c.pace.from+':00 до '+c.pace.to+':00 МСК, пауза '+c.pace.gapMin+'–'+c.pace.gapMax+' сек</div></div></div>'+
+      '<details class="ml-pace"><summary>⚙ Скорость и тест</summary><div class="grid3" style="margin-top:8px">'+
+        '<div class="fld"><div class="k">Пауза, сек (от–до)</div><div style="display:flex;gap:6px"><input class="inp" id="mlGa" type="number" min="30" value="'+c.pace.gapMin+'"><input class="inp" id="mlGb" type="number" min="30" value="'+c.pace.gapMax+'"></div></div>'+
+        '<div class="fld"><div class="k">Не больше в день</div><input class="inp" id="mlPd" type="number" min="1" max="300" value="'+c.pace.perDay+'"></div>'+
+        '<div class="fld"><div class="k">Часы (МСК)</div><div style="display:flex;gap:6px"><input class="inp" id="mlHf" type="number" min="0" max="23" value="'+c.pace.from+'"><input class="inp" id="mlHt" type="number" min="1" max="24" value="'+c.pace.to+'"></div></div></div>'+
+        '<div class="note">Не ускоряйте сильно: если писать незнакомым быстрее, MAX может заблокировать рабочий номер.</div>'+
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input class="inp" id="mlTph" placeholder="+7 … — свой номер для теста" style="max-width:220px"><select class="inp" id="mlTsg" style="max-width:220px">'+SEGS.map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select><button class="btn-sec" id="mlTest">🧪 Отправить тест</button></div></details>'+
+      '<h3 style="margin:14px 0 8px">✉ Тексты и видео по группам</h3><div class="ml-grps">'+SEGS.map(grp).join('')+'</div>'+
+      '<h3 style="margin:18px 0 8px">👥 Кому · '+c.recips.length+' <span class="hint">галочка — отправлять; группу можно поменять; «✎ свой текст» — написать человеку от себя</span></h3>'+
+      '<div class="chips" style="margin-bottom:8px"><button data-mfs="all" class="'+(MAIL_F.seg==='all'?'on':'')+'">Все группы · '+c.recips.length+'</button>'+SEGS.map(([k,t])=>'<button data-mfs="'+k+'" class="'+(MAIL_F.seg===k?'on':'')+'">'+t+' · '+segCnt(k)+'</button>').join('')+'</div>'+
+      '<div class="chips" style="margin-bottom:8px">'+[['all','Любой статус'],['wait','в очереди'],['sent','отправлено'],['vk','в ВК'],['nomax','нет в MAX'],['err','ошибки'],['off','пропущены']].map(([k,t])=>'<button data-mft="'+k+'" class="'+(MAIL_F.st===k?'on':'')+'">'+t+'</button>').join('')+
+        '<input class="inp" id="mlQ" placeholder="поиск: имя, телефон" value="'+esc(MAIL_F.q)+'" style="max-width:220px;margin-left:8px"><button class="btn-sec btn-sm" id="mlAllOn">✓ отметить показанных</button><button class="btn-sec btn-sm" id="mlAllOff">✕ снять с показанных</button><button class="btn-sec btn-sm" id="mlRefresh" title="Добавить новых клиентов, которых ещё нет в списке">+ новые клиенты</button></div>'+
+      '<div class="table"><table class="ml-t"><thead><tr><th></th><th>Кому</th><th>Телефон</th><th>Группа</th><th>Статус</th><th></th></tr></thead><tbody>'+list.slice(0,400).map(row).join('')+'</tbody></table></div>'+(list.length>400?'<div class="hint">Показаны первые 400 из '+list.length+' — уточните фильтр или поиск.</div>':'')+'<div style="height:50px"></div>';
+    bindCommon();
+    const mark=()=>{ MAIL_DIRTY=true; };
+    $('#mlBack').onclick=async()=>{ if(MAIL_DIRTY) await mailSave(c,true); MAIL_CUR=null; mailView(); };
+    $('#mlSave').onclick=()=>mailSave(c);
+    $('#mlName').oninput=e=>{ c.name=e.target.value; mark(); };
+    [['#mlGa','gapMin'],['#mlGb','gapMax'],['#mlPd','perDay'],['#mlHf','from'],['#mlHt','to']].forEach(([s2,k])=>{ $(s2).oninput=e=>{ c.pace[k]=Math.max(0,Number(e.target.value)||0); if(k==='gapMin'||k==='gapMax') c.pace[k]=Math.max(30,c.pace[k]); mark(); }; });
+    $$('.ml-text').forEach(t=>t.oninput=()=>{ c.texts[t.dataset.seg].text=t.value; mark(); });
+    $$('[data-attadd]').forEach(b=>b.onclick=()=>pickFiles(async fl=>{ const got=await uploadMany(fl,'mail-'+c.id,{cat:'other'},null); if(got.length){ c.texts[b.dataset.attadd].att=got.slice(0,1).map(f=>({name:f.name,path:f.path,size:f.size,type:f.type})); await mailSave(c,true); toast('Видео прикреплено'); mailEdit(); } },false));
+    $$('[data-attrm]').forEach(b=>b.onclick=async()=>{ const [k,i]=b.dataset.attrm.split(':'); c.texts[k].att.splice(+i,1); await mailSave(c,true); mailEdit(); });
+    $$('[data-mfs]').forEach(b=>b.onclick=()=>{ MAIL_F.seg=b.dataset.mfs; mailEdit(); }); $$('[data-mft]').forEach(b=>b.onclick=()=>{ MAIL_F.st=b.dataset.mft; mailEdit(); });
+    { const qi=$('#mlQ'); qi.oninput=()=>{ MAIL_F.q=qi.value; clearTimeout(qi._t); qi._t=setTimeout(()=>{ mailEdit(); const n=$('#mlQ'); if(n){ n.focus(); n.setSelectionRange(n.value.length,n.value.length); } },300); }; }
+    const setAll=v=>{ list.forEach(r=>r.on=v); mark(); mailEdit(); }; $('#mlAllOn').onclick=()=>setAll(true); $('#mlAllOff').onclick=()=>setAll(false);
+    $('#mlRefresh').onclick=async()=>{ const fresh=await mailRecips(); const have=new Set(c.recips.map(r=>r.rid)); const add=fresh.filter(r=>!have.has(r.rid)); c.recips=c.recips.concat(add); await mailSave(c,true); toast('Добавлено новых: '+add.length); mailEdit(); };
+    $$('tr[data-rid]').forEach(tr=>{ const r=c.recips.find(x=>x.rid===tr.dataset.rid); if(!r) return;
+      tr.querySelector('.ml-on').onchange=e=>{ r.on=e.target.checked; mark(); tr.classList.toggle('off',!r.on); };
+      tr.querySelector('.ml-seg').onchange=e=>{ r.seg=e.target.value; mark(); };
+      tr.querySelector('.ml-own').onclick=()=>{ MAIL_OPEN[r.rid]=!MAIL_OPEN[r.rid]; mailEdit(); };
+      tr.querySelector('.ml-now').onclick=async()=>{ if(MAIL_DIRTY) await mailSave(c,true); if(!confirm('Отправить «'+(r.name||r.phone)+'» прямо сейчас?')) return; toast('Отправляю…'); const j=await ibApi('campSendNow',{id:c.id,rid:r.rid}).catch(()=>null); const res=j&&j.res; toast(j&&j.ok&&res?(MAIL_ST[res.st]||['?'])[0]+(res.err?': '+res.err:''):'Не получилось: '+((j&&j.error)||'')); await mailStatus(); mailEdit(); };
+      const rs=tr.querySelector('.ml-rs'); if(rs) rs.onclick=async()=>{ await ibApi('campReset',{id:c.id,rid:r.rid}); await mailStatus(); mailEdit(); };
+      const ch=tr.querySelector('.ml-chat'); if(ch) ch.onclick=()=>{ const s2=(MAIL_ST_DATA.st||{})[r.rid]||{}; VIEW='inbox'; IB.cur=s2.tid; render(); };
+      const tr2=$('tr[data-rid2="'+CSS.escape(r.rid)+'"]'); if(tr2){ tr2.querySelector('.ml-otext').oninput=e=>{ r.text=e.target.value; mark(); }; tr2.querySelector('.ml-noatt').onchange=e=>{ r.noAtt=e.target.checked; mark(); }; } });
+    $('#mlTest').onclick=async()=>{ const ph=normPhone($('#mlTph').value); if(!ph){ toast('Введите номер'); return; } const sg=$('#mlTsg').value; const g=c.texts[sg]||{};
+      toast('Отправляю тест…'); const j=await ibApi('campTest',{phone:ph,text:g.text||'',att:g.att||[]}).catch(()=>null); const res=j&&j.res;
+      toast(j&&j.ok&&res?'Тест: '+(MAIL_ST[res.st]||['?'])[0]+(res.err?' — '+res.err:''):'Тест не ушёл: '+((j&&j.error)||'нет ответа')); };
+    const go=$('#mlRun'); if(go) go.onclick=async()=>{ const noText=SEGS.filter(([k])=>on.some(r=>r.seg===k&&!(r.text||'').trim())&&!((c.texts[k]||{}).text||'').trim()).map(([,t])=>t);
+      if(noText.length){ toast('Нет текста для: '+noText.join(', ')); return; }
+      if(!confirm('Запустить рассылку на '+left+' человек? Пойдёт по одному сообщению с паузой '+c.pace.gapMin+'–'+c.pace.gapMax+' сек, не больше '+perDay+' в день.')) return;
+      c.state='run'; c.startedAt=c.startedAt||new Date().toISOString(); delete c.pauseWhy; await mailSave(c,true); toast('Рассылка запущена'); mailEdit(); };
+    const pa=$('#mlPause'); if(pa) pa.onclick=async()=>{ c.state='pause'; c.pauseWhy=''; await mailSave(c,true); toast('Пауза'); mailEdit(); };
+    clearInterval(MAIL_POLL); MAIL_POLL=setInterval(async()=>{ if(VIEW!=='mail'||!MAIL_CUR){ clearInterval(MAIL_POLL); return; } if(document.activeElement&&/TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+      const was=JSON.stringify(MAIL_ST_DATA.st); await mailStatus(); const fresh=await api('list','campaigns').catch(()=>null); if(fresh&&fresh.items){ const f=fresh.items.find(x=>x.id===MAIL_CUR); if(f&&!MAIL_DIRTY){ const i=DATA.campaigns.findIndex(x=>x.id===f.id); if(i>=0) DATA.campaigns[i]=f; } }
+      if(was!==JSON.stringify(MAIL_ST_DATA.st)||!MAIL_DIRTY) mailEdit(); },15000);
+  }
 
   /* ---------- ВАЖНЫЕ ССЫЛКИ (для дизайнера, по рекламе, поставщики…) — хранятся в настройках ---------- */
   let LNK_F='all';

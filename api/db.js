@@ -11,7 +11,8 @@ const KEY = {
   leads: 'riks:leads', orders: 'riks:orders', catalog: 'riks:catalog',
   clients: 'riks:clients', settings: 'riks:settings', tasks: 'riks:tasks',
   supplies: 'riks:supplies', // прайс поставщиков (закупочные цены) — для калькуляции себестоимости
-  portal: 'riks:portal' // «План и статус проекта»: что сделано / в работе / нужно от заказчика / вопросы / встречи
+  portal: 'riks:portal', // «План и статус проекта»: что сделано / в работе / нужно от заказчика / вопросы / встречи
+  campaigns: 'riks:campaigns' // рассылки (тексты и получатели; статусы отправки — riks:camp:st:<id>, пишет deploy/inbox/campaign.js)
 };
 
 const now = () => new Date().toISOString();

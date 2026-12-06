@@ -44,4 +44,4 @@ server.headersTimeout = 60e3;
 server.listen(PORT, '127.0.0.1', () => console.log('riks api on 127.0.0.1:' + PORT));
 
 // «Сообщения»: фоновое подключение к Telegram, ВК, почте, Авито, MAX
-if (process.env.REDIS_URL && process.env.INBOX !== 'off') require('./inbox/manager.js').boot();
+if (process.env.REDIS_URL && process.env.INBOX !== 'off') { require('./inbox/manager.js').boot(); require('./inbox/campaign.js').boot(); }

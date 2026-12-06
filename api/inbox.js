@@ -59,6 +59,16 @@ module.exports = async (req, res) => {
       if (!t) return res.status(404).json({ ok: false, error: 'нет диалога' });
       return res.status(200).json({ ok: true, thread: t, items: await C.listMessages(t.id, 400) });
     }
+    if (b.op === 'campStatus' || b.op === 'campSendNow' || b.op === 'campReset' || b.op === 'campTest') { // рассылки
+      const CP = require('../deploy/inbox/campaign.js');
+      try {
+        if (b.op === 'campStatus') return res.status(200).json(Object.assign({ ok: true }, await CP.status(String(b.id || ''))));
+        if (b.op === 'campSendNow') return res.status(200).json({ ok: true, res: await CP.sendNow(String(b.id || ''), String(b.rid || '')) });
+        if (b.op === 'campReset') { await CP.resetSt(String(b.id || ''), String(b.rid || '')); return res.status(200).json({ ok: true }); }
+        const att = Array.isArray(b.att) ? b.att.filter((a) => a && typeof a.path === 'string').slice(0, 3) : [];
+        return res.status(200).json({ ok: true, res: await CP.test(String(b.phone || ''), String(b.text || '').slice(0, 4000), att) });
+      } catch (e) { return res.status(200).json({ ok: false, error: String((e && e.message) || e).slice(0, 200) }); }
+    }
     if (b.op === 'spell') { // { text } → ошибки по Яндекс.Спеллеру (автоисправление в поле ответа)
       const text = String(b.text || '').slice(0, 2000);
       if (!text.trim()) return res.status(200).json({ ok: true, items: [] });

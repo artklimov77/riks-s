@@ -147,6 +147,14 @@ async function bump(tid, patch) {
   await putThread(t);
   return t;
 }
+// путь к файлу хранилища и размер (для потоковой отправки больших файлов — видео рассылки)
+async function fileStat(p) {
+  if (typeof p !== 'string' || !/^riks\/[A-Za-z0-9._\-\/]{1,400}$/.test(p) || p.includes('..')) throw new Error('файл не найден');
+  const a = files.abs(p);
+  const st = await require('fs').promises.stat(a).catch(() => null);
+  if (!st) throw new Error('файл не найден в хранилище');
+  return { abs: a, size: st.size };
+}
 // файл из хранилища CRM (для отправки клиенту)
 async function readFile(p) {
   if (typeof p !== 'string' || !/^riks\/[A-Za-z0-9._\-\/]{1,400}$/.test(p) || p.includes('..')) throw new Error('файл не найден');
@@ -170,4 +178,5 @@ async function listMessages(tid, n) {
   return raw.map((x) => J(x, null)).filter(Boolean);
 }
 
-module.exports = { K, CH, now, J, clip, cmd, genId, getState, setState, getChannels, setStatus, getStatus, seen, getThread, putThread, addMessage, updateMsg, bump, readFile, isImg, listThreads, listMessages, saveRemote, saveBuffer };
+const isVideo = (a) => /^video\//.test((a && a.type) || '') || /\.(mp4|mov|m4v|webm|avi|mkv)$/i.test((a && (a.name || a.path)) || '');
+module.exports = { K, CH, now, J, clip, cmd, genId, getState, setState, getChannels, setStatus, getStatus, seen, getThread, putThread, addMessage, updateMsg, bump, readFile, fileStat, isImg, isVideo, listThreads, listMessages, saveRemote, saveBuffer };
