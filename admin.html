@@ -2168,7 +2168,7 @@
       '<div class="dl-body">'+
       // ===== ЗАКАЗ =====
       '<div class="dl-pane" data-pane="main"><div class="dl-grid"><div>'+
-        '<div class="sec"><h4>👤 '+(sup?'Поставщик':'Клиент')+(cl?' <a class="hint lnk" id="o_toClient">в базе клиентов · все заказы и файлы →</a>':'')+(isNew?'':' <a class="hint lnk" id="o_write">✉ написать</a>')+(isNew||sup?'':' <a class="hint lnk" id="o_more" title="Новая сделка этому же клиенту — допродажа, следующий заказ">➕ ещё сделка</a>')+'</h4>'+
+        '<div class="sec"><h4>👤 '+(sup?'Поставщик':'Клиент')+(cl?' <a class="hint lnk" id="o_toClient">в базе клиентов · все заказы и файлы →</a>':'')+(isNew?'':' <a class="hint lnk" id="o_write">✉ написать</a>')+(isNew||sup?'':' <button type="button" class="btn-pri btn-sm" id="o_more" style="margin-left:auto" title="Новая сделка этому же клиенту — допродажа, следующий заказ. Без лида, сразу сделка">➕ Ещё сделка этому клиенту</button>')+'</h4>'+
           (sup?'':(()=>{ const od=clientOpenDeals(e,e.id); return od.length?'<div class="oth-d">У клиента ещё '+od.length+' '+(od.length===1?'открытая сделка':'открытые сделки')+': '+od.map(d=>'<a data-od="'+esc(d.id)+'">'+esc(dealShort(d))+'</a>').join(', ')+'</div>':''; })())+'<div class="grid3">'+
           fld(sup?'Поставщик':'Имя / название',inp('o_client','',e.client))+fld('Телефон',inp('o_phone','',e.phone,'+7 …'))+
           fld('Тип','<select class="inp" id="o_ctype">'+['','Юрлицо / ИП','Физлицо'].map(o=>'<option'+(o===(e.ctype||'')?' selected':'')+'>'+o+'</option>').join('')+'</select>')+'</div>'+
