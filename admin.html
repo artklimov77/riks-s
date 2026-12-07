@@ -120,7 +120,7 @@
   .dl-chat{display:none;width:410px;flex:0 0 410px;border-left:1px solid var(--line);background:#fff;flex-direction:column;min-height:0;padding:12px 12px 14px}
   .dlc-h{font-weight:800;font-size:14px;margin-bottom:8px;display:flex;flex-direction:column;gap:1px}.dlc-h .hint{font-weight:400;font-size:11.5px}
   .modal.xl.wchat{width:min(1640px,98vw)}
-  @media(min-width:1500px){ .modal.xl.wchat .dl-chat{display:flex} .modal.xl.wchat .dl-tabs [data-tab=chat]{display:none} }
+  @media(min-width:1360px){ .modal.xl.wchat .dl-chat{display:flex} .modal.xl.wchat .dl-tabs [data-tab=chat]{display:none} }
   .dl-chat .dch{display:flex;flex-direction:column;flex:1;min-height:0}.dl-chat .dch-msgs{height:auto;flex:1;min-height:140px}.dl-chat .dch-top{max-height:96px;overflow:auto}
   .lnkin{display:flex;gap:6px}.lnkin .inp{flex:1;min-width:0}.lnkin a{display:flex;align-items:center;justify-content:center;width:38px;flex:0 0 38px;text-decoration:none}
   /* оплата / договор / непрочитанные на карточке сделки */
@@ -2224,7 +2224,7 @@
       return IB.threads.filter(t=>t.ch!=='team'&&(t.dealId===e.id||(lead&&(lead.thread===t.id||t.leadId===lead.id))||(cid&&t.clientId===cid)||(ph.length>=11&&normPhone((t.meta||{}).phone||'')===ph)))
         .sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||''))); }
     let DCH_SIG='', DCH_PEND=[]; const DCH_TOK=genId();
-    const dchWide=()=>!sup&&window.matchMedia('(min-width:1500px)').matches;
+    const dchWide=()=>!sup&&window.matchMedia('(min-width:1360px)').matches;
     // на широком экране чат стоит справа всегда, на узком — во вкладке «Переписка»
     function placeChat(){ const ch=$('#o_chat'), side=$('#o_chatSide'), pane=$('#modal [data-pane=chat]'); if(!ch||!side||!pane) return;
       const tgt=dchWide()?side:pane; if(ch.parentNode!==tgt) tgt.appendChild(ch); if(dchWide()&&TAB==='chat') showTab('main'); }
@@ -2554,7 +2554,7 @@
 
     if(!sup){ const so=$('#o_social'); if(so) so.addEventListener('input',socialLink); socialLink(); $('#o_chat').dataset.tok=DCH_TOK; placeChat();
       const alive=()=>{ const c=$('#o_chat'); return !!c&&c.dataset.tok===DCH_TOK&&$('#modal').classList.contains('on'); };
-      const mq=window.matchMedia('(min-width:1500px)'), onMq=()=>{ if(!alive()){ mq.removeEventListener('change',onMq); return; } placeChat(); if(dchWide()) drawDealChat(); }; mq.addEventListener('change',onMq);
+      const mq=window.matchMedia('(min-width:1360px)'), onMq=()=>{ if(!alive()){ mq.removeEventListener('change',onMq); return; } placeChat(); if(dchWide()) drawDealChat(); }; mq.addEventListener('change',onMq);
       (async()=>{ if(!IB.threads.length) await ibLoad().catch(()=>{}); if(!alive()) return; fillFromThreads(); if(dchWide()||TAB==='chat') drawDealChat(); })();
       // живое обновление: раз в 5 секунд, пока окно сделки открыто и чат виден
       const tick=async()=>{ if(!alive()) return; const box=$('#o_chat'); try{ if(!document.hidden&&box.offsetParent!==null){ if(!DCH_CUR){ if(dealThreads().length) await drawDealChat(); } else await loadMsgs(); } }catch(er){} setTimeout(tick,5000); };
