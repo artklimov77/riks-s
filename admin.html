@@ -129,6 +129,7 @@
   .pay.c-ok{background:#eef6f0;color:#2e7a45;font-weight:600}.pay.c-part{background:#fff6e8;color:#a35b00;font-weight:600}.pay.c-none{background:#f2efec;color:#8a817a;font-weight:600}
   .card .unr{position:absolute;top:7px;right:7px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e53935;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;z-index:1}
   .card .unr+.nm{padding-right:24px}
+  .oth-d{font-size:12.5px;background:#fff6e8;border:1px solid #f3dcb8;border-radius:8px;padding:6px 10px;margin:-2px 0 10px;line-height:1.5}.oth-d a{color:var(--red-d);font-weight:700;cursor:pointer}
   .cm2{font-size:11px;font-weight:700;margin-top:3px;opacity:.95}
   .p-subrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}.p-subrow .k{font-size:12px;color:var(--muted)}.p-subrow .p-subsum{width:130px}
   .kf-r{display:grid;grid-template-columns:24px 270px 1fr 130px;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:#faf7f3}
@@ -1525,7 +1526,7 @@
       h+='<div class="ii-sec"><div class="ii-h">▦ Лид</div><div class="ii-card" id="ibLead"><div class="ii-ct">'+esc(lead.service||'Обращение')+'</div><div class="ii-cm"><span class="st-pill" style="background:'+st.col+'">'+st.t+'</span> '+fmt(lead.ts)+'</div></div></div>'; }
     else if(!deal) h+='<div class="ii-sec"><div class="ii-h">💼 Сделка / ▦ Лид</div><button class="btn-pri ii-btn" id="ibMkDeal2">💼 Создать сделку</button><button class="btn-sec ii-btn" id="ibMkLead" style="margin-top:6px">+ Создать лид из переписки</button><div class="hint" style="margin-top:6px;font-size:11.5px;line-height:1.4">Всё понятно или знакомый клиент — сразу сделка. Новая заявка, нужно согласие на ПДн — лид.</div></div>';
     if(deal){ const st=stOf(stagesOf(deal.funnel||'sales'),deal.status);
-      h+='<div class="ii-sec"><div class="ii-h">💼 Сделка</div><div class="ii-card" id="ibDeal"><div class="ii-ct">'+esc(deal.kind||deal.client||'Сделка')+'</div><div class="ii-cm"><span class="st-pill" style="background:'+st.col+'">'+esc(st.t)+'</span> '+money(dealTotal(deal))+'</div></div></div>'; }
+      h+='<div class="ii-sec"><div class="ii-h">💼 Сделка</div><div class="ii-card" id="ibDeal"><div class="ii-ct">'+esc(deal.kind||deal.client||'Сделка')+'</div><div class="ii-cm"><span class="st-pill" style="background:'+st.col+'">'+esc(st.t)+'</span> '+money(dealTotal(deal))+'</div></div><button class="btn-sec ii-btn" id="ibMoreDeal" style="margin-top:6px" title="Допродажа, следующий заказ — отдельной сделкой">➕ Ещё сделка этому клиенту</button></div>'; }
     else if(lead) h+='<div class="ii-sec"><div class="ii-h">💼 Сделка</div><button class="btn-pri ii-btn" id="ibMkDeal">💼 Создать сделку</button></div>';
     if(cl) h+='<div class="ii-sec"><div class="ii-h">👥 Клиент</div><div class="ii-card" id="ibCl"><div class="ii-ct">'+esc(cl.name||'Клиент')+'</div><div class="ii-cm">'+esc([cl.company,cl.phone].filter(Boolean).join(' · '))+'</div></div><button class="ii-link" id="ibUnCl">отвязать</button></div>';
     else h+='<div class="ii-sec"><div class="ii-h">👥 Клиент</div><button class="btn-sec ii-btn" id="ibLinkCl">Привязать к клиенту из базы</button></div>';
@@ -1538,6 +1539,7 @@
       editDeal(null,{name:t.name||'',phone:m.phone||'',source:c.t,service:'Сообщение: '+c.t,page:'',detail:txt.slice(0,2500),thread:t.id,clientId:t.clientId||''}); });
     on('ibMkDeal',()=>editDeal(null,lead));
     on('ibDeal',()=>editDeal(deal.id));
+    on('ibMoreDeal',()=>newDealFor({client:deal.client||t.name,phone:deal.phone||m.phone||'',clientId:deal.clientId||t.clientId||'',company:deal.company,inn:deal.inn,ctype:deal.ctype,social:deal.social||(t.ch==='vk'?m.url:'')}));
     on('ibCl',()=>{ VIEW='clients'; render(); openClient(cl.id); });
     on('ibLinkCl',ibLinkClient);
     on('ibUnCl',async()=>{ await ibApi('link',{tid:t.id,clientId:''}); t.clientId=undefined; const tt=IB.threads.find(x=>x.id===t.id); if(tt) tt.clientId=undefined; ibDrawInfo(); });
@@ -1866,16 +1868,27 @@
   }
   // ---- непрочитанные от клиента по сделке: кружок на карточке, пока сделка не закрыта ----
   let IBX=null;
-  function ibIndex(){ if(IBX&&IBX.src===IB.threads&&IBX.ls===DATA.leads) return IBX; const x={src:IB.threads,ls:DATA.leads,deal:{},lead:{},cl:{},ph:{},id:{},lt:{}};
-    const add=(o,k,t)=>{ if(k) (o[k]=o[k]||[]).push(t); };
-    IB.threads.forEach(t=>{ if(t.ch==='team') return; x.id[t.id]=t; add(x.deal,t.dealId,t); add(x.lead,t.leadId,t); add(x.cl,t.clientId,t); const p=normPhone((t.meta||{}).phone||''); if(p.length>=11) add(x.ph,p,t); });
-    DATA.leads.forEach(l=>{ if(l.thread&&x.id[l.thread]) x.lt[l.id]=x.id[l.thread]; });
+  const dealOpen=d=>(d.funnel||'sales')==='sales'&&!WON(d.status)&&!(stOf(stagesOf('sales'),d.status)||{}).lost;
+  // у каждой переписки — одна «своя» открытая сделка: к которой привязана → созданная из неё / из её лида → самая свежая сделка клиента
+  function ibIndex(){ if(IBX&&IBX.src===IB.threads&&IBX.ls===DATA.leads&&IBX.ds===DATA.deals&&IBX.n===DATA.deals.length) return IBX;
+    const x={src:IB.threads,ls:DATA.leads,ds:DATA.deals,n:DATA.deals.length,un:{},own:{}}, byCl={}, byPh={}, byTh={}, byLead={}, lot={};
+    const add=(o,k,v)=>{ if(k) (o[k]=o[k]||[]).push(v); };
+    DATA.deals.forEach(d=>{ if(!dealOpen(d)) return; add(byCl,d.clientId,d); const p=normPhone(d.phone||''); if(p.length>=11) add(byPh,p,d); add(byTh,d.thread,d); add(byLead,d.leadId,d); });
+    DATA.leads.forEach(l=>{ if(l.thread) lot[l.thread]=l.id; });
+    const fresh=a=>a.slice().sort((p,q)=>String(q.upd||q.ts||'').localeCompare(String(p.upd||p.ts||'')))[0];
+    IB.threads.forEach(t=>{ if(t.ch==='team') return; let d=null; const dd=t.dealId&&dealOf(t.dealId);
+      if(dd&&dealOpen(dd)) d=dd;
+      else { const lid=t.leadId||lot[t.id], c=(byTh[t.id]||[]).concat((lid&&byLead[lid])||[]);
+        if(c.length) d=fresh(c);
+        else { const p=normPhone((t.meta||{}).phone||''), c2=((t.clientId&&byCl[t.clientId])||[]).concat((p.length>=11&&byPh[p])||[]); if(c2.length) d=fresh(c2); } }
+      if(d){ x.own[t.id]=d.id; const n=Number(t.unread)||0; if(n) x.un[d.id]=(x.un[d.id]||0)+n; } });
     return IBX=x; }
-  function dealUnread(d){ if(!IB.threads.length||(d.funnel||'sales')!=='sales'||WON(d.status)||(stOf(stagesOf(d.funnel),d.status)||{}).lost) return 0;
-    const x=ibIndex(), set=new Set(), add=a=>(a||[]).forEach(t=>set.add(t));
-    add(x.deal[d.id]); if(d.thread&&x.id[d.thread]) set.add(x.id[d.thread]); if(d.leadId){ add(x.lead[d.leadId]); if(x.lt[d.leadId]) set.add(x.lt[d.leadId]); }
-    if(d.clientId) add(x.cl[d.clientId]); const p=normPhone(d.phone||''); if(p.length>=11) add(x.ph[p]);
-    let n=0; set.forEach(t=>{ n+=Number(t.unread)||0; }); return n; }
+  function dealUnread(d){ return IB.threads.length?(ibIndex().un[d.id]||0):0; }
+  // другие открытые сделки того же клиента (допродажи ведём отдельными сделками)
+  function clientOpenDeals(o,exceptId){ const p=normPhone(o.phone||''); return DATA.deals.filter(d=>d.id!==exceptId&&dealOpen(d)&&((o.clientId&&d.clientId===o.clientId)||(p.length>=11&&normPhone(d.phone||'')===p))); }
+  const dealShort=d=>(d.kind||((d.items||[])[0]||{}).name||'заказ')+' · '+stOf(stagesOf('sales'),d.status).t+(dealTotal(d)?' · '+money(dealTotal(d)):'');
+  // новая сделка тому же клиенту: данные клиента подставлены, позиции пустые
+  function newDealFor(o){ editDeal(null,{name:o.client||o.name||'',phone:o.phone||'',source:'Повторный',detail:'',clientId:o.clientId||'',company:o.company||'',inn:o.inn||'',ctype:o.ctype||'',social:o.social||''}); }
   function paintDealUnread(){ $$('.card[data-id]').forEach(c=>{ const d=dealOf(c.dataset.id); if(!d) return; const n=dealUnread(d); let b=c.querySelector('.unr');
     if(!n){ if(b) b.remove(); return; } if(!b){ b=document.createElement('span'); b.className='unr'; c.insertBefore(b,c.firstChild); } b.textContent=n>99?'99+':n; b.title='Непрочитанных сообщений от клиента: '+n; }); }
   // ---- оплата и договор на карточке: с «На согласовании» и дальше (раньше счёта ещё нет) ----
@@ -2128,7 +2141,7 @@
     if(fromLead&&!id){ const q=quizOfLead(fromLead);
       Object.assign(e,{client:fromLead.name,phone:fromLead.phone,source:srcOf(fromLead.source).t,leadId:fromLead.id,kind:guessKind(fromLead.service+' '+fromLead.page),
         quiz:q.quiz,quizTitle:q.quizTitle,quizCallback:q.quizCallback,quizContact:q.quizContact,quizWarn:q.quizWarn,tz:q.extra});
-      ['clientId','company','inn','ctype'].forEach(k=>{ if(fromLead[k]) e[k]=fromLead[k]; }); if(!fromLead.id) delete e.leadId;
+      ['clientId','company','inn','ctype','social'].forEach(k=>{ if(fromLead[k]) e[k]=fromLead[k]; }); if(!fromLead.id) delete e.leadId;
       if(fromLead.thread){ e.thread=fromLead.thread; const th=IB.threads.find(t=>t.id===fromLead.thread), mm=(th&&th.meta)||{};
         if(!e.phone&&mm.phone) e.phone=mm.phone; if(th&&th.ch==='vk'&&mm.url) e.social=mm.url; if(!e.clientId&&th&&th.clientId) e.clientId=th.clientId; }
       // макеты, загруженные клиентом на сайте, — сразу в «Файлы» сделки
@@ -2155,7 +2168,8 @@
       '<div class="dl-body">'+
       // ===== ЗАКАЗ =====
       '<div class="dl-pane" data-pane="main"><div class="dl-grid"><div>'+
-        '<div class="sec"><h4>👤 '+(sup?'Поставщик':'Клиент')+(cl?' <a class="hint lnk" id="o_toClient">в базе клиентов · все заказы и файлы →</a>':'')+(isNew?'':' <a class="hint lnk" id="o_write">✉ написать</a>')+'</h4><div class="grid3">'+
+        '<div class="sec"><h4>👤 '+(sup?'Поставщик':'Клиент')+(cl?' <a class="hint lnk" id="o_toClient">в базе клиентов · все заказы и файлы →</a>':'')+(isNew?'':' <a class="hint lnk" id="o_write">✉ написать</a>')+(isNew||sup?'':' <a class="hint lnk" id="o_more" title="Новая сделка этому же клиенту — допродажа, следующий заказ">➕ ещё сделка</a>')+'</h4>'+
+          (sup?'':(()=>{ const od=clientOpenDeals(e,e.id); return od.length?'<div class="oth-d">У клиента ещё '+od.length+' '+(od.length===1?'открытая сделка':'открытые сделки')+': '+od.map(d=>'<a data-od="'+esc(d.id)+'">'+esc(dealShort(d))+'</a>').join(', ')+'</div>':''; })())+'<div class="grid3">'+
           fld(sup?'Поставщик':'Имя / название',inp('o_client','',e.client))+fld('Телефон',inp('o_phone','',e.phone,'+7 …'))+
           fld('Тип','<select class="inp" id="o_ctype">'+['','Юрлицо / ИП','Физлицо'].map(o=>'<option'+(o===(e.ctype||'')?' selected':'')+'>'+o+'</option>').join('')+'</select>')+'</div>'+
           '<div class="'+(sup?'grid2':'grid3')+'">'+fld('Организация (для документов)',inp('o_company','',e.company,'ООО «…»'))+fld('ИНН',inp('o_inn','',e.inn))+(sup?'':fld('ВК / соцсеть','<div class="lnkin">'+inp('o_social','',e.social,'vk.com/…')+'<a id="o_socialGo" class="btn-sec btn-sm" target="_blank" rel="noopener" title="Открыть страницу клиента">↗</a></div>'))+'</div></div>'+
@@ -2239,7 +2253,7 @@
       const draw=()=>{ const q=$('#dpQ').value.trim().toLowerCase(); const r=list.filter(t=>!q||JSON.stringify([t.name,t.peer,t.last,(t.meta||{}).phone]).toLowerCase().includes(q)).slice(0,40);
         $('#dpL').innerHTML=r.length?r.map(t=>'<button type="button" class="btn-sec" style="display:block;width:100%;text-align:left;margin-bottom:5px;height:auto;padding:7px 10px" data-tp="'+esc(t.id)+'"><b>'+esc(t.name||t.peer||'—')+'</b> <span class="hint">'+esc((IBCH[t.ch]||{t:t.ch}).t)+' · '+esc(String(t.last||'').slice(0,60))+'</span></button>').join(''):'<div class="hint">Ничего не найдено</div>';
         $$('[data-tp]',$('#dpL')).forEach(b=>b.onclick=async()=>{ const t=IB.threads.find(x=>x.id===b.dataset.tp); if(!t) return; e.thread=t.id; $('#modal').dataset.dirty='1';
-          if(dealOf(e.id)){ try{ await ibApi('link',{tid:t.id,dealId:e.id}); t.dealId=e.id; }catch(er){} }
+          if(dealOf(e.id)){ try{ await ibApi('link',{tid:t.id,dealId:e.id}); t.dealId=e.id; IBX=null; }catch(er){} }
           closeDialog(); DCH_CUR=t.id; fillFromThreads(); drawDealChat(); }); };
       $('#dpQ').oninput=draw; draw(); setTimeout(()=>$('#dpQ').focus(),50); }
     const dchAtt=a=>a.path&&ibIsImg(a)?'<img class="dch-img" data-path="'+esc(a.path)+'" data-ap="'+esc(a.path)+'" alt="">':a.path?'<a data-ap="'+esc(a.path)+'">📎 '+esc(a.name||'файл')+'</a>':a.link?'<a href="'+esc(a.link)+'" target="_blank" rel="noopener">📎 '+esc(a.name||'файл')+'</a>':'📎 '+esc(a.name||a.type||'файл');
@@ -2254,7 +2268,7 @@
         $$('[data-ap]',mb).forEach(a=>a.onclick=async()=>{ const u=await ibUrl({path:a.dataset.ap}); if(u) window.open(u,'_blank','noopener'); else toast('Файл не открылся'); });
         if(near) mb.scrollTop=mb.scrollHeight; }
       // открыли и видим — значит прочитали
-      const t=IB.threads.find(x=>x.id===tid); if(t&&t.unread&&!document.hidden&&mb.offsetParent!==null){ t.unread=0; ibApi('read',{tid}).catch(()=>{}); ibCounter(); const cb=$$('#modal [data-dth]').find(z=>z.dataset.dth===tid), chip=cb&&cb.querySelector('i'); if(chip) chip.remove(); } }
+      const t=IB.threads.find(x=>x.id===tid); if(t&&t.unread&&!document.hidden&&mb.offsetParent!==null){ t.unread=0; IBX=null; ibApi('read',{tid}).catch(()=>{}); ibCounter(); const cb=$$('#modal [data-dth]').find(z=>z.dataset.dth===tid), chip=cb&&cb.querySelector('i'); if(chip) chip.remove(); } }
     function drawPend(){ const b=$('#o_chPend'); if(!b) return; b.innerHTML=DCH_PEND.map(p=>'<span class="dch-pf '+p.st+'">📎 '+esc(p.name)+(p.st==='up'?' · загрузка…':p.st==='err'?' · не загрузился':'')+' <button type="button" data-px="'+p.k+'" title="Убрать">✕</button></span>').join('');
       $$('[data-px]',b).forEach(x=>x.onclick=()=>{ DCH_PEND=DCH_PEND.filter(p=>p.k!==x.dataset.px); drawPend(); }); }
     async function drawDealChat(){ const box=$('#o_chat'); if(!box) return;
@@ -2263,11 +2277,14 @@
       if(!ths.length){ DCH_CUR=''; box.innerHTML='<div class="empty" style="padding:30px 10px">Переписки с этим клиентом в CRM пока нет.<br><span class="hint">Появится здесь сама, когда клиент напишет (MAX, ВК, почта, Авито) — найдётся по телефону, клиенту или лиду. Или привяжите диалог вручную.</span><br><br><button type="button" class="btn-sec" id="o_chPick">🔗 Привязать переписку</button>'+(isNew?'':' <button type="button" class="btn-sec" id="o_chWrite">✉ Написать</button>')+'</div>';
         $('#o_chPick').onclick=pickThread; const w=$('#o_chWrite'); if(w) w.onclick=()=>{ const ow=$('#o_write'); if(ow) ow.click(); }; return; }
       if(!ths.some(t=>t.id===DCH_CUR)) DCH_CUR=((e.thread&&ths.find(t=>t.id===e.thread))||ths[0]).id;
-      box.innerHTML='<div class="dch-top">'+ths.map(t=>'<button type="button" class="dch-th'+(t.id===DCH_CUR?' on':'')+'" data-dth="'+esc(t.id)+'">'+esc((IBCH[t.ch]||{t:t.ch}).t)+' · '+esc(t.name||t.peer||'')+(t.unread?' <i>'+t.unread+'</i>':'')+'</button>').join('')+'<span class="spacer"></span><button type="button" class="btn-sec btn-sm" id="o_chPick" title="Привязать другой диалог">🔗</button><button type="button" class="btn-sec btn-sm" id="o_chOpen" title="Открыть в «Сообщениях»">↗ Сообщения</button></div>'+
+      box.innerHTML='<div class="dch-top">'+ths.map(t=>'<button type="button" class="dch-th'+(t.id===DCH_CUR?' on':'')+'" data-dth="'+esc(t.id)+'">'+esc((IBCH[t.ch]||{t:t.ch}).t)+' · '+esc(t.name||t.peer||'')+(t.unread?' <i>'+t.unread+'</i>':'')+'</button>').join('')+'<span class="spacer"></span>'+(clientOpenDeals(e,e.id).length?'<button type="button" class="btn-sec btn-sm" id="o_chMove" title="Клиент пишет про другой свой заказ — перекинуть переписку и уведомления туда">про другую сделку →</button>':'')+'<button type="button" class="btn-sec btn-sm" id="o_chPick" title="Привязать другой диалог">🔗</button><button type="button" class="btn-sec btn-sm" id="o_chOpen" title="Открыть в «Сообщениях»">↗ Сообщения</button></div>'+
         '<div class="dch-msgs" id="o_chMsgs"><div class="hint">Загружаю…</div></div><div class="dch-pend" id="o_chPend"></div>'+
         '<div class="dch-in"><button type="button" class="btn-sec dch-clip" id="o_chAtt" title="Прикрепить файл">📎</button><textarea class="inp" id="o_chText" rows="2" placeholder="Ответить клиенту… (Ctrl+Enter — отправить)" spellcheck="true" lang="ru"></textarea><button type="button" class="btn-pri" id="o_chSend" title="Отправить (Ctrl+Enter)">➤</button></div>';
       $$('[data-dth]',box).forEach(b=>b.onclick=()=>{ DCH_CUR=b.dataset.dth; drawDealChat(); });
       $('#o_chPick').onclick=pickThread;
+      { const mv=$('#o_chMove'); if(mv) mv.onclick=()=>{ const od=clientOpenDeals(e,e.id), tid=DCH_CUR;
+        dialog('Переписка — про какую сделку?','<div class="hint" style="margin-bottom:8px">Уведомления о новых сообщениях этого диалога будут на выбранной сделке.</div>'+od.map(d=>'<button type="button" class="btn-sec" style="display:block;width:100%;text-align:left;margin-bottom:5px;height:auto;padding:8px 10px" data-mv="'+esc(d.id)+'">'+esc(d.client||'—')+' · '+esc(dealShort(d))+'</button>').join(''),{noSave:true});
+        $$('#modal2 [data-mv]').forEach(b=>b.onclick=async()=>{ const t=IB.threads.find(x=>x.id===tid); if(!t) return; try{ await ibApi('link',{tid,dealId:b.dataset.mv}); t.dealId=b.dataset.mv; IBX=null; closeDialog(); toast('Переписка теперь в сделке «'+dealShort(dealOf(b.dataset.mv))+'» — уведомления там'); }catch(er){ toast('Не получилось'); } }); }; }
       $('#o_chOpen').onclick=()=>{ if($('#modal').dataset.dirty==='1'&&!confirm('Есть несохранённые изменения в сделке. Перейти без сохранения?'))return; const tid=DCH_CUR; hideModal(); VIEW='inbox'; render(); setTimeout(()=>ibOpen(tid),300); };
       drawPend();
       $('#o_chAtt').onclick=()=>{ const t=IB.threads.find(x=>x.id===DCH_CUR); if(t&&!ibCan(t,'file')){ toast((IBCH[t.ch]||{t:t.ch}).t+': файлы из CRM не отправляются'); return; } if(DEMO){ toast('Демо: файлы не отправляются'); return; }
@@ -2552,6 +2569,9 @@
     if(!isNew)$('#o_del').onclick=async()=>{ if(!confirm('Удалить сделку? Её файлы тоже будут удалены.'))return; await remove('deals',e.id); FILES.forEach(deleteBlob); DATA.deals=DATA.deals.filter(x=>x.id!==e.id);
       const lk=DATA.leads.find(x=>x.dealId===e.id); if(lk){lk.dealId='';try{await save('leads',lk);}catch(err){}} hideModal(); render(); };
 
+    { const leave=()=>$('#modal').dataset.dirty!=='1'||confirm('Есть несохранённые изменения в этой сделке. Перейти без сохранения?');
+      const mo=$('#o_more'); if(mo) mo.onclick=()=>{ if(!leave()) return; newDealFor({client:v('#o_client'),phone:v('#o_phone'),clientId:e.clientId||(cl&&cl.id)||'',company:v('#o_company'),inn:v('#o_inn'),ctype:v('#o_ctype'),social:v('#o_social')}); };
+      $$('#modal [data-od]').forEach(a=>a.onclick=()=>{ if(leave()) editDeal(a.dataset.od); }); }
     if(!sup){ const so=$('#o_social'); if(so) so.addEventListener('input',socialLink); socialLink(); $('#o_chat').dataset.tok=DCH_TOK; placeChat();
       const alive=()=>{ const c=$('#o_chat'); return !!c&&c.dataset.tok===DCH_TOK&&$('#modal').classList.contains('on'); };
       const mq=window.matchMedia('(min-width:1360px)'), onMq=()=>{ if(!alive()){ mq.removeEventListener('change',onMq); return; } placeChat(); if(dchWide()) drawDealChat(); }; mq.addEventListener('change',onMq);
