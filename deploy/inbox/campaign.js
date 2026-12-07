@@ -71,12 +71,59 @@ async function sendOne(camp, r) {
   return { st: 'nomax', err: r.phone ? 'нет в MAX и нет переписки в ВК' : 'нет телефона' };
 }
 
+// ---------- напоминания постоянным клиентам о повторном заказе ----------
+// В карточке клиента (CRM) — remind: { days, text, since }. Общий выключатель и текст — settings.remindOn / remindText.
+// Когда отправили — riks:remind:last (поле = id клиента); это главный источник, в карточку пишем только для показа.
+const RM_LAST = 'riks:remind:last';
+const RM_DEF = '{hi} Это «Рикс+С». Напоминаем о себе: если пора допечатать визитки, листовки или другую полиграфию — напишите, что нужно, посчитаем и подготовим макет.';
+const digits = (p) => { let x = String(p || '').replace(/\D/g, ''); if (x.length === 11 && x[0] === '8') x = '7' + x.slice(1); if (x.length === 10) x = '7' + x; return x; };
+async function hall(key) { const raw = (await C.cmd(['HGETALL', key])) || []; const out = []; for (let i = 0; i < raw.length; i += 2) { const v = J(raw[i + 1], null); if (v) out.push(v); } return out; }
+let rmCache = { at: 0, list: [], set: {} };
+async function remindDue() {
+  if (Date.now() - rmCache.at < 10 * 60e3) return rmCache;
+  const set = J(await C.cmd(['HGET', 'riks:settings', 'main']), {}) || {};
+  if (!set.remindOn) { rmCache = { at: Date.now(), list: [], set }; return rmCache; }
+  const [clients, orders] = await Promise.all([hall('riks:clients'), hall('riks:orders')]);
+  const lastRaw = (await C.cmd(['HGETALL', RM_LAST])) || []; const sent = {}; for (let i = 0; i < lastRaw.length; i += 2) sent[lastRaw[i]] = Number(lastRaw[i + 1]) || 0;
+  const lastOrder = {};
+  for (const d of orders) { const t = Date.parse(d.issueDate || d.upd || d.ts) || 0; for (const k of [d.clientId, d.phone && 'p' + digits(d.phone)]) if (k && t > (lastOrder[k] || 0)) lastOrder[k] = t; }
+  const now = Date.now(), list = [];
+  for (const c of clients) {
+    const rm = c.remind; if (!rm || !(Number(rm.days) > 0) || digits(c.phone).length < 11) continue;
+    const base = Math.max(Date.parse(rm.since) || now, lastOrder[c.id] || 0, lastOrder['p' + digits(c.phone)] || 0, sent[c.id] || 0);
+    if (now >= base + Number(rm.days) * 864e5) list.push(c.id);
+  }
+  rmCache = { at: now, list, set }; return rmCache;
+}
+async function remindTick() {
+  const nowMs = Date.now();
+  if (nowMs < (Number(await C.cmd(['GET', K.next])) || 0)) return;
+  const h = mskNow().getUTCHours(); if (h < DEF_PACE.from || h >= DEF_PACE.to) return;
+  if ((Number(await C.cmd(['GET', K.day(today())])) || 0) >= DEF_PACE.perDay) return;
+  const due = await remindDue(); if (!due.list.length) return;
+  const cid = due.list.shift();
+  const c = J(await C.cmd(['HGET', 'riks:clients', cid]), null); if (!c || !c.remind) return;
+  const text = (c.remind.text || '').trim() || (due.set.remindText || '').trim() || RM_DEF;
+  let res;
+  try { res = await sendOne({ name: 'Напоминание о заказе', texts: { rm: { text, att: [] } } }, { rid: cid, cid, name: c.name || '', phone: c.phone, seg: 'rm' }); }
+  catch (e) { res = { st: 'err', err: String((e && e.message) || e).slice(0, 200) }; }
+  const ok = res.st === 'sent' || res.st === 'nomax'; // «нет в MAX» тоже считаем отработанным — не долбим каждые 10 минут
+  if (ok) await C.cmd(['HSET', RM_LAST, cid, String(Date.now())]);
+  if (res.st === 'sent') { await C.cmd(['INCR', K.day(today())]); await C.cmd(['EXPIRE', K.day(today()), '172800']); }
+  // для показа в CRM: когда и чем кончилось
+  const fresh = J(await C.cmd(['HGET', 'riks:clients', cid]), null);
+  if (fresh && fresh.remind) { if (ok) fresh.remind.sentAt = C.now(); fresh.remind.lastSt = res.st; fresh.remind.lastErr = res.err || ''; await C.cmd(['HSET', 'riks:clients', cid, JSON.stringify(fresh)]); }
+  const gap = res.st === 'err' ? 30 * 60 : res.st === 'nomax' ? 8 : DEF_PACE.gapMin + Math.random() * (DEF_PACE.gapMax - DEF_PACE.gapMin);
+  await C.cmd(['SET', K.next, String(Date.now() + Math.round(gap * 1000))]);
+  console.log('remind', cid, res.st, res.err || '');
+}
+
 let busy = false;
 async function tick() {
   if (busy) return; busy = true;
   try {
     const camps = (await listCamps()).filter((c) => c.state === 'run');
-    if (!camps.length) return;
+    if (!camps.length) { await remindTick(); return; } // рассылки нет — шлём напоминания (тот же темп и дневной лимит)
     const nowMs = Date.now();
     const next = Number(await C.cmd(['GET', K.next])) || 0;
     if (nowMs < next) return;

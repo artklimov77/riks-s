@@ -68,6 +68,8 @@
   .btn-pri{background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:8px;padding:9px 16px}
   .btn-pri:hover{background:var(--red-d)}
   .btn-or{background:var(--or);color:#fff;font-weight:700;font-size:13px;border-radius:8px;padding:9px 16px}
+  .btn-sec.on{background:#1a1513;color:#fff;border-color:#1a1513}
+  .rm-box{margin-top:16px}.rm-box h3{margin-bottom:10px}
   .btn-sec{border:1.5px solid var(--line2);color:var(--ink);font-weight:700;font-size:13px;border-radius:8px;padding:8px 14px;background:#fff}
   .btn-sec:hover{border-color:var(--red);color:var(--red-d)}
   .btn-sm{padding:5px 10px;font-size:12px}
@@ -93,6 +95,9 @@
   .card .sum{font-weight:800;font-size:14px;margin-top:6px}
   .card .rem{font-size:11px;color:var(--bad);margin-top:1px}
   .flw{display:flex;flex-wrap:wrap;gap:3px;margin-top:7px}
+  .flw.rows{flex-direction:column;flex-wrap:nowrap;gap:3px}.flw .fr{display:flex;flex-wrap:wrap;gap:3px;align-items:center}.flw .fr-l{font-size:9px;font-weight:800;color:#b3aaa3;width:10px;text-align:center}
+  .flw .fr.me .fr-l{color:#F7941D}.flw .fr-sp{flex:1}.kf-g{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:10px 0 2px}.kf-g:first-child{margin-top:0}
+  .mine-n{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
   .flw .fb{font-size:9.5px;font-weight:700;line-height:1;padding:3px 4px;border-radius:4px;border:1px solid #e3ddd8;color:#b3aaa3;background:#fff;letter-spacing:.01em}
   .flw .fb.ok{background:#2e9e4f;border-color:#2e9e4f;color:#fff}
   .flw .fb.part{background:#fff3d6;border-color:#f0b54a;color:#8a5a00}
@@ -101,6 +106,13 @@
   .flw .fb.fbp{background:#1a1513;border-color:#1a1513;color:#fff;height:auto;width:auto;overflow:visible}
   .flw .fb.nt{box-shadow:inset 0 -2px 0 #f0b54a}
   .kf{display:flex;flex-direction:column;gap:6px}
+  .dch-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.dch-th{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+  .dch-th.on{background:#1a1513;color:#fff;border-color:#1a1513}.dch-th i{font-style:normal;background:#F7941D;color:#fff;border-radius:9px;padding:0 6px;margin-left:3px}
+  .dch-msgs{height:min(52vh,520px);overflow:auto;background:#f6f3f0;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+  .dch-m{display:flex}.dch-m.out{justify-content:flex-end}.dch-b{max-width:78%;background:#fff;border-radius:12px;padding:7px 10px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  .dch-m.out .dch-b{background:#ffe9cf}.dch-b small{display:block;font-size:11px;color:var(--muted);font-weight:700}.dch-b time{display:block;text-align:right;font-size:10.5px;color:var(--muted);margin-top:2px}.dch-a{font-size:12px;color:var(--muted);margin-top:3px}
+  .dch-in{display:flex;gap:8px;margin-top:8px;align-items:flex-end}.dch-in textarea{flex:1;resize:vertical}
+  .p-subrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}.p-subrow .k{font-size:12px;color:var(--muted)}.p-subrow .p-subsum{width:130px}
   .kf-r{display:grid;grid-template-columns:24px 270px 1fr 130px;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:#faf7f3}
   .kf-r.ok{background:#eaf6ee}.kf-r.part{background:#fff3d6}.kf-r.no{background:#efebe7}.kf-r.no b{text-decoration:line-through;color:var(--muted)}
   .kf-no{border:1px solid var(--line2);background:#fff;border-radius:6px;font-size:11.5px;padding:2px 7px;cursor:pointer;color:var(--muted);white-space:nowrap;margin-left:auto}
@@ -753,7 +765,7 @@
 
   /* ================= КОНСТАНТЫ ================= */
   // их 14 направлений (справочник из их Google-таблицы, 02.12.2026)
-  const KINDS=['Баннер','Полиграфия','Вывеска','Стенд','Индор','Сувенирка','Наклейка','Мобильные стойки','Реклама на троллейбусах','Таблички','Монтаж/демонтаж','Услуги дизайна','Брендирование авто','Паспорт'];
+  const KINDS=['Баннер','Полиграфия','Вывеска','Стенд','Индор','Сувенирка','Наклейка','Мобильные стойки','Реклама на троллейбусах','Таблички','Монтаж/демонтаж','Услуги дизайна','Брендирование авто','Паспорт','Аудиореклама'];
   const OLD_KIND={'Наружная реклама':'Вывеска','Неоновые вывески':'Вывеска','Интерьер / оформление':'Индор','Реклама на транспорте':'Брендирование авто','Различные наклейки':'Наклейка','Широкоформатная печать':'Баннер','Стенды':'Стенд','Добрая сувенирка':'Сувенирка','Дизайн / логотип':'Услуги дизайна'};
   // ---- ПОЗИЦИЯ ЗАКАЗА = маленький заказ: своё ТЗ (кнопками по виду изделия) → макет (Ксюша) → задание в цех → себестоимость ----
   // поле: [id, вопрос, тип one|many|size|text|num, варианты, обязательное]; size — Ш×В в мм; id 'mat' — материал, 'size' — размер
@@ -795,7 +807,7 @@
   const posPerim=p=>{ const z=posSize(p); return z?Math.round(2*(z.w+z.h)/1000*(Number(p.qty)||1)*100)/100:0; };
   const tzText=p=>tzF(p.kind,p.tz).map(f=>{ const v=tzVal(p.tz,f); return v?f.q+': '+v:''; }).filter(Boolean).concat((p.tzNote||'').trim()?[(p.tzNote||'').trim()]:[]).join('; ');
   const posAll=(d,fn)=>(d.items||[]).length>0&&d.items.every(fn);
-  const POS_ICON={'Вывеска':'🪧','Баннер':'🏳','Полиграфия':'🗂','Стенд':'📋','Индор':'🏢','Сувенирка':'🎁','Наклейка':'🏷','Мобильные стойки':'🧍','Реклама на троллейбусах':'🚎','Таблички':'🔖','Монтаж/демонтаж':'🔧','Услуги дизайна':'🎨','Брендирование авто':'🚗','Паспорт':'📜'};
+  const POS_ICON={'Аудиореклама':'🎙','Вывеска':'🪧','Баннер':'🏳','Полиграфия':'🗂','Стенд':'📋','Индор':'🏢','Сувенирка':'🎁','Наклейка':'🏷','Мобильные стойки':'🧍','Реклама на троллейбусах':'🚎','Таблички':'🔖','Монтаж/демонтаж':'🔧','Услуги дизайна':'🎨','Брендирование авто':'🚗','Паспорт':'📜'};
   const isSign=k=>k==='Вывеска'||k==='Наружная реклама';
   const isTrans=k=>k==='Реклама на троллейбусах'||k==='Брендирование авто'||k==='Реклама на транспорте';
   const LEAD_STAGES=[
@@ -836,18 +848,28 @@
     designHours:{t:'Время дизайна (или «без дизайна»)',ok:d=>Number(d.designHours)>0||!!d.noDesign},
     costs:{t:'Себестоимость: подрядчики, материалы, работа',ok:d=>dealCost(d).total>0}
   };
-  // «Ход заказа» — как в журнале Кати (Excel): 15 действий по порядку, у каждого — галочка и комментарий.
+  // «Ход заказа» — как в журнале Кати (Excel): шаги по ролям (менеджер, дизайнер, производство, оплата и документы), у каждого — галочка и комментарий.
   // [ключ, название, коротко для карточки, с какой стадии уже пора]
   const KFLOW_DEF=[
-    ['contract','Договор','Дог','prod'],['requisites','Реквизиты','Рекв','contract'],['invoice','Счёт','Счёт','contract'],['payment','Оплата','Опл','prod'],
-    ['tzSent','ТЗ дизайнеру','ТЗ','design'],['sketch','Эскиз','Эск','calc'],['mockupOk','Согласование','Согл','contract'],['printed','Печать','Печ','mount'],
-    ['material','Материал','Мат','mount'],['assembly','На сборке','Сбор','mount'],['mounted','Монтаж','Монт','docs'],['notified','Оповещение заказчика','Опов','docs'],
-    ['act','Акт / УПД','Акт','done'],['photo','Фотоотчёт','Фото','done'],['review','Отзыв','Отз','done']];
+    // Менеджер: ТЗ → оповестить → отзыв → опрос
+    ['tzSent','ТЗ собрано','ТЗ','design'],['notified','Оповещение заказчика','Опов','docs'],['review','Отзыв','Отз','done'],['survey','Опрос','Опр','done'],
+    // Дизайнер: эскиз (лист согласования) → согласовано → макет в печать → СП принял (поставили «класс»)
+    ['sketch','Эскиз / лист согласования','Эск','calc'],['mockupOk','Согласование','Согл','spsend'],['mkFinal','Макет в печать','Мак','spsend'],['spOk','СП принял макет','СП','spgot'],
+    // Производство: печать, материал, сборка, монтаж, фото
+    ['printed','Печать','Печ','mount'],['material','Материал','Мат','mount'],['assembly','Сборка','Сбор','mount'],['mounted','Монтаж','Монт','docs'],['photo','Фотоотчёт','Фото','done'],
+    // Бухгалтерия: договор, реквизиты, счёт, оплата, акт
+    ['contract','Договор','Дог','prod'],['requisites','Реквизиты','Рекв','prod'],['invoice','Счёт','Счёт','agree'],['payment','Оплата','Опл','prod'],['act','Акт / УПД','Акт','done']];
+  const KF_ROLE={tzSent:'m',notified:'m',review:'m',survey:'m',sketch:'d',mockupOk:'d',mkFinal:'d',spOk:'d',printed:'p',material:'p',assembly:'p',mounted:'p',photo:'p',contract:'b',requisites:'b',invoice:'b',payment:'b',act:'b'};
+  const KF_ROLES=[['m','Менеджер','М',/менедж/i],['d','Дизайнер','Д',/дизайн/i],['p','Производство','Ц',/производ|цех|сбор|монтаж/i],['b','Оплата и документы','Б',/бухг|руковод|директор/i]];
+  const myRole=()=>{ const r=(teamOf(ME)||{}).role||''; const x=KF_ROLES.find(z=>z[3].test(r)); return x?x[0]:''; };
+  // шаг «пора делать»: сделка дошла до стадии, с которой шаг нужен
+  function kfDue(d,from){ const st=stagesOf(d.funnel), at=st.findIndex(x=>x.k===d.status), lost=(st[at]||{}).lost; const i=st.findIndex(x=>x.k===from); return !lost&&i>=0&&at>=i; }
   let KFLOW=KFLOW_DEF.slice();
   // свои названия шагов из «Настроек» (s.kflow = {ключ:{t,sh}})
   function applyKflow(){ const o=(S()&&S().kflow)||{}; KFLOW=KFLOW_DEF.map(x=>{ const v=o[x[0]]||{}; return [x[0],(v.t||'').trim()||x[1],(v.sh||'').trim()||x[2],x[3]]; }); }
   const KF_HINT={contract:'или договор-оферта для физлица',requisites:'ИНН / реквизиты для счёта',invoice:'выставлен и отправлен',payment:'частично — оранжевым',
-    sketch:'загружен макет — отметится сам',act:'дата подписания УПД — отметится сама',photo:'фото готовой работы в «Файлах» — отметится само',review:'попросили отзыв (кнопка «⭐ Отзыв» в сообщениях)'};
+    sketch:'эскиз в позиции «На согласовании» или загружен — отметится сам',mockupOk:'все макеты позиций «Согласовано» — отметится само',mkFinal:'путь к финальному макету у всех позиций — отметится сам',
+    spOk:'подрядчик принял макет («класс»)',survey:'клиент прошёл опрос — отметится сам',act:'дата подписания УПД — отметится сама',photo:'фото готовой работы в «Файлах» — отметится само',review:'отзыв получен (или попросили — кнопка «⭐ Отзыв» в сообщениях)'};
   // состояние шага: 'ok' сделано, 'part' частично, '' нет. Часть шагов отмечается сама по данным сделки.
   function flowState(d,k){ const f=(d.flow||{})[k], dc=d.docs||{}, files=d.files||[];
     if(f&&f.no) return 'no'; // «не нужно» — шаг закрыт, тоже закрашен
@@ -856,7 +878,12 @@
     if(k==='requisites') return String(d.inn||'').trim()||d.ctype==='Физлицо'?'ok':'';
     if(k==='invoice') return dc.invoice?'ok':'';
     if(k==='payment'){ const paid=(Number(d.prepaid)||0)+(Number(d.paidMore)||0); return d.paidFull||(dealTotal(d)>0&&paid>=dealTotal(d))?'ok':paid>0?'part':''; }
-    if(k==='sketch') return files.some(x=>x&&x.cat==='mockup')||String(d.mockupPath||'').trim()?'ok':'';
+    const its=(d.items||[]).filter(p=>p&&p.tz&&!(p.mk&&p.mk.st==='none'));
+    if(k==='sketch') return files.some(x=>x&&x.cat==='mockup')||String(d.mockupPath||'').trim()||its.some(p=>p.mk&&['agree','ok','client'].includes(p.mk.st))?'ok':'';
+    if(k==='mockupOk'){ const m=its.filter(p=>p.mk&&p.mk.st); return m.length&&m.every(p=>['ok','client'].includes(p.mk.st))?(m.length===its.length?'ok':'part'):''; }
+    if(k==='mkFinal'){ const fin=p=>String((p.mk||{}).path||'').trim()||(p.prod||{}).ok; return its.length?(its.every(fin)?'ok':its.some(fin)?'part':''):(String(d.mockupPath||'').trim()?'ok':''); }
+    if(k==='review') return d.reviewAt?'ok':'';
+    if(k==='survey') return d.surveyAt?'ok':'';
     if(k==='mounted') return d.mountBy==='Без монтажа'?'ok':'';
     if(k==='act') return d.updDate?'ok':'';
     if(k==='photo') return files.some(x=>x&&x.cat==='done')?'ok':'';
@@ -867,6 +894,7 @@
   function dlDate(s){ const m=String(s||'').match(/(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?/); if(!m) return null; const n=new Date();
     let y=m[3]?Number(m[3].length===2?'20'+m[3]:m[3]):n.getFullYear(); const d=new Date(y,Number(m[2])-1,Number(m[1]),23,59);
     if(!m[3]&&d-n<-180*864e5) d.setFullYear(y+1); return isNaN(d)?null:d; }
+  const subList=()=>['Сами'].concat((S().subs&&S().subs.length?S().subs:['Сборка','Курсив','Разин']).filter(Boolean));
   const PROD_MACH=['УФ-принтер','Широкоформат','Плоттер','Фрезер','Лазер','Подрядчик'];
   // себестоимость сделки: дизайн (часы × ставка), своя работа (часы × ставка), подрядчики и материалы
   // строка затрат: из прайса поставщиков (pid, qty) — у незакрытой сделки цена берётся живая из прайса; иначе — как сохранили
@@ -878,8 +906,9 @@
   function dealCost(d){ const c=(S().costs)||{}; const dr=Number(d.designRate!=null?d.designRate:c.designRate)||0, wr=Number(d.workRate!=null?d.workRate:c.workRate)||0;
     const design=Math.round((Number(d.designHours)||0)*dr), work=Math.round((Number(d.workHours)||0)*wr);
     let mat=0, own=0, subc=0; (d.costs||[]).forEach(x=>{ const v=costLine(x,d); if(x.cat==='Материалы') mat+=v; else if(x.cat==='Работы свои') own+=v; else subc+=v; });
+    const cp=Number(c.consumPct)||0, cons=cp&&(d.costs||[]).length?Math.round(dealTotal(d)*cp/100):0; mat+=cons; // расходники — только если себестоимость считали
     mat=Math.round(mat); own=Math.round(own); subc=Math.round(subc); const sub=mat+own+subc;
-    const total=design+work+sub, rev=dealTotal(d); return {design,work,sub,mat,own,subc,total,dr,wr,margin:rev-total,pct:rev?Math.round((rev-total)/rev*100):0}; }
+    const total=design+work+sub, rev=dealTotal(d); return {design,work,sub,mat,own,subc,cons,cp,total,dr,wr,margin:rev-total,pct:rev?Math.round((rev-total)/rev*100):0}; }
 
   const FGROUPS_DEF=[{t:'Новые',st:['new']},{t:'В работе',st:['sales','ddept','design','calc','agree']},{t:'СП / производство',st:['spsend','spgot','prod']},{t:'Уведомили',st:['mount']},{t:'Оплата и документы',st:['docs']},{t:'Отдали заказ',st:['review','done']}];
   const DEFAULT_SETTINGS={
@@ -945,6 +974,7 @@
     detectChanges();
     if(!silent) render(); else softRender();
   }
+  async function saveSetPatch(patch){ const it=await save('settings',Object.assign(JSON.parse(JSON.stringify(S())),patch,{id:'main'})); DATA.settings=normSettings(it); applyKflow(); }
   function normSettings(s){
     const d=JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); if(!s) return d;
     return Object.assign(d,s,{company:Object.assign(d.company,s.company||{}),funnels:Object.assign(d.funnels,s.funnels||{}),costs:Object.assign(d.costs,s.costs||{})});
@@ -1031,8 +1061,10 @@
   /* ================= RENDER ================= */
   function updateCounters(){ pjBadge(); const nu=DATA.leads.filter(l=>(l.stage||'new')==='new').length; const nc=$('#navCnt'); if(nu){nc.style.display='flex';nc.textContent=nu;}else nc.style.display='none';
     const tc=$('#taskCnt'); const nt=myDue().length; if(tc){ if(nt){tc.style.display='flex';tc.textContent=nt;tc.title='Мои задачи на сегодня и просроченные';}else tc.style.display='none'; } $('#meBtn').textContent='👤 '+(ME||'Кто вы?'); }
+  const canAna=()=>S().anaBoss===false||isBoss();
   function render(){
-    $$('.side .nav').forEach(n=>n.classList.toggle('on',n.dataset.view===VIEW));
+    if(VIEW==='analytics'&&!canAna()) VIEW='deals';
+    $$('.side .nav').forEach(n=>{ n.classList.toggle('on',n.dataset.view===VIEW); if(n.dataset.view==='analytics') n.style.display=canAna()?'':'none'; });
     $('#main').classList.toggle('main-ib',VIEW==='inbox');
     updateCounters();
     ({leads:leadsView,deals:()=>dealsView('sales'),journal:journalView,supply:()=>dealsView('supply'),clients:clientsView,docs:docsView,tasks:tasksView,inbox:inboxView,catalog:catalogView,supplies:suppliesView,mail:mailView,project:projectView,links:linksView,analytics:analyticsView,settings:settingsView}[VIEW]||leadsView)();
@@ -1689,8 +1721,12 @@
 
   /* ---------- СДЕЛКИ ---------- */
   const DEAL_ALL={};
+  let DMINE=ls.get('riks_mine','')==='1';
+  // «мои»: я отвечаю за стадию, где сейчас сделка, или у меня есть несделанный шаг, которому пора
+  function isMine(d){ const st=stOf(stagesOf(d.funnel),d.status)||{}; if(WON(d.status)||st.lost) return false; if(ME&&st.owner===ME) return true;
+    const r=myRole(); return !!r&&KFLOW.some(x=>KF_ROLE[x[0]]===r&&kfDue(d,x[3])&&!['ok','no'].includes(flowState(d,x[0]))); }
   function dealsView(fk){
-    const F=S().funnels[fk]; const rows=filt(DATA.deals.filter(d=>(d.funnel||'sales')===fk));
+    const F=S().funnels[fk]; const all0=filt(DATA.deals.filter(d=>(d.funnel||'sales')===fk)); const mineOn=fk==='sales'&&DMINE&&!!ME; const rows=mineOn?all0.filter(isMine):all0;
     const cols=F.stages.map(st=>{
       const it=rows.filter(d=>(d.status||'new')===st.k); const sum=it.reduce((a,d)=>a+dealTotal(d),0);
       // закрытых и отказов сотни (история из Битрикса) — показываем свежие, остальное по кнопке
@@ -1699,13 +1735,15 @@
       return '<div class="col" data-stage="'+st.k+'"><div class="ch" style="background:'+st.col+'"><div class="cn">'+esc(st.t)+'</div><div class="cm"><span>'+it.length+' сд.'+(sum?' · '+money(sum):'')+'</span>'+(st.owner?'<span class="ow">👤 '+esc(st.owner)+'</span>':'')+'</div></div>'+
         '<div class="cards">'+show.map(dealCard).join('')+(cut?'<button class="btn-sec btn-sm" data-allst="'+st.k+'" style="width:100%;margin-top:6px">Показать все · '+it.length+'</button>':'')+'</div></div>';
     }).join('');
-    $('#main').innerHTML=head(fk==='supply'?'Поставщики':'Сделки','<div class="spacer"></div>'+(fk==='sales'?'<button class="btn-sec" id="dealsXlsx" title="Все сделки с себестоимостью и маржой — для Excel и Google-таблиц">📊 Excel</button>':'')+'<button class="btn-pri" id="addDeal">+ '+(fk==='supply'?'Заказ поставщику':'Сделка')+'</button>'+refreshBtn)+storeNote()+
+    $('#main').innerHTML=head(fk==='supply'?'Поставщики':'Сделки','<div class="spacer"></div>'+(fk==='sales'&&ME?'<button class="btn-sec'+(mineOn?' on':'')+'" id="dealsMine" title="Только сделки, где сейчас нужны вы">👤 Мои · '+all0.filter(isMine).length+'</button>':'')+(fk==='sales'?'<button class="btn-sec" id="dealsXlsx" title="Все сделки с себестоимостью и маржой — для Excel и Google-таблиц">📊 Excel</button>':'')+'<button class="btn-pri" id="addDeal">+ '+(fk==='supply'?'Заказ поставщику':'Сделка')+'</button>'+refreshBtn)+storeNote()+
       (fk==='sales'?'<div class="note">Перетаскивайте карточки по стадиям. Если не заполнены обязательные поля — сделка дальше не пойдёт и CRM покажет, чего не хватает. Стадии, ответственные и обязательные поля — в «Настройках».</div>':'')+
       '<div class="kanban">'+cols+'</div>';
+    if(mineOn){ const k=$('.kanban'); if(k) k.insertAdjacentHTML('beforebegin','<div class="mine-n">👤 <b>'+esc(ME)+'</b>: показаны сделки, где сейчас нужны вы — ваша стадия или ваш шаг (строка «'+esc((KF_ROLES.find(z=>z[0]===myRole())||[])[2]||'')+'» на карточке). Сделка пропала — значит ваши шаги готовы и она ушла к следующему. Все сделки — кнопка «👤 Мои» ещё раз.</div>'); }
     bindCommon(); bindDnD('deals');
+    { const mb=$('#dealsMine'); if(mb) mb.onclick=()=>{ DMINE=!DMINE; ls.set('riks_mine',DMINE?'1':''); dealsView(fk); }; }
     $$('[data-allst]').forEach(b=>b.onclick=()=>{ DEAL_ALL[fk+b.dataset.allst]=1; dealsView(fk); });
     $('#addDeal').onclick=()=>editDeal(null,null,fk);
-    const xb=$('#dealsXlsx'); if(xb) xb.onclick=()=>exportDealsXlsx(rows);
+    const xb=$('#dealsXlsx'); if(xb) xb.onclick=()=>exportDealsXlsx(all0);
   }
   // ---------- Журнал заказов: как Катина таблица в Excel ----------
   let JF='work', JOPEN={};
@@ -1730,7 +1768,7 @@
         '<td class="r">'+(tot?money(tot):'')+'</td><td class="r'+(rem>0&&tot?' j-rem':'')+'">'+(tot&&rem>0?money(rem):'')+'</td></tr>'+
         (JOPEN[d.id]?'<tr class="j-x"><td colspan="'+H.length+'">'+jActions(d)+'</td></tr>':''); };
     $('#main').innerHTML=head('Журнал заказов','<div class="spacer"></div><button class="btn-sec" id="jXlsx">📊 Excel</button>'+refreshBtn)+storeNote()+
-      '<div class="note">Как журнал в Excel: строка — заказ, нажмите на строку — откроются 15 действий (договор, реквизиты, счёт, оплата… отзыв) с галочками и комментариями. <b>Зелёные</b> — отдали, <b>розовые</b> — срок прошёл. Часть галочек ставится сама: договор, счёт, оплата, эскиз, акт, фотоотчёт.</div>'+
+      '<div class="note">Как журнал в Excel: строка — заказ, нажмите на строку — откроются шаги заказа по ролям (менеджер, дизайнер, цех, оплата и документы) с галочками и комментариями. <b>Зелёные</b> — отдали, <b>розовые</b> — срок прошёл. Часть галочек ставится сама: договор, счёт, оплата, эскиз, акт, фотоотчёт.</div>'+
       '<div class="chips j-tabs">'+[['work','В работе'],['done','Отданы и отказы'],['all','Все']].map(([k,t])=>'<button data-jf="'+k+'" class="'+(JF===k?'on':'')+'">'+t+' · '+cnt[k]+'</button>').join('')+'</div>'+
       '<div class="j-wrap"><table class="j-t"><thead><tr>'+H.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(row).join(''):'<tr><td colspan="'+H.length+'" class="empty">Заказов нет</td></tr>')+'</tbody></table></div>';
     bindCommon();
@@ -1740,8 +1778,8 @@
     $$('.j-x').forEach(x=>bindJActions(x));
   }
   function jActions(d){
-    return '<div class="jx"><div class="kf">'+KFLOW.map(([k,t],i)=>{ const v=flowState(d,k), own=(d.flow||{})[k], auto=v&&!own;
-      return '<div class="kf-r '+(v==='ok'?'ok':v==='no'?'no':v==='part'?'part':'')+'"><span class="kf-n">'+(i+1)+'</span><label class="kf-c"><input type="checkbox" data-jd="'+esc(d.id)+'" data-kf="'+k+'"'+(v==='ok'?' checked':'')+(auto&&v==='ok'?' disabled title="Отмечено автоматически по данным сделки"':'')+'><b>'+t+'</b><button type="button" class="kf-no'+(v==='no'?' on':'')+'" data-jd="'+esc(d.id)+'" data-kfno="'+k+'" title="Этот шаг в заказе не нужен">✕ не нужно</button></label>'+
+    return '<div class="jx"><div class="kf">'+KFLOW.map(([k,t],i)=>{ const v=flowState(d,k), own=(d.flow||{})[k], auto=v&&!own, g=(i===0||KF_ROLE[KFLOW[i-1][0]]!==KF_ROLE[k])?'<div class="kf-g">'+esc((KF_ROLES.find(z=>z[0]===KF_ROLE[k])||[])[1]||'')+'</div>':'';
+      return g+'<div class="kf-r '+(v==='ok'?'ok':v==='no'?'no':v==='part'?'part':'')+'"><span class="kf-n">'+(i+1)+'</span><label class="kf-c"><input type="checkbox" data-jd="'+esc(d.id)+'" data-kf="'+k+'"'+(v==='ok'?' checked':'')+(auto&&v==='ok'?' disabled title="Отмечено автоматически по данным сделки"':'')+'><b>'+t+'</b><button type="button" class="kf-no'+(v==='no'?' on':'')+'" data-jd="'+esc(d.id)+'" data-kfno="'+k+'" title="Этот шаг в заказе не нужен">✕ не нужно</button></label>'+
         '<input class="inp kf-note" data-jd="'+esc(d.id)+'" data-kn="'+k+'" value="'+esc((d.flowNote||{})[k]||'')+'" placeholder="'+esc(KF_HINT[k]||'комментарий')+'"><span class="kf-m">'+(own&&own.by?esc(own.by)+(own.at?' · '+fdate(own.at):''):auto?(v==='part'?'частично':'авто'):'')+'</span></div>'; }).join('')+'</div>'+
       '<div class="jx-ft"><button class="btn-pri btn-sm" data-jopen="'+esc(d.id)+'">Открыть сделку</button><span class="hint">Изменения сохраняются сразу</span></div></div>';
   }
@@ -1819,11 +1857,13 @@
   function flowBadges(d){
     const st=stagesOf(d.funnel), at=st.findIndex(x=>x.k===d.status), lost=(st[at]||{}).lost;
     const due=k=>{ const i=st.findIndex(x=>x.k===k); return !lost&&i>=0&&at>=i; };
-    const b=KFLOW.map(([k,t,sh,from])=>{ const v=flowState(d,k), late=!v&&due(from), note=((d.flowNote||{})[k]||'').trim();
+    const one=([k,t,sh,from])=>{ const v=flowState(d,k), late=!v&&due(from), note=((d.flowNote||{})[k]||'').trim();
       const cls=v==='ok'?'ok':v==='no'?'no':v==='part'?'part':late?'due':''; const tip=t+': '+(v==='ok'?'да':v==='no'?'не нужно':v==='part'?'частично':late?'пора сделать':'нет')+(k==='mounted'&&d.mountBy?' ('+d.mountBy+')':'')+(note?' — '+note:'');
-      return '<span class="fb '+cls+(note?' nt':'')+'" title="'+esc(tip)+'">'+sh+'</span>'; }).join('');
-    const tags=[d.payType,d.docFlow].filter(Boolean).map(x=>'<span class="fb tag">'+esc(x)+'</span>').join('');
-    return '<div class="flw"><span class="fb fbp" title="Готовность: '+flowDone(d)+' из '+KFLOW.length+'">'+flowDone(d)+'/'+KFLOW.length+'</span>'+b+tags+'</div>';
+      return '<span class="fb '+cls+(note?' nt':'')+'" title="'+esc(tip)+'">'+sh+'</span>'; };
+    const tags=[d.payType,d.docFlow].filter(Boolean).map(x=>'<span class="fb tag">'+esc(x)+'</span>').join(''), me=myRole();
+    const rows=KF_ROLES.map(([r,rt,rs],i)=>{ const ks=KFLOW.filter(x=>KF_ROLE[x[0]]===r); if(!ks.length) return '';
+      return '<div class="fr'+(r===me?' me':'')+'"><span class="fr-l" title="'+esc(rt)+'">'+rs+'</span>'+ks.map(one).join('')+(i===0?'<span class="fr-sp"></span><span class="fb fbp" title="Готовность: '+flowDone(d)+' из '+KFLOW.length+'">'+flowDone(d)+'/'+KFLOW.length+'</span>'+tags:'')+'</div>'; }).join('');
+    return '<div class="flw rows">'+rows+'</div>';
   }
 
   /* ---------- DnD ---------- */
@@ -2061,7 +2101,7 @@
     const owner='d-'+e.id;
     const cl=!sup?(e.clientId&&DATA.clients.find(x=>x.id===e.clientId))||clientByPhone(e.phone):null;
 
-    const TABS=sup?[['main','Заказ'],['files','Файлы'],['docs','Документы'],['log','История']]:[['main','Заказ'],['flow','Ход заказа'],['files','Файлы'],['docs','Документы'],['log','История']];
+    const TABS=sup?[['main','Заказ'],['files','Файлы'],['docs','Документы'],['log','История']]:[['main','Заказ'],['flow','Ход заказа'],['chat','Переписка'],['files','Файлы'],['docs','Документы'],['log','История']];
     showModal((isNew?'Новая сделка':'Сделка')+(sup?' · поставщик':''),
       '<div class="dl-head"><div class="dl-sum" id="o_sum"></div><div class="dl-tabs">'+TABS.map(([k,t])=>'<button type="button" data-tab="'+k+'">'+t+'<span class="n" id="tn_'+k+'"></span><span class="dot" id="td_'+k+'" hidden></span></button>').join('')+'</div></div>'+
       '<div class="dl-body">'+
@@ -2105,6 +2145,7 @@
       (sup?'':'<div class="dl-pane" data-pane="flow"><div class="sec"><h4>✅ Ход заказа <span class="hint">как в журнале: галочка — сделано, в комментарии — что происходит («не отвечает», «на согласовании»)</span></h4>'+
         '<div class="grid3">'+fld('Желаемый срок',inp('o_deadline2','',e.deadline,'напр. 25.11'))+fld('Дата выдачи','<input class="inp" id="o_issueDate" type="date" value="'+esc(e.issueDate||'')+'">')+fld('Монтаж',pills('mountBy',['Наш','Не наш','Без монтажа'],e.mountBy))+'</div>'+
         '<div class="kf" id="o_kf"></div></div></div>')+
+      (sup?'':'<div class="dl-pane" data-pane="chat"><div class="dch" id="o_chat"></div></div>')+
       // ===== ФАЙЛЫ =====
       '<div class="dl-pane" data-pane="files"><div class="drop" id="o_drop"><div style="font-size:26px">📂</div>Перетащите сюда макеты, договоры, сканы, фото — или <b>выберите файлы</b><div style="font-size:12px;margin-top:4px">до 500 МБ на файл · видны только в CRM</div></div>'+
         '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><span class="k sm-l">Загружать как</span><select class="inp" id="o_upCat" style="width:auto">'+FCATS.map(x=>'<option value="'+x[0]+'">'+x[1]+' '+x[2]+'</option>').join('')+'</select><div class="spacer"></div><button class="btn-sec btn-sm" id="o_addLink">🔗 Ссылка</button></div>'+
@@ -2128,7 +2169,33 @@
     // ---- вкладки ----
     let TAB=openTab||'main';
     const showTab=k=>{ TAB=k; $$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===k)); $$('.dl-pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===k)); $('.dl-body').scrollTop=0; };
-    $$('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab)); $$('[data-go-tab]').forEach(a=>a.onclick=()=>showTab(a.dataset.goTab));
+    $$('[data-tab]').forEach(b=>b.onclick=()=>{ showTab(b.dataset.tab); if(b.dataset.tab==='chat') drawDealChat(); }); $$('[data-go-tab]').forEach(a=>a.onclick=()=>showTab(a.dataset.goTab));
+    // ---- переписка с клиентом внутри сделки (те же диалоги, что в «Сообщениях») ----
+    let DCH_CUR='';
+    function dealThreads(){ const ph=normPhone(($('#o_phone')||{}).value||e.phone||''), lead=e.leadId&&DATA.leads.find(l=>l.id===e.leadId), cid=e.clientId||(cl&&cl.id)||'';
+      return IB.threads.filter(t=>t.ch!=='team'&&(t.dealId===e.id||(lead&&(lead.thread===t.id||t.leadId===lead.id))||(cid&&t.clientId===cid)||(ph.length>=11&&normPhone((t.meta||{}).phone||'')===ph)))
+        .sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||''))); }
+    async function drawDealChat(){ const box=$('#o_chat'); if(!box) return;
+      if(!IB.threads.length){ box.innerHTML='<div class="hint">Загружаю переписку…</div>'; await ibLoad().catch(()=>{}); }
+      const ths=dealThreads();
+      if(!ths.length){ box.innerHTML='<div class="empty" style="padding:30px 10px">Переписки с этим клиентом в CRM пока нет.<br><span class="hint">Она появится здесь сама, когда клиент напишет (MAX, ВК, почта, Авито) — по телефону, клиенту или лиду.</span><br><br>'+(isNew?'':'<button class="btn-sec" id="o_chWrite">✉ Написать клиенту</button>')+'</div>';
+        const w=$('#o_chWrite'); if(w) w.onclick=()=>{ const ow=$('#o_write'); if(ow) ow.click(); }; return; }
+      if(!ths.some(t=>t.id===DCH_CUR)) DCH_CUR=ths[0].id;
+      box.innerHTML='<div class="dch-top">'+ths.map(t=>'<button type="button" class="dch-th'+(t.id===DCH_CUR?' on':'')+'" data-dth="'+esc(t.id)+'">'+esc((IBCH[t.ch]||{t:t.ch}).t)+' · '+esc(t.name||t.peer||'')+(t.unread?' <i>'+t.unread+'</i>':'')+'</button>').join('')+'<span class="spacer"></span><button type="button" class="btn-sec btn-sm" id="o_chOpen">Открыть в «Сообщениях» →</button></div>'+
+        '<div class="dch-msgs" id="o_chMsgs"><div class="hint">Загружаю…</div></div>'+
+        '<div class="dch-in"><textarea class="inp" id="o_chText" rows="2" placeholder="Ответить клиенту… (Ctrl+Enter — отправить)" spellcheck="true" lang="ru"></textarea><button type="button" class="btn-pri" id="o_chSend">Отправить</button></div>';
+      $$('[data-dth]',box).forEach(b=>b.onclick=()=>{ DCH_CUR=b.dataset.dth; drawDealChat(); });
+      $('#o_chOpen').onclick=()=>{ if($('#modal').dataset.dirty==='1'&&!confirm('Есть несохранённые изменения в сделке. Перейти без сохранения?'))return; const tid=DCH_CUR; hideModal(); VIEW='inbox'; render(); setTimeout(()=>ibOpen(tid),300); };
+      const send=async()=>{ const ta=$('#o_chText'), text=ta.value.trim(); if(!text) return; const b=$('#o_chSend'); b.disabled=true;
+        try{ const j=await ibApi('send',{tid:DCH_CUR,text,who:ME,att:[]}); if(!j.ok) throw new Error(j.error||'канал не ответил'); ta.value=''; await loadMsgs(); }catch(er){ toast('Не отправилось: '+er.message); } b.disabled=false; };
+      $('#o_chSend').onclick=send; $('#o_chText').onkeydown=ev=>{ if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ ev.preventDefault(); send(); } };
+      async function loadMsgs(){ const mb=$('#o_chMsgs'); if(!mb) return; const j=await ibApi('messages',{tid:DCH_CUR}).catch(()=>({ok:false}));
+        if(!j.ok){ mb.innerHTML='<div class="hint">Не удалось загрузить переписку'+(IB.note==='server-only'?' — она работает только на основном сервере CRM':'')+'.</div>'; return; }
+        const ms=(j.items||[]).slice(-120);
+        mb.innerHTML=ms.length?ms.map(m=>'<div class="dch-m '+(m.dir==='out'?'out':'in')+'"><div class="dch-b">'+(m.dir==='out'&&m.who?'<small>'+esc(m.who)+'</small>':'')+(m.gone?'<i class="hint">сообщение удалено</i>':esc(m.text||''))+
+          ((m.att||[]).length?'<div class="dch-a">📎 '+m.att.map(a=>esc(a.name||a.type||'файл')).join(', ')+'</div>':'')+'<time>'+fmt(m.ts)+'</time></div></div>').join(''):'<div class="hint">Сообщений нет.</div>';
+        mb.scrollTop=mb.scrollHeight; }
+      loadMsgs(); }
     showTab(TAB);
     const dirty=()=>{$('#modal').dataset.dirty='1';};
 
@@ -2148,6 +2215,9 @@
     const FORCE={};
     const pSum=p=>(Number(p.qty)||0)*(Number(p.price)||0);
     const posCost=p=>COSTS.filter(c=>c.pos===p.id).reduce((a,c)=>a+costLine(c,curDeal()),0);
+    // подрядчик позиции → строка «Услуги подрядчиков» в себестоимости (одна на позицию, пересобирается)
+    function syncSub(p){ for(let i=COSTS.length-1;i>=0;i--) if(COSTS[i].pos===p.id&&COSTS[i].auto==='sub') COSTS.splice(i,1);
+      const sb=p.sub||{}, sum=Number(sb.sum)||0; if(sb.who&&sb.who!=='Сами'&&sum>0) COSTS.push({pos:p.id,auto:'sub',name:'Подрядчик: '+sb.who,cat:'Услуги подрядчиков',qty:1,price:sum,unit:'шт',sum}); }
     const chip=(on,t,title)=>'<span class="pchip'+(on?' on':'')+'" title="'+esc(title)+'">'+(on?'✓ ':'')+t+'</span>';
     const posChips=p=>sup?'':chip(posTzOk(p),'ТЗ','ТЗ заполнено')+chip(posMkOk(p),'Макет','Макет согласован / свой / не нужен')+chip(posProdOk(p),'Цех','Задание в цех готово')+chip(posCost(p)>0,'Себест.','Себестоимость посчитана');
     const pp=(pid,f,opts,val,multi)=>'<div class="pp" data-pid="'+pid+'" data-f="'+f+'"'+(multi?' data-multi="1"':'')+'>'+opts.map(o=>'<button type="button" data-v="'+esc(o)+'" class="'+((multi?(val||[]).includes(o):val===o)?'on':'')+'">'+esc(o)+'</button>').join('')+'</div>';
@@ -2187,7 +2257,7 @@
             '<label class="chk"><input type="checkbox" class="p-pok"'+(pr.ok?' checked':'')+'><span>Передано в цех</span></label>'
             :lockBox(p,'prod','откроется, когда макет согласован'))+'</div>'+
         '<div class="pc-step'+(posCost(p)>0?' ok':'')+'"><div class="pc-sh">④ Себестоимость <span class="hint">'+(posSize(p)?'площадь '+posArea(p)+' м² · периметр '+posPerim(p)+' пог.м — подставятся в строки сами':'из прайса поставщиков')+'</span></div>'+
-          (prOk||FORCE[p.id+':cost']||posCost(p)>0?'<div class="pcost" data-pos="'+p.id+'"></div><button type="button" class="btn-sec btn-sm p-cadd">+ строка</button><div class="pc-csum">Себестоимость <b>'+money(posCost(p))+'</b>'+(pSum(p)?' · маржа <b class="'+(pSum(p)-posCost(p)<0?'neg':'')+'">'+money(pSum(p)-posCost(p))+'</b>':'')+'</div>'
+          (prOk||FORCE[p.id+':cost']||posCost(p)>0?'<div class="p-subrow"><span class="k">Кто делает</span>'+pp(p.id,'sub.who',subList(),(p.sub||{}).who)+(p.sub&&p.sub.who&&p.sub.who!=='Сами'?'<input class="inp p-subsum" type="number" min="0" placeholder="отдаём, ₽" value="'+(Number(p.sub.sum)||'')+'" title="Сколько платим подрядчику за эту позицию — попадёт в «Услуги подрядчиков»">':'')+'</div><div class="pcost" data-pos="'+p.id+'"></div><button type="button" class="btn-sec btn-sm p-cadd">+ строка</button><div class="pc-csum">Себестоимость <b>'+money(posCost(p))+'</b>'+(pSum(p)?' · маржа <b class="'+(pSum(p)-posCost(p)<0?'neg':'')+'">'+money(pSum(p)-posCost(p))+'</b>':'')+'</div>'
             :lockBox(p,'cost','считаем после задания в цех'))+'</div>')+
         '<div class="pc-ft"><button type="button" class="btn-sec btn-sm p-dup">⧉ копия</button><button type="button" class="ic-btn del p-rm" title="Убрать позицию">🗑</button></div></div></div>'; }
     function drawPos(){ const box=$('#o_pos'); if(!box) return;
@@ -2211,7 +2281,8 @@
           if(t) t.oninput=()=>{ p.tz[f.id]=t.value; fe.classList.toggle('need',f.req&&!tzHas(p.tz,f)); ch(); }; });
         $$('.pp',el).forEach(g=>$$('button',g).forEach(b=>b.onclick=()=>{ const f=g.dataset.f, val=b.dataset.v, multi=!!g.dataset.multi;
           if(f==='mk.st'){ const map={'Нужен дизайн':'need','Эскиз в работе':'work','На согласовании':'agree','Согласовано':'ok','Макет клиента':'client','Не нужен':'none'}; p.mk.st=p.mk.st===map[val]?'':map[val]; p.mk.by=ME||'—'; p.mk.at=new Date().toISOString(); }
-          else if(f==='prod.machine'){ p.prod.machine=p.prod.machine===val?'':val; } else if(f==='prod.lam'){ p.prod.lam=p.prod.lam===val?'':val; }
+          else if(f==='prod.machine'){ p.prod.machine=p.prod.machine===val?'':val; }
+          else if(f==='sub.who'){ p.sub=p.sub||{}; p.sub.who=p.sub.who===val?'':val; syncSub(p); drawCosts(); costSum(); } else if(f==='prod.lam'){ p.prod.lam=p.prod.lam===val?'':val; }
           else if(multi){ const a=Array.isArray(p.tz[f])?p.tz[f].slice():[]; const i=a.indexOf(val); if(i>=0) a.splice(i,1); else a.push(val); p.tz[f]=a; }
           else p.tz[f]=p.tz[f]===val?'':val;
           if(f==='design'&&p.tz.design==='Рисуем мы'&&!p.mk.st){ p.mk.st='need'; p.mk.by=ME||'—'; p.mk.at=new Date().toISOString(); }
@@ -2219,6 +2290,7 @@
           dirty(); drawPos(); liveGate(); }));
         $$('[data-ask]',el).forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const t=TZ_ASK[b.dataset.ask]; try{ navigator.clipboard.writeText(t); toast('Вопрос скопирован — вставьте в переписку (Ctrl+V)'); }catch(e){ toast(t); } });
         const mp=q('.p-mkpath'); if(mp) mp.oninput=ev=>{ p.mk.path=ev.target.value; dirty(); };
+        const ss=q('.p-subsum'); if(ss) ss.onchange=ev=>{ p.sub=p.sub||{}; p.sub.sum=Number(ev.target.value)||0; syncSub(p); dirty(); drawPos(); drawCosts(); costSum(); liveGate(); };
         const pm=q('.p-pmat'); if(pm) pm.oninput=ev=>{ p.prod.mat=ev.target.value; ch(); };
         const ps=q('.p-pspec'); if(ps){ ps.oninput=ev=>{ p.prod.spec=ev.target.value; ch(); }; ps.onfocus=()=>{ if(!ps.value&&ps.placeholder&&posSize(p)){ ps.value=ps.placeholder; p.prod.spec=ps.value; ch(); } }; }
         if(pm) pm.onfocus=()=>{ if(!pm.value){ const m=tzVal(p.tz,{id:'mat',type:'one'}); if(m){ pm.value=m; p.prod.mat=m; ch(); } } };
@@ -2326,8 +2398,8 @@
     const at=$('#o_addTask'); if(at) at.onclick=()=>{ if(isNew&&!dealOf(e.id)){ toast('Сначала сохраните сделку'); return; } const st0=stOf(st,$('#o_status').value); editTask(null,{dealId:e.id,who:st0.owner||ME||'',title:''},drawTasks); };
     // ---- ход заказа (кто и когда отметил) ----
     function drawFlow(){ const box=$('#o_kf'); if(!box) return; const rec=collect();
-      box.innerHTML=KFLOW.map(([k,t],i)=>{ const v=flowState(rec,k), own=FLOW[k], auto=v&&!own;
-        return '<div class="kf-r '+(v==='ok'?'ok':v==='no'?'no':v==='part'?'part':'')+'"><span class="kf-n">'+(i+1)+'</span>'+
+      box.innerHTML=KFLOW.map(([k,t],i)=>{ const v=flowState(rec,k), own=FLOW[k], auto=v&&!own, g=(i===0||KF_ROLE[KFLOW[i-1][0]]!==KF_ROLE[k])?'<div class="kf-g">'+esc((KF_ROLES.find(z=>z[0]===KF_ROLE[k])||[])[1]||'')+'</div>':'';
+        return g+'<div class="kf-r '+(v==='ok'?'ok':v==='no'?'no':v==='part'?'part':'')+'"><span class="kf-n">'+(i+1)+'</span>'+
           '<label class="kf-c"><input type="checkbox" data-kf="'+k+'"'+(v==='ok'?' checked':'')+(auto&&v==='ok'?' disabled title="Отмечено автоматически по данным сделки"':'')+'><b>'+t+'</b><button type="button" class="kf-no'+(v==='no'?' on':'')+'" data-kfno="'+k+'" title="Этот шаг в заказе не нужен">✕ не нужно</button></label>'+
           '<input class="inp kf-note" data-kn="'+k+'" value="'+esc(FNOTE[k]||'')+'" placeholder="'+esc(KF_HINT[k]||'комментарий')+'">'+
           '<span class="kf-m">'+(own&&own.by?esc(own.by)+(own.at?' · '+fdate(own.at):''):auto?(v==='part'?'частично':'авто'):'')+'</span></div>'; }).join('');
@@ -2376,7 +2448,7 @@
         try{ const it=await save('settings',Object.assign(st,{id:'main'})); DATA.settings=normSettings(it); applyKflow(); toast('Шаблон «'+nm+'» сохранён'); const sel=$('#o_kit'); if(sel) sel.innerHTML='<option value="">⇩ из шаблона…</option>'+(S().kits||[]).map((k,i)=>'<option value="'+i+'">'+esc(k.name)+'</option>').join(''); }catch(err){} }; }
     function costSum(){ const el=$('#o_costSum'); if(!el) return; const c=dealCost(collect());
       el.innerHTML='<div><span>Дизайн'+(c.dr?' · '+money(c.dr)+'/ч':'')+'</span><b>'+money(c.design)+'</b></div><div><span>Своя работа'+(c.wr?' · '+money(c.wr)+'/ч':'')+'</span><b>'+money(c.work)+'</b></div>'+
-        '<div><span>Материалы</span><b>'+money(c.mat)+'</b></div><div><span>Работы свои (по прайсу)</span><b>'+money(c.own)+'</b></div><div><span>Услуги подрядчиков</span><b>'+money(c.subc)+'</b></div>'+
+        '<div><span>Материалы'+(c.cons?' · в т.ч. расходники '+c.cp+'% = '+money(c.cons):'')+'</span><b>'+money(c.mat)+'</b></div><div><span>Работы свои (по прайсу)</span><b>'+money(c.own)+'</b></div><div><span>Услуги подрядчиков</span><b>'+money(c.subc)+'</b></div>'+
         (POS.some(p=>posCost(p)>0)?'<div class="sm-l" style="margin-top:6px">по позициям</div>'+POS.filter(p=>posCost(p)>0).map(p=>'<div><span>'+esc(p.name||p.kind)+'</span><b>'+money(posCost(p))+'</b></div>').join(''):'')+
         '<div class="tot"><span>Себестоимость</span><b>'+money(c.total)+'</b></div><div class="tot '+(c.margin<0?'neg':'pos')+'"><span>Маржа</span><b>'+money(c.margin)+(dealTotal(collect())?' · '+c.pct+'%':'')+'</b></div>'+
         ((!c.dr&&Number(v('#o_designHours')))||(!c.wr&&Number(v('#o_workHours')))?'<div class="hint">Ставка часа не задана — «Настройки → Себестоимость».</div>':''); }
@@ -2416,7 +2488,7 @@
     };
   }
   function guessKind(s){ s=(s||'').toLowerCase();
-    const m=[[/паспорт/,'Паспорт'],[/^\W*(де)?монтаж/,'Монтаж/демонтаж'],[/троллейб|трал/,'Реклама на троллейбусах'],[/неон|neon|вывес|букв|короб|фасад|кронштейн|лайтбокс|vyveski/,'Вывеска'],[/транспорт|авто|брендир|transport/,'Брендирование авто'],
+    const m=[[/паспорт/,'Паспорт'],[/радио|аудиорекл|джингл|аудиорол/,'Аудиореклама'],[/^\W*(де)?монтаж/,'Монтаж/демонтаж'],[/троллейб|трал/,'Реклама на троллейбусах'],[/неон|neon|вывес|букв|короб|фасад|кронштейн|лайтбокс|vyveski/,'Вывеска'],[/транспорт|авто|брендир|transport/,'Брендирование авто'],
       [/табличк|режим|навигац|указател|брайл|tablichki/,'Таблички'],[/стенд|уголок|эвакуац|stendy/,'Стенд'],[/стойк|ролл|паук|виндер|пресс|штендер/,'Мобильные стойки'],[/наклей|плёнк|пленк|стикер|обклейк|аппликац/,'Наклейка'],
       [/баннер|широкоформ|холст|постер|плакат|бэклит/,'Баннер'],[/кружк|ручк|сувенир|футболк|значк|магнит/,'Сувенирка'],[/визит|листов|буклет|полиграф|флаер|календар|сертиф|диплом|poligraf/,'Полиграфия'],[/интерьер|индор|оформлен|фотозон/,'Индор'],[/логотип|дизайн|макет/,'Услуги дизайна']];
     for(const [re,k] of m) if(re.test(s)) return k; return ''; }
@@ -2489,6 +2561,12 @@
   }
 
   /* ---------- КЛИЕНТЫ ---------- */
+  const REMIND_DEF='{hi} Это «Рикс+С». Напоминаем о себе: если пора допечатать визитки, листовки или другую полиграфию — напишите, что нужно, посчитаем и подготовим макет.';
+  const remindText=()=>(S().remindText||'').trim()||REMIND_DEF;
+  // следующее напоминание: последний заказ (или день, когда включили) + N дней; уже отправленное сдвигает отсчёт
+  function remindNext(c){ const rm=c&&c.remind; if(!rm||!Number(rm.days)) return null; let base=rm.since?new Date(rm.since):new Date();
+    (c.id?dealsOfClient(c):[]).forEach(d=>{ const t=new Date(d.issueDate||d.upd||d.ts||0); if(t>base) base=t; }); if(rm.sentAt&&new Date(rm.sentAt)>base) base=new Date(rm.sentAt);
+    return new Date(base.getTime()+Number(rm.days)*864e5); }
   const normPhone=p=>{let x=String(p||'').replace(/\D/g,'');if(x.length===11&&x[0]==='8')x='7'+x.slice(1);if(x.length===10)x='7'+x;return x;};
   const clientByPhone=p=>{const n=normPhone(p);return n?DATA.clients.find(c=>normPhone(c.phone)===n):null;};
   let CLI_SEG='all';
@@ -2518,6 +2596,9 @@
         '<div class="grid2">'+fld('Адрес',inp('addr'))+fld('Заметка',inp('note','сфера, особенности, кто решает…'))+'</div>'+
         '<div class="grid2">'+fld('Группа для рассылок','<select class="inp" data-ck="seg"><option value="">авто: '+SEG_T(segAuto(c))+'</option>'+SEGS.filter(x=>x[0]!=='amb').map(([k,t])=>'<option value="'+k+'"'+(c.seg===k?' selected':'')+'>'+t+'</option>').join('')+'</select>')+
           fld('&nbsp;','<label class="chk"><input type="checkbox" id="c_amb"'+(c.amb?' checked':'')+'><span>Амбассадор — может разослать по своим контактам</span></label>')+'</div>'+
+        (()=>{ const rm=c.remind||{}, nx=remindNext(c); return '<div class="grid2">'+fld('🔁 Напоминать о повторном заказе','<select class="inp" id="c_rmDays"><option value="">не напоминать</option>'+[30,45,60,90,120,180,365].map(n=>'<option value="'+n+'"'+(Number(rm.days)===n?' selected':'')+'>через '+n+' дн. после заказа</option>').join('')+'</select>'+
+          (nx?'<div class="hint">следующее: '+fdate(nx.toISOString())+(S().remindOn?'':' — автоотправка выключена («Рассылки» → «Напоминания»)')+'</div>':''))+
+          fld('Текст напоминания <span class="hint">пусто — общий из «Рассылки → Напоминания»</span>','<textarea class="inp" id="c_rmText" rows="2" placeholder="'+esc(remindText())+'">'+esc(rm.text||'')+'</textarea>')+'</div>'; })()+
         (c.paid||c.points?'<div class="hint" style="margin-bottom:10px">Из UDS: покупок на '+money(c.paid)+' · баллов '+esc(c.points||0)+(c.reg?' · с нами с '+esc(c.reg):'')+'</div>':'')+'</div>'+
       (c0?'<div class="sec"><h4>💼 Заказы · '+ds.length+' <span class="spacer"></span><button class="btn-pri btn-sm" id="cNewDeal">+ Заказ</button></h4>'+(ds.length?'<div class="files" style="margin-bottom:10px">'+ds.map(d=>{const s=stOf(stagesOf(d.funnel),d.status);const nf=normFiles(d.files).length;
           return '<div class="file click" data-deal="'+esc(d.id)+'"><div class="fi">💼</div><div style="flex:1;min-width:0"><div class="fn">'+esc(d.kind||'Заказ')+(d.items&&d.items[0]?' · '+esc(d.items[0].name):'')+'</div><div class="fm">'+fdate(d.ts)+(d.addr?' · '+esc(d.addr):'')+(nf?' · 📎 '+nf:'')+'</div></div><span class="st-pill" style="background:'+s.col+'">'+esc(s.t)+'</span><b style="white-space:nowrap">'+money(dealTotal(d))+'</b></div>';}).join('')+'</div>':'<div class="empty" style="padding:14px">Заказов пока нет</div>')+'</div>':'')+
@@ -2542,7 +2623,8 @@
     $$('[data-deal]').forEach(a=>a.onclick=()=>{ if($('#modal').dataset.dirty==='1'&&!confirm('Есть несохранённые изменения клиента. Перейти без сохранения?'))return; hideModal(); VIEW='deals'; render(); editDeal(a.dataset.deal); });
     const nd=$('#cNewDeal'); if(nd) nd.onclick=()=>{ hideModal(); VIEW='deals'; render(); editDeal(null,{name:c.name||c.company,phone:c.phone,source:'Повторный',detail:'',clientId:c.id,company:c.company,inn:c.inn,ctype:c.ctype}); };
     $('#mSave').onclick=async()=>{
-      $$('[data-ck]').forEach(i=>c[i.dataset.ck]=i.value.trim()); { const a=$('#c_amb'); if(a) c.amb=a.checked; } STAT_SIG='';
+      $$('[data-ck]').forEach(i=>c[i.dataset.ck]=i.value.trim()); { const a=$('#c_amb'); if(a) c.amb=a.checked; }
+      { const rd=$('#c_rmDays'), rt=$('#c_rmText'); if(rd){ const days=Number(rd.value)||0; if(days) c.remind=Object.assign({},c.remind||{},{days,text:(rt.value||'').trim(),since:(c.remind&&c.remind.since)||new Date().toISOString()}); else delete c.remind; } } STAT_SIG='';
       if(!c.name&&!c.phone&&!c.company){toast('Заполните имя, телефон или организацию');return;}
       c.files=CF;
       try{ const it=await save('clients',c); const i=DATA.clients.findIndex(x=>x.id===it.id); if(i>=0)DATA.clients[i]=it; else DATA.clients.unshift(it); toast('Клиент сохранён'); hideModal(); render(); }catch(e){}
@@ -2841,6 +2923,17 @@
     $('#main').innerHTML=head('📣 Рассылки','<div class="spacer"></div><button class="btn-pri" id="mlNew">+ Новая рассылка</button>'+refreshBtn)+
       '<div class="note">Рассылка уходит с рабочего номера MAX — по одному сообщению с паузой 1–2 минуты, днём, не больше ~90 в день: так MAX не примет номер за спам. Если человека нет в MAX, но он писал вам в ВК — уйдёт в ВК. Ответы клиентов приходят в обычные «Сообщения».</div>'+
       (L.length?'<div class="ml-list">'+L.map(c=>{ const on=(c.recips||[]).filter(r=>r.on!==false).length; return '<div class="ml-card click" data-ml="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><span class="ml-state s-'+esc(c.state||'draft')+'">'+({draft:'черновик',run:'идёт',pause:'на паузе',done:'завершена'}[c.state||'draft'])+'</span><div class="hint">'+on+' получателей · создана '+fdate(c.ts)+(c.by?' · '+esc(c.by):'')+'</div></div>'; }).join('')+'</div>':'<div class="empty">Рассылок пока нет — нажмите «+ Новая рассылка»</div>');
+    // ---- напоминания постоянным клиентам о повторном заказе ----
+    { const rc=DATA.clients.filter(c=>c.remind&&Number(c.remind.days)).map(c=>({c,nx:remindNext(c)})).sort((a,b)=>(a.nx||0)-(b.nx||0)), on=!!S().remindOn;
+      const last=c=>{ const r=c.remind||{}; return r.sentAt?fdate(r.sentAt)+' · '+(r.lastSt==='sent'?'✓ отправлено':r.lastSt==='nomax'?'нет в MAX':esc(r.lastErr||r.lastSt||'')):r.lastErr?'<span style="color:var(--bad)">'+esc(r.lastErr)+'</span>':'—'; };
+      $('#main').insertAdjacentHTML('beforeend','<div class="chart rm-box"><h3>🔁 Напоминания постоянным клиентам</h3>'+
+        '<label class="chk" style="margin-bottom:10px"><input type="checkbox" id="rmOn"'+(on?' checked':'')+'><span><b>Отправлять автоматически</b> — с рабочего MAX, днём (10–20), с паузами, как рассылка, и в её дневной лимит. Включайте после теста рассылки на своём номере.</span></label>'+
+        '<div class="fld"><div class="k">Общий текст — если у клиента не задан свой. {hi} → «Ольга, добрый день!»</div><textarea class="inp" id="rmText" rows="3" spellcheck="true" lang="ru">'+esc(remindText())+'</textarea><button class="btn-sec btn-sm" id="rmSave" style="margin-top:6px">Сохранить текст</button></div>'+
+        '<div class="hint" style="margin-bottom:8px">Кому и через сколько дней — в карточке клиента: «Клиенты» → клиент → «🔁 Напоминать о повторном заказе». Отсчёт — от последнего заказа клиента.</div>'+
+        (rc.length?'<div class="table"><table><tr><th>Клиент</th><th>Через</th><th>Следующее</th><th>Последнее</th></tr>'+rc.map(({c,nx})=>'<tr class="click" data-rmc="'+esc(c.id)+'"><td><b>'+esc(c.name||c.company||c.phone||'')+'</b> <span class="hint">'+esc(c.phone||'')+'</span></td><td>'+c.remind.days+' дн.</td><td>'+(nx?fdate(nx.toISOString())+(nx<new Date()?' · <b>пора</b>':''):'')+'</td><td>'+last(c)+'</td></tr>').join('')+'</table></div>':'<div class="empty">Пока никому не включено.</div>')+'</div>');
+      $('#rmOn').onchange=async ev=>{ try{ await saveSetPatch({remindOn:ev.target.checked}); toast(ev.target.checked?'Напоминания включены':'Напоминания выключены'); }catch(e){ ev.target.checked=!ev.target.checked; } };
+      $('#rmSave').onclick=async()=>{ try{ await saveSetPatch({remindText:$('#rmText').value.trim()}); toast('Текст сохранён'); }catch(e){} };
+      $$('[data-rmc]').forEach(r=>r.onclick=()=>{ VIEW='clients'; render(); openClient(r.dataset.rmc); }); }
     bindCommon();
     $$('[data-ml]').forEach(b=>b.onclick=async()=>{ MAIL_CUR=b.dataset.ml; MAIL_OPEN={}; await mailStatus(); mailView(); });
     $('#mlNew').onclick=async()=>{ toast('Собираю список клиентов…'); const recips=await mailRecips();
@@ -3163,7 +3256,9 @@
           '<div class="grid2"><div class="fld"><div class="k">Имя</div><input class="inp t-n" value="'+esc(m.name)+'" placeholder="Имя"></div><div class="fld"><div class="k">Роль</div><input class="inp t-r" value="'+esc(m.role||'')+'" placeholder="Менеджер, дизайнер…"></div></div>'+
           '<div class="fld"><div class="k">Telegram chat id</div><div style="display:flex;gap:6px"><input class="inp t-tg" value="'+esc(m.tg||'')+'" placeholder="напр. 123456789"><button class="btn-sec btn-sm" data-test="'+i+'" title="Отправить тестовое сообщение">📨 Проверить</button></div></div>'+
           '<div class="hint">'+(o.length?'Отвечает за: '+o.map(esc).join(', '):'Ни за одну стадию не отвечает')+'</div></div><button class="ic-btn del t-rm" title="Удалить">🗑</button></div>'; }).join('')+
-        '<button class="tm tm-add" id="tmAdd">+ сотрудник</button></div><div style="height:70px"></div>';
+        '<button class="tm tm-add" id="tmAdd">+ сотрудник</button></div>'+
+        '<div class="chart" style="margin-top:14px"><label class="chk"><input type="checkbox" id="anaBoss"'+(s.anaBoss===false?'':' checked')+(isBoss()||s.anaBoss===false?'':' disabled')+'><span><b>«Аналитика» видна только руководителю</b> — тому, кто выбрал себя с ролью «Руководитель» / «Директор» (кнопка «Кто я» вверху). Личные входы с паролем — следующим этапом.</span></label>'+
+        '<div class="hint" style="margin-top:6px">Роль задаёт строку кнопочек на карточке сделки и кнопку «👤 Мои»: Менеджер — М, Дизайнер — Д, Производство — Ц, Руководитель/бухгалтерия — Б.</div></div><div style="height:70px"></div>';
     } else if(SET_TAB==='flow'){
       s.kflow=s.kflow||{};
       body='<div class="note">Шаги «хода заказа» — значки на карточке сделки и в «Журнале заказов». Название можно поменять под себя; «Коротко» — подпись на значке (3–4 буквы). Пусто — как было. У каждого шага в сделке есть «✕ не нужно»: такой шаг тоже закрашивается.</div>'+
@@ -3179,7 +3274,9 @@
       body='<div class="note">Справочник затрат. Дизайнер в сделке пишет, сколько часов потратил, — CRM сама считает стоимость дизайна по ставке и сохраняет её в сделке для аналитики. Так же — своя работа (резка, сборка, монтаж). Затраты на подрядчиков и материалы менеджер вписывает в сделке. Ставка сохраняется в сделке на момент заполнения — если потом поменяете ставку, старые сделки не пересчитаются.</div>'+
         '<div class="co-grid"><div class="chart"><h3>⏱ Ставки часа</h3>'+
         '<div class="fld"><div class="k">Час работы дизайнера, ₽</div><input class="inp" data-cr="designRate" type="number" min="0" value="'+(Number(s.costs.designRate)||0)+'"><div class="hint">Например: оклад 20 000 ₽ ÷ ~100 часов на заказы = 200 ₽/ч.</div></div>'+
-        '<div class="fld"><div class="k">Час своей работы (цех, монтаж), ₽</div><input class="inp" data-cr="workRate" type="number" min="0" value="'+(Number(s.costs.workRate)||0)+'"></div></div>'+
+        '<div class="fld"><div class="k">Час своей работы (цех, монтаж), ₽</div><input class="inp" data-cr="workRate" type="number" min="0" value="'+(Number(s.costs.workRate)||0)+'"></div>'+
+        '<div class="fld"><div class="k">Расходники, % от суммы заказа</div><input class="inp" data-cr="consumPct" type="number" min="0" max="50" step="0.5" value="'+(Number(s.costs.consumPct)||0)+'"><div class="hint">Скотч, саморезы, плёнка на обрезки — чтобы не расписывать каждый раз. Например 5%. Добавляется к «Материалам», когда в сделке посчитана себестоимость.</div></div>'+
+        '<div class="fld"><div class="k">Подрядчики (кнопки «Кто делает» в позиции)</div><input class="inp" id="subsInp" value="'+esc((s.subs&&s.subs.length?s.subs:['Сборка','Курсив','Разин']).join(', '))+'" placeholder="Сборка, Курсив, Разин"></div></div>'+
         '<div class="chart"><h3>📊 Где это видно</h3><p class="hint" style="line-height:1.7">В сделке — блок «🧮 Себестоимость»: дизайн, своя работа, подрядчики, итог и маржа.<br>«Сделки» → кнопка <b>📊 Excel</b> — выгрузка всех сделок с себестоимостью и маржой для ваших Google-таблиц.<br>Обязательность себестоимости по стадиям — во вкладке «Воронка продаж».</p></div></div><div style="height:70px"></div>';
     } else if(SET_TAB==='company'){
       const c=s.company; const G=[['🏢 Организация',[['name','Название'],['director','Директор (ФИО, для подписи)'],['inn','ИНН'],['kpp','КПП'],['ogrn','ОГРН'],['tax','Налоги (строка в документах)']]],['📞 Контакты',[['addr','Юридический адрес'],['phone','Телефон'],['email','E-mail']]],['🏦 Банк',[['bank','Банк'],['bik','БИК'],['rs','Расчётный счёт'],['ks','Корр. счёт']]]];
@@ -3228,12 +3325,14 @@
       const m=el=>s.team[+el.closest('.tm').dataset.i];
       $$('.tm .t-n').forEach(i=>i.oninput=()=>{ m(i).name=i.value; markDirty(); i.closest('.tm').querySelector('.tm-av').textContent=(i.value||'?').slice(0,1).toUpperCase(); });
       $$('.tm .t-r').forEach(i=>i.oninput=()=>{ m(i).role=i.value; markDirty(); });
+      { const ab=$('#anaBoss'); if(ab) ab.onchange=()=>{ s.anaBoss=ab.checked?true:false; markDirty(); }; }
       $$('.tm .t-tg').forEach(i=>i.oninput=()=>{ m(i).tg=i.value.trim(); markDirty(); });
       $$('.tm .t-rm').forEach(b=>b.onclick=()=>{ const x=m(b); if(!confirm('Удалить «'+(x.name||'сотрудника')+'» из команды?'))return; s.team.splice(+b.closest('.tm').dataset.i,1); markDirty(); settingsView(); });
       $('#tmAdd').onclick=()=>{ s.team.push({name:'',role:'',tg:''}); markDirty(); settingsView(); setTimeout(()=>{const a=$$('.tm .t-n');if(a.length)a[a.length-1].focus();},30); };
       $$('[data-test]').forEach(b=>b.onclick=async()=>{ const tg=b.parentNode.querySelector('.t-tg').value.trim(); if(!tg){toast('Укажите chat id');return;} const r=await api('notify',null,{chatId:tg,text:'Рикс+С CRM: тестовое уведомление ✅'}); toast(r.ok?'Отправлено в Telegram':(r.note==='telegram-not-configured'?'Бот не подключён (TELEGRAM_BOT_TOKEN)':'Не отправилось — проверьте chat id и /start боту')); });
     } else if(SET_TAB==='costs'){
       $$('[data-cr]').forEach(i=>i.oninput=()=>{ s.costs[i.dataset.cr]=Number(i.value)||0; markDirty(); });
+      { const si=$('#subsInp'); if(si) si.oninput=()=>{ s.subs=si.value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean); markDirty(); }; }
     } else if(SET_TAB==='company'){
       const prev=()=>{ const c=s.company; $('#coPrev').innerHTML='<b>'+esc(c.name)+'</b>, ИНН/КПП '+esc(c.inn)+'/'+esc(c.kpp)+', ОГРН '+esc(c.ogrn)+'<br>'+esc(c.addr)+', тел. '+esc(c.phone)+(c.email?', '+esc(c.email):'')+'<br>р/с '+esc(c.rs)+' в '+esc(c.bank)+', к/с '+esc(c.ks)+', БИК '+esc(c.bik)+'<br>Директор ____________ / '+esc(c.director)+' / · '+esc(c.tax); };
       $$('[data-k]').forEach(i=>i.oninput=()=>{ s.company[i.dataset.k]=i.value.trim(); markDirty(); prev(); }); prev();
