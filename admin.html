@@ -86,7 +86,7 @@
   .col .ch .cm{font-size:11px;opacity:.95;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap}
   .col .ch .ow{background:rgba(255,255,255,.25);border-radius:4px;padding:0 5px}
   .col .cards{padding:8px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:40px}
-  .card{background:#fff;border-radius:9px;padding:10px 11px;box-shadow:var(--shadow);cursor:pointer;border-left:3px solid var(--line2)}
+  .card{position:relative;background:#fff;border-radius:9px;padding:10px 11px;box-shadow:var(--shadow);cursor:pointer;border-left:3px solid var(--line2)}
   .card:hover{box-shadow:0 2px 8px rgba(0,0,0,.14)}
   .card.dragging{opacity:.4}
   .card .nm{font-weight:700;font-size:13px}
@@ -112,6 +112,24 @@
   .dch-m{display:flex}.dch-m.out{justify-content:flex-end}.dch-b{max-width:78%;background:#fff;border-radius:12px;padding:7px 10px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.05)}
   .dch-m.out .dch-b{background:#ffe9cf}.dch-b small{display:block;font-size:11px;color:var(--muted);font-weight:700}.dch-b time{display:block;text-align:right;font-size:10.5px;color:var(--muted);margin-top:2px}.dch-a{font-size:12px;color:var(--muted);margin-top:3px}
   .dch-in{display:flex;gap:8px;margin-top:8px;align-items:flex-end}.dch-in textarea{flex:1;resize:vertical}
+  .dch-a a{color:var(--red-d);cursor:pointer;font-weight:600;margin-right:6px}.dch-img{display:block;max-width:220px;max-height:200px;border-radius:8px;margin-top:4px;cursor:pointer;background:#eee}
+  .dch-pend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.dch-pf{font-size:12px;background:#f3eee9;border-radius:8px;padding:3px 8px}.dch-pf.err{background:#fde4e1}.dch-pf button{border:0;background:none;cursor:pointer;color:var(--muted)}
+  .dch-clip{height:38px;padding:0 10px}
+  /* живая переписка справа в сделке (широкий экран) */
+  .dl-wrap{flex:1;display:flex;min-height:0}.dl-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+  .dl-chat{display:none;width:410px;flex:0 0 410px;border-left:1px solid var(--line);background:#fff;flex-direction:column;min-height:0;padding:12px 12px 14px}
+  .dlc-h{font-weight:800;font-size:14px;margin-bottom:8px;display:flex;flex-direction:column;gap:1px}.dlc-h .hint{font-weight:400;font-size:11.5px}
+  .modal.xl.wchat{width:min(1640px,98vw)}
+  @media(min-width:1500px){ .modal.xl.wchat .dl-chat{display:flex} .modal.xl.wchat .dl-tabs [data-tab=chat]{display:none} }
+  .dl-chat .dch{display:flex;flex-direction:column;flex:1;min-height:0}.dl-chat .dch-msgs{height:auto;flex:1;min-height:140px}.dl-chat .dch-top{max-height:96px;overflow:auto}
+  .lnkin{display:flex;gap:6px}.lnkin .inp{flex:1;min-width:0}.lnkin a{display:flex;align-items:center;justify-content:center;width:38px;flex:0 0 38px;text-decoration:none}
+  /* оплата / договор / непрочитанные на карточке сделки */
+  .payrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.pay{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;line-height:1.35}
+  .pay.ok{background:#e3f4e8;color:#1e7a3c}.pay.part{background:#fff0dc;color:#a35b00}.pay.no{background:#fde4e1;color:#b3261e}
+  .pay.c-ok{background:#eef6f0;color:#2e7a45;font-weight:600}.pay.c-part{background:#fff6e8;color:#a35b00;font-weight:600}.pay.c-none{background:#f2efec;color:#8a817a;font-weight:600}
+  .card .unr{position:absolute;top:7px;right:7px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e53935;color:#fff;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;z-index:1}
+  .card .unr+.nm{padding-right:24px}
+  .cm2{font-size:11px;font-weight:700;margin-top:3px;opacity:.95}
   .p-subrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}.p-subrow .k{font-size:12px;color:var(--muted)}.p-subrow .p-subsum{width:130px}
   .kf-r{display:grid;grid-template-columns:24px 270px 1fr 130px;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;background:#faf7f3}
   .kf-r.ok{background:#eaf6ee}.kf-r.part{background:#fff3d6}.kf-r.no{background:#efebe7}.kf-r.no b{text-decoration:line-through;color:var(--muted)}
@@ -867,14 +885,14 @@
   let KFLOW=KFLOW_DEF.slice();
   // свои названия шагов из «Настроек» (s.kflow = {ключ:{t,sh}})
   function applyKflow(){ const o=(S()&&S().kflow)||{}; KFLOW=KFLOW_DEF.map(x=>{ const v=o[x[0]]||{}; return [x[0],(v.t||'').trim()||x[1],(v.sh||'').trim()||x[2],x[3]]; }); }
-  const KF_HINT={contract:'или договор-оферта для физлица',requisites:'ИНН / реквизиты для счёта',invoice:'выставлен и отправлен',payment:'частично — оранжевым',
+  const KF_HINT={contract:'отправлен — оранжевым, подписан — зелёным (или оферта для физлица) — из «Документов»',requisites:'ИНН / реквизиты для счёта',invoice:'выставлен и отправлен',payment:'частично — оранжевым',
     sketch:'эскиз в позиции «На согласовании» или загружен — отметится сам',mockupOk:'все макеты позиций «Согласовано» — отметится само',mkFinal:'путь к финальному макету у всех позиций — отметится сам',
-    spOk:'подрядчик принял макет («класс»)',survey:'клиент прошёл опрос — отметится сам',act:'дата подписания УПД — отметится сама',photo:'фото готовой работы в «Файлах» — отметится само',review:'отзыв получен (или попросили — кнопка «⭐ Отзыв» в сообщениях)'};
+    spOk:'подрядчик принял макет («класс»)',survey:'клиент прошёл опрос — отметится сам',act:'УПД отправлен — оранжевым, подписан — зелёным — из «Документов»',photo:'фото готовой работы в «Файлах» — отметится само',review:'отзыв получен (или попросили — кнопка «⭐ Отзыв» в сообщениях)'};
   // состояние шага: 'ok' сделано, 'part' частично, '' нет. Часть шагов отмечается сама по данным сделки.
   function flowState(d,k){ const f=(d.flow||{})[k], dc=d.docs||{}, files=d.files||[];
     if(f&&f.no) return 'no'; // «не нужно» — шаг закрыт, тоже закрашен
     if(f) return 'ok';
-    if(k==='contract') return dc.contract||dc.offer?'ok':'';
+    if(k==='contract') return dc.contract||dc.offer?'ok':dc.contractSent?'part':'';
     if(k==='requisites') return String(d.inn||'').trim()||d.ctype==='Физлицо'?'ok':'';
     if(k==='invoice') return dc.invoice?'ok':'';
     if(k==='payment'){ const paid=(Number(d.prepaid)||0)+(Number(d.paidMore)||0); return d.paidFull||(dealTotal(d)>0&&paid>=dealTotal(d))?'ok':paid>0?'part':''; }
@@ -885,7 +903,7 @@
     if(k==='review') return d.reviewAt?'ok':'';
     if(k==='survey') return d.surveyAt?'ok':'';
     if(k==='mounted') return d.mountBy==='Без монтажа'?'ok':'';
-    if(k==='act') return d.updDate?'ok':'';
+    if(k==='act') return d.updDate||dc.updSigned?'ok':dc.updSent?'part':'';
     if(k==='photo') return files.some(x=>x&&x.cat==='done')?'ok':'';
     return ''; }
   const flowDone=d=>KFLOW.filter(x=>{ const v=flowState(d,x[0]); return v==='ok'||v==='no'; }).length;
@@ -1505,7 +1523,7 @@
         row('Объявление',m.item?(m.itemUrl?'<a href="'+esc(m.itemUrl)+'" target="_blank" rel="noopener">'+esc(m.item)+'</a>':esc(m.item)):'')+row('Тема',t.ch==='mail'&&m.subject?esc(m.subject):'')+'</div>';
     if(lead){ const st=stOf(LEAD_STAGES,lead.stage||'new');
       h+='<div class="ii-sec"><div class="ii-h">▦ Лид</div><div class="ii-card" id="ibLead"><div class="ii-ct">'+esc(lead.service||'Обращение')+'</div><div class="ii-cm"><span class="st-pill" style="background:'+st.col+'">'+st.t+'</span> '+fmt(lead.ts)+'</div></div></div>'; }
-    else if(!deal) h+='<div class="ii-sec"><div class="ii-h">▦ Лид</div><button class="btn-sec ii-btn" id="ibMkLead">+ Создать лид из переписки</button></div>';
+    else if(!deal) h+='<div class="ii-sec"><div class="ii-h">💼 Сделка / ▦ Лид</div><button class="btn-pri ii-btn" id="ibMkDeal2">💼 Создать сделку</button><button class="btn-sec ii-btn" id="ibMkLead" style="margin-top:6px">+ Создать лид из переписки</button><div class="hint" style="margin-top:6px;font-size:11.5px;line-height:1.4">Всё понятно или знакомый клиент — сразу сделка. Новая заявка, нужно согласие на ПДн — лид.</div></div>';
     if(deal){ const st=stOf(stagesOf(deal.funnel||'sales'),deal.status);
       h+='<div class="ii-sec"><div class="ii-h">💼 Сделка</div><div class="ii-card" id="ibDeal"><div class="ii-ct">'+esc(deal.kind||deal.client||'Сделка')+'</div><div class="ii-cm"><span class="st-pill" style="background:'+st.col+'">'+esc(st.t)+'</span> '+money(dealTotal(deal))+'</div></div></div>'; }
     else if(lead) h+='<div class="ii-sec"><div class="ii-h">💼 Сделка</div><button class="btn-pri ii-btn" id="ibMkDeal">💼 Создать сделку</button></div>';
@@ -1516,6 +1534,8 @@
     on('ibInfoX',()=>$('#ibx').classList.remove('info-m'));
     on('ibLead',()=>openLead(t.leadId));
     on('ibMkLead',ibMakeLead);
+    on('ibMkDeal2',()=>{ const txt=IB.msgs.filter(x=>x.dir==='in'&&x.text).slice(-3).map(x=>x.text).join('\n');
+      editDeal(null,{name:t.name||'',phone:m.phone||'',source:c.t,service:'Сообщение: '+c.t,page:'',detail:txt.slice(0,2500),thread:t.id,clientId:t.clientId||''}); });
     on('ibMkDeal',()=>editDeal(null,lead));
     on('ibDeal',()=>editDeal(deal.id));
     on('ibCl',()=>{ VIEW='clients'; render(); openClient(cl.id); });
@@ -1721,26 +1741,28 @@
 
   /* ---------- СДЕЛКИ ---------- */
   const DEAL_ALL={};
-  let DMINE=ls.get('riks_mine','')==='1';
+  let DMINE=ls.get('riks_mine','')==='1', DUNPAID=ls.get('riks_unpaid','')==='1';
   // «мои»: я отвечаю за стадию, где сейчас сделка, или у меня есть несделанный шаг, которому пора
   function isMine(d){ const st=stOf(stagesOf(d.funnel),d.status)||{}; if(WON(d.status)||st.lost) return false; if(ME&&st.owner===ME) return true;
     const r=myRole(); return !!r&&KFLOW.some(x=>KF_ROLE[x[0]]===r&&kfDue(d,x[3])&&!['ok','no'].includes(flowState(d,x[0]))); }
   function dealsView(fk){
-    const F=S().funnels[fk]; const all0=filt(DATA.deals.filter(d=>(d.funnel||'sales')===fk)); const mineOn=fk==='sales'&&DMINE&&!!ME; const rows=mineOn?all0.filter(isMine):all0;
+    const F=S().funnels[fk]; const all0=filt(DATA.deals.filter(d=>(d.funnel||'sales')===fk)); const mineOn=fk==='sales'&&DMINE&&!!ME, unpOn=fk==='sales'&&DUNPAID; let rows=mineOn?all0.filter(isMine):all0; if(unpOn) rows=rows.filter(isUnpaid);
     const cols=F.stages.map(st=>{
-      const it=rows.filter(d=>(d.status||'new')===st.k); const sum=it.reduce((a,d)=>a+dealTotal(d),0);
+      const it=rows.filter(d=>(d.status||'new')===st.k); const sum=it.reduce((a,d)=>a+dealTotal(d),0); const unp=fk==='sales'?it.filter(isUnpaid).reduce((a,d)=>a+Math.max(0,dealRem(d)),0):0;
       // закрытых и отказов сотни (история из Битрикса) — показываем свежие, остальное по кнопке
       const cut=(WON(st.k)||st.lost)&&!DEAL_ALL[fk+st.k]&&it.length>40;
       const show=cut?it.slice().sort((a,b)=>String(b.upd||b.ts||'').localeCompare(String(a.upd||a.ts||''))).slice(0,40):it;
-      return '<div class="col" data-stage="'+st.k+'"><div class="ch" style="background:'+st.col+'"><div class="cn">'+esc(st.t)+'</div><div class="cm"><span>'+it.length+' сд.'+(sum?' · '+money(sum):'')+'</span>'+(st.owner?'<span class="ow">👤 '+esc(st.owner)+'</span>':'')+'</div></div>'+
+      return '<div class="col" data-stage="'+st.k+'"><div class="ch" style="background:'+st.col+'"><div class="cn">'+esc(st.t)+'</div><div class="cm"><span>'+it.length+' сд.'+(sum?' · '+money(sum):'')+'</span>'+(st.owner?'<span class="ow">👤 '+esc(st.owner)+'</span>':'')+'</div>'+(unp?'<div class="cm2" title="Сколько ещё не заплатили по сделкам в этой колонке">💰 не оплачено '+money(unp)+'</div>':'')+'</div>'+
         '<div class="cards">'+show.map(dealCard).join('')+(cut?'<button class="btn-sec btn-sm" data-allst="'+st.k+'" style="width:100%;margin-top:6px">Показать все · '+it.length+'</button>':'')+'</div></div>';
     }).join('');
-    $('#main').innerHTML=head(fk==='supply'?'Поставщики':'Сделки','<div class="spacer"></div>'+(fk==='sales'&&ME?'<button class="btn-sec'+(mineOn?' on':'')+'" id="dealsMine" title="Только сделки, где сейчас нужны вы">👤 Мои · '+all0.filter(isMine).length+'</button>':'')+(fk==='sales'?'<button class="btn-sec" id="dealsXlsx" title="Все сделки с себестоимостью и маржой — для Excel и Google-таблиц">📊 Excel</button>':'')+'<button class="btn-pri" id="addDeal">+ '+(fk==='supply'?'Заказ поставщику':'Сделка')+'</button>'+refreshBtn)+storeNote()+
+    $('#main').innerHTML=head(fk==='supply'?'Поставщики':'Сделки','<div class="spacer"></div>'+(fk==='sales'&&ME?'<button class="btn-sec'+(mineOn?' on':'')+'" id="dealsMine" title="Только сделки, где сейчас нужны вы">👤 Мои · '+all0.filter(isMine).length+'</button>':'')+(fk==='sales'?'<button class="btn-sec'+(unpOn?' on':'')+'" id="dealsUnpaid" title="Сделки с «На согласовании» и дальше, где оплата не полная">💰 Не оплачены · '+all0.filter(isUnpaid).length+'</button>':'')+(fk==='sales'?'<button class="btn-sec" id="dealsXlsx" title="Все сделки с себестоимостью и маржой — для Excel и Google-таблиц">📊 Excel</button>':'')+'<button class="btn-pri" id="addDeal">+ '+(fk==='supply'?'Заказ поставщику':'Сделка')+'</button>'+refreshBtn)+storeNote()+
       (fk==='sales'?'<div class="note">Перетаскивайте карточки по стадиям. Если не заполнены обязательные поля — сделка дальше не пойдёт и CRM покажет, чего не хватает. Стадии, ответственные и обязательные поля — в «Настройках».</div>':'')+
       '<div class="kanban">'+cols+'</div>';
     if(mineOn){ const k=$('.kanban'); if(k) k.insertAdjacentHTML('beforebegin','<div class="mine-n">👤 <b>'+esc(ME)+'</b>: показаны сделки, где сейчас нужны вы — ваша стадия или ваш шаг (строка «'+esc((KF_ROLES.find(z=>z[0]===myRole())||[])[2]||'')+'» на карточке). Сделка пропала — значит ваши шаги готовы и она ушла к следующему. Все сделки — кнопка «👤 Мои» ещё раз.</div>'); }
     bindCommon(); bindDnD('deals');
     { const mb=$('#dealsMine'); if(mb) mb.onclick=()=>{ DMINE=!DMINE; ls.set('riks_mine',DMINE?'1':''); dealsView(fk); }; }
+    { const ub=$('#dealsUnpaid'); if(ub) ub.onclick=()=>{ DUNPAID=!DUNPAID; ls.set('riks_unpaid',DUNPAID?'1':''); dealsView(fk); }; }
+    if(unpOn){ const k=$('.kanban'); if(k) k.insertAdjacentHTML('beforebegin','<div class="mine-n">💰 Показаны сделки с «На согласовании» и дальше, где оплата не полная. Все сделки — кнопка «💰 Не оплачены» ещё раз.</div>'); }
     $$('[data-allst]').forEach(b=>b.onclick=()=>{ DEAL_ALL[fk+b.dataset.allst]=1; dealsView(fk); });
     $('#addDeal').onclick=()=>editDeal(null,null,fk);
     const xb=$('#dealsXlsx'); if(xb) xb.onclick=()=>exportDealsXlsx(all0);
@@ -1842,13 +1864,37 @@
     const a=document.createElement('a'); a.href=URL.createObjectURL(xlsxBlob([{name:'Журнал заказов',rows}])); a.download='riks-zhurnal-zakazov-'+new Date().toISOString().slice(0,10)+'.xlsx'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
     toast('Выгружено сделок: '+list.length);
   }
+  // ---- непрочитанные от клиента по сделке: кружок на карточке, пока сделка не закрыта ----
+  let IBX=null;
+  function ibIndex(){ if(IBX&&IBX.src===IB.threads&&IBX.ls===DATA.leads) return IBX; const x={src:IB.threads,ls:DATA.leads,deal:{},lead:{},cl:{},ph:{},id:{},lt:{}};
+    const add=(o,k,t)=>{ if(k) (o[k]=o[k]||[]).push(t); };
+    IB.threads.forEach(t=>{ if(t.ch==='team') return; x.id[t.id]=t; add(x.deal,t.dealId,t); add(x.lead,t.leadId,t); add(x.cl,t.clientId,t); const p=normPhone((t.meta||{}).phone||''); if(p.length>=11) add(x.ph,p,t); });
+    DATA.leads.forEach(l=>{ if(l.thread&&x.id[l.thread]) x.lt[l.id]=x.id[l.thread]; });
+    return IBX=x; }
+  function dealUnread(d){ if(!IB.threads.length||(d.funnel||'sales')!=='sales'||WON(d.status)||(stOf(stagesOf(d.funnel),d.status)||{}).lost) return 0;
+    const x=ibIndex(), set=new Set(), add=a=>(a||[]).forEach(t=>set.add(t));
+    add(x.deal[d.id]); if(d.thread&&x.id[d.thread]) set.add(x.id[d.thread]); if(d.leadId){ add(x.lead[d.leadId]); if(x.lt[d.leadId]) set.add(x.lt[d.leadId]); }
+    if(d.clientId) add(x.cl[d.clientId]); const p=normPhone(d.phone||''); if(p.length>=11) add(x.ph[p]);
+    let n=0; set.forEach(t=>{ n+=Number(t.unread)||0; }); return n; }
+  function paintDealUnread(){ $$('.card[data-id]').forEach(c=>{ const d=dealOf(c.dataset.id); if(!d) return; const n=dealUnread(d); let b=c.querySelector('.unr');
+    if(!n){ if(b) b.remove(); return; } if(!b){ b=document.createElement('span'); b.className='unr'; c.insertBefore(b,c.firstChild); } b.textContent=n>99?'99+':n; b.title='Непрочитанных сообщений от клиента: '+n; }); }
+  // ---- оплата и договор на карточке: с «На согласовании» и дальше (раньше счёта ещё нет) ----
+  function payInfo(d){ const tot=dealTotal(d), paid=(Number(d.prepaid)||0)+(Number(d.paidMore)||0);
+    if(d.paidFull||(tot>0&&paid>=tot)) return {k:'ok',t:'✓ оплачено'};
+    if(paid>0) return {k:'part',t:'аванс '+money(paid)+' · осталось '+money(Math.max(0,tot-paid))};
+    return tot>0?{k:'no',t:'не оплачено '+money(tot)}:null; }
+  function payDue(d){ if((d.funnel||'sales')!=='sales') return false; const st=stagesOf('sales'), i=st.findIndex(x=>x.k===d.status), a=st.findIndex(x=>x.k==='agree'); return i>=0&&a>=0&&i>=a&&!(st[i]||{}).lost; }
+  const isUnpaid=d=>payDue(d)&&dealTotal(d)>0&&(payInfo(d)||{}).k!=='ok';
+  function contractInfo(d){ const dc=d.docs||{}; if(dc.contract||dc.offer) return {k:'ok',t:'договор ✓'}; if(dc.contractSent) return {k:'part',t:'договор отправлен'}; return {k:'none',t:'без договора'}; }
+  function payRow(d){ if(!payDue(d)) return ''; const p=payInfo(d), won=WON(d.status); if(won&&(!p||p.k==='ok')) return '';
+    const c=won?null:contractInfo(d); return '<div class="payrow">'+(p?'<span class="pay '+p.k+'">'+p.t+'</span>':'')+(c?'<span class="pay c-'+c.k+'">'+c.t+'</span>':'')+'</div>'; }
   function dealCard(d){
-    const s=srcOf(d.source), total=dealTotal(d), rem=dealRem(d), miss=missingFor(d,d.status);
+    const s=srcOf(d.source), total=dealTotal(d), rem=dealRem(d), miss=missingFor(d,d.status), un=dealUnread(d);
     return '<div class="card" draggable="true" data-id="'+esc(d.id)+'" style="border-left-color:'+s.c+'">'+
-      '<div class="nm">'+(esc(d.client)||'Без имени')+'</div>'+(d.kind?'<div class="sv">'+esc(d.kind)+'</div>':'')+
+      (un?'<span class="unr" title="Непрочитанных сообщений от клиента: '+un+'">'+(un>99?'99+':un)+'</span>':'')+'<div class="nm">'+(esc(d.client)||'Без имени')+'</div>'+(d.kind?'<div class="sv">'+esc(d.kind)+'</div>':'')+
       ((d.items||[]).some(p=>p.tz)?'<div class="cpos">'+d.items.slice(0,4).map(p=>'<div><span>'+(POS_ICON[p.kind]||'•')+' '+esc((p.name||p.kind||'').slice(0,26))+'</span><i class="'+(posTzOk(p)?'ok':'')+'" title="ТЗ">Т</i><i class="'+(posMkOk(p)?'ok':'')+'" title="Макет">М</i><i class="'+(posProdOk(p)?'ok':'')+'" title="Цех">Ц</i></div>').join('')+(d.items.length>4?'<small>ещё '+(d.items.length-4)+'</small>':'')+'</div>':'<div class="sv">'+((d.items||[]).length)+' позиц.</div>')+(d.deadline?'<div class="sv">до '+esc(d.deadline)+'</div>':'')+
       (total?'<div class="sum">'+money(total)+'</div>':'')+
-      ((Number(d.prepaid)||0)>0&&rem>0?'<div class="rem">остаток '+money(rem)+'</div>':'')+
+      (payDue(d)?payRow(d):((Number(d.prepaid)||0)>0&&rem>0?'<div class="rem">остаток '+money(rem)+'</div>':''))+
       (miss.length?'<div class="miss">⚠ не заполнено: '+miss.length+'</div>':'')+
       ((d.funnel||'sales')==='sales'?flowBadges(d):'')+
       '<div class="meta"><span class="badge" style="background:'+s.c+'">'+esc(s.t)+'</span>'+(d.leadId?'<span class="tag">из лида</span>':'')+((d.files||[]).length?'<span class="tag">📎'+d.files.length+'</span>':'')+'</div></div>';
@@ -1939,7 +1985,7 @@
   $('#dSave').onclick=async()=>{ if(!curLead)return; curLead.stage=draftStage; curLead.note=$('#dNote').value; try{await save('leads',curLead);toast('Сохранено');}catch(e){} closeDrawer(); render(); };
 
   /* ---------- модалка ---------- */
-  function showModal(title,html,o){ o=o||{}; const m=$('#modal'); $('#mTitle').textContent=title; $('#mInfo').textContent=''; $('#mBody').innerHTML=html; m.classList.toggle('sm',!!o.sm); m.classList.toggle('xl',!!o.xl); m.dataset.dirty='0';
+  function showModal(title,html,o){ o=o||{}; const m=$('#modal'); $('#mTitle').textContent=title; $('#mInfo').textContent=''; $('#mBody').innerHTML=html; m.classList.toggle('sm',!!o.sm); m.classList.toggle('xl',!!o.xl); m.classList.toggle('wchat',!!o.wchat); m.dataset.dirty='0';
     $('#mSave').textContent=o.saveText||'Сохранить'; $('#mSave').style.display=o.noSave?'none':''; $('#scrim').classList.add('on'); m.classList.add('on');
     $('#mBody').oninput=()=>{m.dataset.dirty='1';}; }
   function hideModal(){ $('#modal').classList.remove('on'); $('#modal').dataset.dirty='0'; if(!$('#drawer').classList.contains('on'))$('#scrim').classList.remove('on'); $('#mSave').onclick=null; }
@@ -1971,11 +2017,11 @@
   /* ---------- Сделка: редактор (главная форма) ---------- */
   const SIGN_DOCS=[['measure','Замер выполнен (размеры, крепление)'],['facade','Фото фасада + адрес'],['photoBind','Макет + фотопривязка к фасаду'],['preApproval','Предсогласование УАиГ получено'],['minCult','Минкультуры (если исторический центр)'],['passport','Паспорт ИК распечатан (2–3 экз.)'],['statement','Заявление заполнено'],['ownerConsent','Согласие собственника'],['power','Доверенность на агентство'],['duty','Госпошлина 10 000 ₽ (рекл. конструкция, после предсогласования)'],['passportOk','Паспорт ИК получен']];
   const TRANS_DOCS=[['legal','Юр. заключение: не нарушает закон о рекламе'],['pttContract','Клиент заключил договор аренды с троллейбусным парком (6 мес.)']];
-  const BASE_DOCS=[['contract','Договор подписан'],['invoice','Счёт выставлен'],['offer','Физлицо: договор-оферта принят'],['updSent','УПД отправлен (СБИС / живьём)']];
+  const BASE_DOCS=[['contractSent','Договор отправлен клиенту'],['contract','Договор подписан'],['offer','Физлицо: договор-оферта принят'],['invoice','Счёт выставлен'],['updSent','УПД отправлен (СБИС / живьём)'],['updSigned','УПД подписан']];
   const DOC_NAME=Object.fromEntries(SIGN_DOCS.concat(TRANS_DOCS,BASE_DOCS));
   const kindDocList=k=>isSign(k)?SIGN_DOCS:isTrans(k)?TRANS_DOCS:[];
   // в какую папку класть файл, прикреплённый к пункту документов
-  const DOC_CAT={contract:'contract',offer:'contract',invoice:'invoice',updSent:'upd',measure:'photo',facade:'photo',photoBind:'mockup'};
+  const DOC_CAT={contract:'contract',contractSent:'contract',offer:'contract',invoice:'invoice',updSent:'upd',updSigned:'upd',measure:'photo',facade:'photo',photoBind:'mockup'};
 
   /* ---------- ФАЙЛЫ (Vercel Blob, закрытое хранилище) ---------- */
   const FCATS=[['mockup','📐','Макет'],['prod','🏭','В производство'],['client','📥','От клиента: ТЗ, логотип'],['photo','📷','Фото объекта / замер'],['contract','📑','Договор'],['invoice','💳','Счёт'],['upd','🧾','УПД / акт'],['approval','🏛','Согласование'],['done','✅','Фото готовой работы'],['other','📎','Прочее']];
@@ -2072,7 +2118,7 @@
     if(!c) c=clientByPhone(rec.phone)||(rec.inn?DATA.clients.find(x=>x.inn&&x.inn===rec.inn):null);
     if(!c&&!normPhone(rec.phone)&&!rec.client) return;
     const isNew=!c; const cc=Object.assign({id:'c-'+(normPhone(rec.phone)||genId()),src:'crm',reg:new Date().toISOString().slice(0,10)},c||{});
-    let changed=isNew; [['name','client'],['phone','phone'],['company','company'],['inn','inn'],['ctype','ctype']].forEach(([a,b])=>{ if(!cc[a]&&rec[b]){cc[a]=rec[b];changed=true;} });
+    let changed=isNew; [['name','client'],['phone','phone'],['company','company'],['inn','inn'],['ctype','ctype'],['social','social']].forEach(([a,b])=>{ if(!cc[a]&&rec[b]){cc[a]=rec[b];changed=true;} });
     rec.clientId=cc.id;
     if(changed){ try{ const it=await save('clients',cc); const i=DATA.clients.findIndex(x=>x.id===it.id); if(i>=0)DATA.clients[i]=it; else DATA.clients.unshift(it); }catch(e){} }
   }
@@ -2083,6 +2129,8 @@
       Object.assign(e,{client:fromLead.name,phone:fromLead.phone,source:srcOf(fromLead.source).t,leadId:fromLead.id,kind:guessKind(fromLead.service+' '+fromLead.page),
         quiz:q.quiz,quizTitle:q.quizTitle,quizCallback:q.quizCallback,quizContact:q.quizContact,quizWarn:q.quizWarn,tz:q.extra});
       ['clientId','company','inn','ctype'].forEach(k=>{ if(fromLead[k]) e[k]=fromLead[k]; }); if(!fromLead.id) delete e.leadId;
+      if(fromLead.thread){ e.thread=fromLead.thread; const th=IB.threads.find(t=>t.id===fromLead.thread), mm=(th&&th.meta)||{};
+        if(!e.phone&&mm.phone) e.phone=mm.phone; if(th&&th.ch==='vk'&&mm.url) e.social=mm.url; if(!e.clientId&&th&&th.clientId) e.clientId=th.clientId; }
       // макеты, загруженные клиентом на сайте, — сразу в «Файлы» сделки
       if((fromLead.files||[]).length) e.files=(e.files||[]).concat(fromLead.files.filter(f=>f&&f.path).map(f=>({id:'f'+genId(),name:f.name||f.path.split('/').pop(),path:f.path,size:f.size||0,cat:'mockup',who:'клиент (сайт)',ts:fromLead.ts||new Date().toISOString()}))); }
     // старые сделки: ответы квиза лежали одной строкой в ТЗ — раскладываем
@@ -2103,14 +2151,14 @@
 
     const TABS=sup?[['main','Заказ'],['files','Файлы'],['docs','Документы'],['log','История']]:[['main','Заказ'],['flow','Ход заказа'],['chat','Переписка'],['files','Файлы'],['docs','Документы'],['log','История']];
     showModal((isNew?'Новая сделка':'Сделка')+(sup?' · поставщик':''),
-      '<div class="dl-head"><div class="dl-sum" id="o_sum"></div><div class="dl-tabs">'+TABS.map(([k,t])=>'<button type="button" data-tab="'+k+'">'+t+'<span class="n" id="tn_'+k+'"></span><span class="dot" id="td_'+k+'" hidden></span></button>').join('')+'</div></div>'+
+      '<div class="dl-wrap"><div class="dl-main"><div class="dl-head"><div class="dl-sum" id="o_sum"></div><div class="dl-tabs">'+TABS.map(([k,t])=>'<button type="button" data-tab="'+k+'">'+t+'<span class="n" id="tn_'+k+'"></span><span class="dot" id="td_'+k+'" hidden></span></button>').join('')+'</div></div>'+
       '<div class="dl-body">'+
       // ===== ЗАКАЗ =====
       '<div class="dl-pane" data-pane="main"><div class="dl-grid"><div>'+
         '<div class="sec"><h4>👤 '+(sup?'Поставщик':'Клиент')+(cl?' <a class="hint lnk" id="o_toClient">в базе клиентов · все заказы и файлы →</a>':'')+(isNew?'':' <a class="hint lnk" id="o_write">✉ написать</a>')+'</h4><div class="grid3">'+
           fld(sup?'Поставщик':'Имя / название',inp('o_client','',e.client))+fld('Телефон',inp('o_phone','',e.phone,'+7 …'))+
           fld('Тип','<select class="inp" id="o_ctype">'+['','Юрлицо / ИП','Физлицо'].map(o=>'<option'+(o===(e.ctype||'')?' selected':'')+'>'+o+'</option>').join('')+'</select>')+'</div>'+
-          '<div class="grid2">'+fld('Организация (для документов)',inp('o_company','',e.company,'ООО «…»'))+fld('ИНН',inp('o_inn','',e.inn))+'</div></div>'+
+          '<div class="'+(sup?'grid2':'grid3')+'">'+fld('Организация (для документов)',inp('o_company','',e.company,'ООО «…»'))+fld('ИНН',inp('o_inn','',e.inn))+(sup?'':fld('ВК / соцсеть','<div class="lnkin">'+inp('o_social','',e.social,'vk.com/…')+'<a id="o_socialGo" class="btn-sec btn-sm" target="_blank" rel="noopener" title="Открыть страницу клиента">↗</a></div>'))+'</div></div>'+
         '<div class="sec"><h4>📋 Заказ</h4><div class="grid3">'+
           fld('Стадия','<select class="inp" id="o_status">'+st.map(s=>'<option value="'+s.k+'"'+(s.k===e.status?' selected':'')+'>'+esc(s.t)+(s.owner?' · '+esc(s.owner):'')+'</option>').join('')+'</select>')+
           fld('Направление','<select class="inp" id="o_kind" data-f="kind"><option value=""></option>'+KINDS.map(o=>'<option'+(o===e.kind?' selected':'')+'>'+o+'</option>').join('')+'</select>')+
@@ -2163,7 +2211,7 @@
       '<div class="dl-pane" data-pane="log"><div class="sec"><h4>🕓 История</h4>'+((e.log||[]).length?'<div class="log" style="max-height:none">'+e.log.map(x=>'<div>'+fmt(x.ts)+' · <b>'+esc(x.who)+'</b> · '+esc(x.t)+'</div>').join('')+'</div>':'<div class="empty" style="padding:16px">Пока пусто</div>')+'</div>'+
         (e.leadId?'<div class="linkbox">🔗 Сделка создана из лида · <a id="o_toLead">открыть лид →</a></div>':'')+
         (isNew?'':'<button class="btn-sec btn-sm" id="o_del" style="color:var(--bad)">Удалить сделку</button>')+'</div>'+
-      '</div>',{xl:true});
+      '</div></div>'+(sup?'':'<aside class="dl-chat" id="o_chatSide"><div class="dlc-h">💬 Переписка с клиентом<span class="hint">новые сообщения появляются сами</span></div></aside>')+'</div>',{xl:true,wchat:!sup});
     if(e.leadId) $('#mInfo').textContent='🔗 из лида';
 
     // ---- вкладки ----
@@ -2175,27 +2223,62 @@
     function dealThreads(){ const ph=normPhone(($('#o_phone')||{}).value||e.phone||''), lead=e.leadId&&DATA.leads.find(l=>l.id===e.leadId), cid=e.clientId||(cl&&cl.id)||'';
       return IB.threads.filter(t=>t.ch!=='team'&&(t.dealId===e.id||(lead&&(lead.thread===t.id||t.leadId===lead.id))||(cid&&t.clientId===cid)||(ph.length>=11&&normPhone((t.meta||{}).phone||'')===ph)))
         .sort((a,b)=>String(b.ts||'').localeCompare(String(a.ts||''))); }
+    let DCH_SIG='', DCH_PEND=[]; const DCH_TOK=genId();
+    const dchWide=()=>!sup&&window.matchMedia('(min-width:1500px)').matches;
+    // на широком экране чат стоит справа всегда, на узком — во вкладке «Переписка»
+    function placeChat(){ const ch=$('#o_chat'), side=$('#o_chatSide'), pane=$('#modal [data-pane=chat]'); if(!ch||!side||!pane) return;
+      const tgt=dchWide()?side:pane; if(ch.parentNode!==tgt) tgt.appendChild(ch); if(dchWide()&&TAB==='chat') showTab('main'); }
+    const socialLink=()=>{ const a=$('#o_socialGo'), u=(($('#o_social')||{}).value||'').trim(); if(!a) return; a.style.visibility=u?'':'hidden'; a.href=u?(/^https?:\/\//i.test(u)?u:'https://'+u.replace(/^\/+/,'')):'#'; };
+    // телефон и ссылка ВК — из переписки, если в сделке пусто
+    function fillFromThreads(){ const ths=dealThreads(); if(!ths.length) return; const got=[], ph=$('#o_phone'), so=$('#o_social');
+      if(ph&&!ph.value.trim()){ const t=ths.find(x=>(x.meta||{}).phone); if(t){ ph.value=t.meta.phone; got.push('телефон'); } }
+      if(so&&!so.value.trim()){ const t=ths.find(x=>x.ch==='vk'&&(x.meta||{}).url); if(t){ so.value=t.meta.url; got.push('ссылка ВК'); } }
+      if(got.length){ socialLink(); toast('Из переписки подставлено: '+got.join(', ')+' — сохранится вместе со сделкой'); } }
+    function pickThread(){ const list=IB.threads.filter(t=>t.ch!=='team');
+      dialog('Привязать переписку к сделке','<input class="inp" id="dpQ" placeholder="Имя, телефон, текст…"><div id="dpL" class="ibc-l"></div><div class="hint" style="margin-top:8px">Выберите диалог — он будет показываться в этой сделке.</div>',{noSave:true});
+      const draw=()=>{ const q=$('#dpQ').value.trim().toLowerCase(); const r=list.filter(t=>!q||JSON.stringify([t.name,t.peer,t.last,(t.meta||{}).phone]).toLowerCase().includes(q)).slice(0,40);
+        $('#dpL').innerHTML=r.length?r.map(t=>'<button type="button" class="btn-sec" style="display:block;width:100%;text-align:left;margin-bottom:5px;height:auto;padding:7px 10px" data-tp="'+esc(t.id)+'"><b>'+esc(t.name||t.peer||'—')+'</b> <span class="hint">'+esc((IBCH[t.ch]||{t:t.ch}).t)+' · '+esc(String(t.last||'').slice(0,60))+'</span></button>').join(''):'<div class="hint">Ничего не найдено</div>';
+        $$('[data-tp]',$('#dpL')).forEach(b=>b.onclick=async()=>{ const t=IB.threads.find(x=>x.id===b.dataset.tp); if(!t) return; e.thread=t.id; $('#modal').dataset.dirty='1';
+          if(dealOf(e.id)){ try{ await ibApi('link',{tid:t.id,dealId:e.id}); t.dealId=e.id; }catch(er){} }
+          closeDialog(); DCH_CUR=t.id; fillFromThreads(); drawDealChat(); }); };
+      $('#dpQ').oninput=draw; draw(); setTimeout(()=>$('#dpQ').focus(),50); }
+    const dchAtt=a=>a.path&&ibIsImg(a)?'<img class="dch-img" data-path="'+esc(a.path)+'" data-ap="'+esc(a.path)+'" alt="">':a.path?'<a data-ap="'+esc(a.path)+'">📎 '+esc(a.name||'файл')+'</a>':a.link?'<a href="'+esc(a.link)+'" target="_blank" rel="noopener">📎 '+esc(a.name||'файл')+'</a>':'📎 '+esc(a.name||a.type||'файл');
+    const dchMsg=m=>'<div class="dch-m '+(m.dir==='out'?'out':'in')+'"><div class="dch-b">'+(m.dir==='out'&&m.who?'<small>'+esc(m.who)+'</small>':'')+(m.gone?'<i class="hint">сообщение удалено</i>':esc(m.text||''))+
+      ((m.att||[]).length?'<div class="dch-a">'+m.att.map(dchAtt).join(' ')+'</div>':'')+'<time>'+(m.edited?'изм. · ':'')+fmt(m.ts)+'</time></div></div>';
+    async function loadMsgs(force){ const mb=$('#o_chMsgs'); if(!mb||!DCH_CUR) return; const tid=DCH_CUR; const j=await ibApi('messages',{tid}).catch(()=>({ok:false}));
+      if(tid!==DCH_CUR||!document.body.contains(mb)) return;
+      if(!j.ok){ if(force||!DCH_SIG) mb.innerHTML='<div class="hint">Не удалось загрузить переписку'+(IB.note==='server-only'?' — она работает только на основном сервере CRM':'')+'.</div>'; return; }
+      const ms=(j.items||[]).slice(-150), sig=ms.length+'|'+ms.map(m=>m.id+(m.edited?'e'+String(m.text||'').length:'')+(m.gone?'g':'')).join(',');
+      if(sig!==DCH_SIG||force){ const near=!DCH_SIG||mb.scrollHeight-mb.scrollTop-mb.clientHeight<90; DCH_SIG=sig;
+        mb.innerHTML=ms.length?ms.map(dchMsg).join(''):'<div class="hint">Сообщений нет.</div>'; ibLoadImgs(mb);
+        $$('[data-ap]',mb).forEach(a=>a.onclick=async()=>{ const u=await ibUrl({path:a.dataset.ap}); if(u) window.open(u,'_blank','noopener'); else toast('Файл не открылся'); });
+        if(near) mb.scrollTop=mb.scrollHeight; }
+      // открыли и видим — значит прочитали
+      const t=IB.threads.find(x=>x.id===tid); if(t&&t.unread&&!document.hidden&&mb.offsetParent!==null){ t.unread=0; ibApi('read',{tid}).catch(()=>{}); ibCounter(); const cb=$$('#modal [data-dth]').find(z=>z.dataset.dth===tid), chip=cb&&cb.querySelector('i'); if(chip) chip.remove(); } }
+    function drawPend(){ const b=$('#o_chPend'); if(!b) return; b.innerHTML=DCH_PEND.map(p=>'<span class="dch-pf '+p.st+'">📎 '+esc(p.name)+(p.st==='up'?' · загрузка…':p.st==='err'?' · не загрузился':'')+' <button type="button" data-px="'+p.k+'" title="Убрать">✕</button></span>').join('');
+      $$('[data-px]',b).forEach(x=>x.onclick=()=>{ DCH_PEND=DCH_PEND.filter(p=>p.k!==x.dataset.px); drawPend(); }); }
     async function drawDealChat(){ const box=$('#o_chat'); if(!box) return;
       if(!IB.threads.length){ box.innerHTML='<div class="hint">Загружаю переписку…</div>'; await ibLoad().catch(()=>{}); }
-      const ths=dealThreads();
-      if(!ths.length){ box.innerHTML='<div class="empty" style="padding:30px 10px">Переписки с этим клиентом в CRM пока нет.<br><span class="hint">Она появится здесь сама, когда клиент напишет (MAX, ВК, почта, Авито) — по телефону, клиенту или лиду.</span><br><br>'+(isNew?'':'<button class="btn-sec" id="o_chWrite">✉ Написать клиенту</button>')+'</div>';
-        const w=$('#o_chWrite'); if(w) w.onclick=()=>{ const ow=$('#o_write'); if(ow) ow.click(); }; return; }
-      if(!ths.some(t=>t.id===DCH_CUR)) DCH_CUR=ths[0].id;
-      box.innerHTML='<div class="dch-top">'+ths.map(t=>'<button type="button" class="dch-th'+(t.id===DCH_CUR?' on':'')+'" data-dth="'+esc(t.id)+'">'+esc((IBCH[t.ch]||{t:t.ch}).t)+' · '+esc(t.name||t.peer||'')+(t.unread?' <i>'+t.unread+'</i>':'')+'</button>').join('')+'<span class="spacer"></span><button type="button" class="btn-sec btn-sm" id="o_chOpen">Открыть в «Сообщениях» →</button></div>'+
-        '<div class="dch-msgs" id="o_chMsgs"><div class="hint">Загружаю…</div></div>'+
-        '<div class="dch-in"><textarea class="inp" id="o_chText" rows="2" placeholder="Ответить клиенту… (Ctrl+Enter — отправить)" spellcheck="true" lang="ru"></textarea><button type="button" class="btn-pri" id="o_chSend">Отправить</button></div>';
+      const ths=dealThreads(); DCH_SIG='';
+      if(!ths.length){ DCH_CUR=''; box.innerHTML='<div class="empty" style="padding:30px 10px">Переписки с этим клиентом в CRM пока нет.<br><span class="hint">Появится здесь сама, когда клиент напишет (MAX, ВК, почта, Авито) — найдётся по телефону, клиенту или лиду. Или привяжите диалог вручную.</span><br><br><button type="button" class="btn-sec" id="o_chPick">🔗 Привязать переписку</button>'+(isNew?'':' <button type="button" class="btn-sec" id="o_chWrite">✉ Написать</button>')+'</div>';
+        $('#o_chPick').onclick=pickThread; const w=$('#o_chWrite'); if(w) w.onclick=()=>{ const ow=$('#o_write'); if(ow) ow.click(); }; return; }
+      if(!ths.some(t=>t.id===DCH_CUR)) DCH_CUR=((e.thread&&ths.find(t=>t.id===e.thread))||ths[0]).id;
+      box.innerHTML='<div class="dch-top">'+ths.map(t=>'<button type="button" class="dch-th'+(t.id===DCH_CUR?' on':'')+'" data-dth="'+esc(t.id)+'">'+esc((IBCH[t.ch]||{t:t.ch}).t)+' · '+esc(t.name||t.peer||'')+(t.unread?' <i>'+t.unread+'</i>':'')+'</button>').join('')+'<span class="spacer"></span><button type="button" class="btn-sec btn-sm" id="o_chPick" title="Привязать другой диалог">🔗</button><button type="button" class="btn-sec btn-sm" id="o_chOpen" title="Открыть в «Сообщениях»">↗ Сообщения</button></div>'+
+        '<div class="dch-msgs" id="o_chMsgs"><div class="hint">Загружаю…</div></div><div class="dch-pend" id="o_chPend"></div>'+
+        '<div class="dch-in"><button type="button" class="btn-sec dch-clip" id="o_chAtt" title="Прикрепить файл">📎</button><textarea class="inp" id="o_chText" rows="2" placeholder="Ответить клиенту… (Ctrl+Enter — отправить)" spellcheck="true" lang="ru"></textarea><button type="button" class="btn-pri" id="o_chSend" title="Отправить (Ctrl+Enter)">➤</button></div>';
       $$('[data-dth]',box).forEach(b=>b.onclick=()=>{ DCH_CUR=b.dataset.dth; drawDealChat(); });
+      $('#o_chPick').onclick=pickThread;
       $('#o_chOpen').onclick=()=>{ if($('#modal').dataset.dirty==='1'&&!confirm('Есть несохранённые изменения в сделке. Перейти без сохранения?'))return; const tid=DCH_CUR; hideModal(); VIEW='inbox'; render(); setTimeout(()=>ibOpen(tid),300); };
-      const send=async()=>{ const ta=$('#o_chText'), text=ta.value.trim(); if(!text) return; const b=$('#o_chSend'); b.disabled=true;
-        try{ const j=await ibApi('send',{tid:DCH_CUR,text,who:ME,att:[]}); if(!j.ok) throw new Error(j.error||'канал не ответил'); ta.value=''; await loadMsgs(); }catch(er){ toast('Не отправилось: '+er.message); } b.disabled=false; };
+      drawPend();
+      $('#o_chAtt').onclick=()=>{ const t=IB.threads.find(x=>x.id===DCH_CUR); if(t&&!ibCan(t,'file')){ toast((IBCH[t.ch]||{t:t.ch}).t+': файлы из CRM не отправляются'); return; } if(DEMO){ toast('Демо: файлы не отправляются'); return; }
+        pickFiles(async fl=>{ if(!(await filesReady())){ toast('Хранилище файлов недоступно — обновите страницу'); return; }
+          [...fl].slice(0,10).forEach(f=>{ if(f.size>50*1048576){ toast('«'+f.name+'» больше 50 МБ — мессенджеры такие не принимают'); return; } const p={k:genId(),name:f.name,size:f.size,st:'up'}; DCH_PEND.push(p); drawPend();
+            uploadOne(f,'inbox/out',{},()=>{}).then(r=>{ p.st='ok'; p.res={name:r.name,path:r.path,size:r.size,type:r.type}; drawPend(); }).catch(()=>{ p.st='err'; drawPend(); }); }); }); };
+      const send=async()=>{ const ta=$('#o_chText'), text=ta.value.trim(); if(DCH_PEND.some(p=>p.st==='up')){ toast('Подождите — файлы ещё загружаются'); return; }
+        const att=DCH_PEND.filter(p=>p.st==='ok').map(p=>p.res); if(!text&&!att.length) return; const b=$('#o_chSend'); b.disabled=true;
+        try{ const j=await ibApi('send',{tid:DCH_CUR,text,who:ME,att}); if(!j.ok) throw new Error(j.error||'канал не ответил'); ta.value=''; DCH_PEND=[]; drawPend(); await loadMsgs(true); const mb=$('#o_chMsgs'); if(mb) mb.scrollTop=mb.scrollHeight; }catch(er){ toast('Не отправилось: '+er.message); } b.disabled=false; };
       $('#o_chSend').onclick=send; $('#o_chText').onkeydown=ev=>{ if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ ev.preventDefault(); send(); } };
-      async function loadMsgs(){ const mb=$('#o_chMsgs'); if(!mb) return; const j=await ibApi('messages',{tid:DCH_CUR}).catch(()=>({ok:false}));
-        if(!j.ok){ mb.innerHTML='<div class="hint">Не удалось загрузить переписку'+(IB.note==='server-only'?' — она работает только на основном сервере CRM':'')+'.</div>'; return; }
-        const ms=(j.items||[]).slice(-120);
-        mb.innerHTML=ms.length?ms.map(m=>'<div class="dch-m '+(m.dir==='out'?'out':'in')+'"><div class="dch-b">'+(m.dir==='out'&&m.who?'<small>'+esc(m.who)+'</small>':'')+(m.gone?'<i class="hint">сообщение удалено</i>':esc(m.text||''))+
-          ((m.att||[]).length?'<div class="dch-a">📎 '+m.att.map(a=>esc(a.name||a.type||'файл')).join(', ')+'</div>':'')+'<time>'+fmt(m.ts)+'</time></div></div>').join(''):'<div class="hint">Сообщений нет.</div>';
-        mb.scrollTop=mb.scrollHeight; }
-      loadMsgs(); }
+      await loadMsgs(true); }
     showTab(TAB);
     const dirty=()=>{$('#modal').dataset.dirty='1';};
 
@@ -2340,7 +2423,7 @@
     $('#o_addLink').onclick=()=>addLinkDialog(async f=>{ FILES.unshift(f); drawFiles(); await persistFiles(); liveGate(); });
 
     // ---- документы: галочки с «кто и когда» + файл к пункту ----
-    function dchk(k,t){ const v=DOCS[k], on=!!v, fl=FILES.filter(f=>f.doc===k);
+    function dchk(k,t){ const ud=k==='updSigned'?(($('#o_updDate')||{}).value||''):'', v=DOCS[k]||(ud?{at:ud,by:'подписан'}:null), on=!!v, fl=FILES.filter(f=>f.doc===k);
       const meta=v&&typeof v==='object'?esc(v.by||'')+(v.at?' · '+fdate(v.at):''):'отмечено';
       return '<div class="dchk'+(on?' done':'')+'" data-f="'+k+'"><input type="checkbox" data-doc="'+k+'"'+(on?' checked':'')+'><div class="dt">'+esc(t)+
         '<div class="dm">'+(on?'✓ '+meta:'не сделано')+(fl.length?' · '+fl.map(f=>'<a data-open="'+esc(f.id)+'">'+ficon(f)+' '+esc(f.name)+'</a>').join(', '):'')+'</div></div>'+
@@ -2352,15 +2435,18 @@
       $('#o_kindH').innerHTML=isSign(k)?'🪧 Согласование вывески <span class="hint">по порядку, как говорила Катя</span>':'🚎 Реклама на транспорте';
       $('#o_kindDocs').innerHTML=list.map(x=>dchk(x[0],x[1])).join('');
       $('#o_passSec').style.display=isSign(k)?'':'none';
-      $$('#modal [data-doc]').forEach(i=>i.onchange=()=>{ const key=i.dataset.doc; if(i.checked) DOCS[key]={at:new Date().toISOString(),by:ME||'—'}; else delete DOCS[key]; dirty(); drawDocs(); liveGate(); });
+      $$('#modal [data-doc]').forEach(i=>i.onchange=()=>{ const key=i.dataset.doc; if(i.checked) DOCS[key]={at:new Date().toISOString(),by:ME||'—'}; else delete DOCS[key];
+        // «УПД подписан» = дата подписания УПД (от неё 30 дней на оплату)
+        if(key==='updSigned'){ const ud=$('#o_updDate'); if(ud&&i.checked&&!ud.value){ ud.value=new Date().toISOString().slice(0,10); updDue(); toast('Дата подписания УПД — сегодня. Другую дату можно поставить справа, в блоке «УПД»'); } if(ud&&!i.checked&&ud.value){ ud.value=''; updDue(); } }
+        dirty(); drawDocs(); liveGate(); });
       $$('#modal [data-att]').forEach(b=>b.onclick=()=>{ const key=b.dataset.att; pickFiles(fl=>addFiles(fl,{cat:DOC_CAT[key]||'approval',doc:key},$('#o_files'))); });
       $$('#modal .dchk [data-open]').forEach(a=>a.onclick=()=>{ const f=FILES.find(x=>x.id===a.dataset.open); if(f) openFile(f); });
-      const all=BASE_DOCS.concat(list); const done=all.filter(x=>DOCS[x[0]]).length; $('#tn_docs').textContent=done+'/'+all.length;
+      const all=BASE_DOCS.concat(list); const done=all.filter(x=>DOCS[x[0]]||(x[0]==='updSigned'&&$('#o_updDate').value)).length; $('#tn_docs').textContent=done+'/'+all.length;
     }
     $('#o_kind').onchange=()=>{drawDocs();liveGate();};
     $('#o_passDate').onchange=()=>{ const v=$('#o_passDate').value; if(v&&!$('#o_passUntil').value){ const x=new Date(v); x.setFullYear(x.getFullYear()+5); $('#o_passUntil').value=x.toISOString().slice(0,10); } };
-    const updDue=()=>{ const v=$('#o_updDate').value; if(!v){$('#o_updDue').textContent='';return;} const x=new Date(v); x.setDate(x.getDate()+30); $('#o_updDue').innerHTML='Юрлицо оплачивает до <b>'+x.toLocaleDateString('ru-RU')+'</b> (30 дней)'; };
-    $('#o_updDate').addEventListener('change',updDue); updDue();
+    function updDue(){ const v=$('#o_updDate').value; if(!v){$('#o_updDue').textContent='';return;} const x=new Date(v); x.setDate(x.getDate()+30); $('#o_updDue').innerHTML='Юрлицо оплачивает до <b>'+x.toLocaleDateString('ru-RU')+'</b> (30 дней)'; }
+    $('#o_updDate').addEventListener('change',()=>{ updDue(); drawDocs(); }); updDue();
 
     // ---- сборка записи ----
     const v=s=>{const el=$(s);return el?el.value.trim():'';};
@@ -2370,7 +2456,7 @@
       const nm=p=>rows.length>1?(p.name||p.kind)+': ':'';
       const agg=fn=>rows.map(p=>{ const v=fn(p); return v?nm(p)+v:''; }).filter(Boolean).join('; ');
       const pv=f=>{const b=$('#p_'+f+' button.on');return b?b.dataset.v:'';};
-      return Object.assign({},e,{id:e.id,client:v('#o_client'),phone:v('#o_phone'),ctype:v('#o_ctype'),company:v('#o_company'),inn:v('#o_inn'),
+      return Object.assign({},e,{id:e.id,client:v('#o_client'),phone:v('#o_phone'),ctype:v('#o_ctype'),company:v('#o_company'),inn:v('#o_inn'),social:v('#o_social'),
         status:v('#o_status'),kind:v('#o_kind')||((rows.slice().sort((a,b)=>b.qty*b.price-a.qty*a.price)[0]||{}).kind||''),source:v('#o_source'),deadline:v('#o_deadline'),addr:v('#o_addr'),
         sizes:sup?(e.sizes||''):agg(p=>{ const z=posSize(p); return z?z.w+'×'+z.h+' мм'+(p.qty>1?' — '+p.qty+' шт':''):''; }),materials:sup?(e.materials||''):agg(p=>tzVal(p.tz,{id:'mat',type:'one'})),tz:v('#o_tz'),mockupPath:sup?(e.mockupPath||''):agg(p=>(p.mk||{}).path||''),files:FILES,
         items:rows,total:rows.reduce((a,r)=>a+r.qty*r.price,0),payType:pv('payType'),docFlow:pv('docFlow'),
@@ -2466,6 +2552,13 @@
     if(!isNew)$('#o_del').onclick=async()=>{ if(!confirm('Удалить сделку? Её файлы тоже будут удалены.'))return; await remove('deals',e.id); FILES.forEach(deleteBlob); DATA.deals=DATA.deals.filter(x=>x.id!==e.id);
       const lk=DATA.leads.find(x=>x.dealId===e.id); if(lk){lk.dealId='';try{await save('leads',lk);}catch(err){}} hideModal(); render(); };
 
+    if(!sup){ const so=$('#o_social'); if(so) so.addEventListener('input',socialLink); socialLink(); $('#o_chat').dataset.tok=DCH_TOK; placeChat();
+      const alive=()=>{ const c=$('#o_chat'); return !!c&&c.dataset.tok===DCH_TOK&&$('#modal').classList.contains('on'); };
+      const mq=window.matchMedia('(min-width:1500px)'), onMq=()=>{ if(!alive()){ mq.removeEventListener('change',onMq); return; } placeChat(); if(dchWide()) drawDealChat(); }; mq.addEventListener('change',onMq);
+      (async()=>{ if(!IB.threads.length) await ibLoad().catch(()=>{}); if(!alive()) return; fillFromThreads(); if(dchWide()||TAB==='chat') drawDealChat(); })();
+      // живое обновление: раз в 5 секунд, пока окно сделки открыто и чат виден
+      const tick=async()=>{ if(!alive()) return; const box=$('#o_chat'); try{ if(!document.hidden&&box.offsetParent!==null){ if(!DCH_CUR){ if(dealThreads().length) await drawDealChat(); } else await loadMsgs(); } }catch(er){} setTimeout(tick,5000); };
+      setTimeout(tick,5000); }
     $('#mSave').onclick=async()=>{
       const rec=collect(); const miss=liveGate();
       if(!rec.client&&!rec.items.length){toast('Заполните клиента или позиции');showTab('main');return;}
@@ -2482,6 +2575,8 @@
         const it=normDeal(await save('deals',rec)); const i=DATA.deals.findIndex(x=>x.id===rec.id);
         if(i>=0)DATA.deals[i]=it;else DATA.deals.unshift(it);
         if(rec.leadId){ const lead=DATA.leads.find(x=>x.id===rec.leadId); if(lead&&lead.dealId!==it.id){lead.dealId=it.id; lead.stage='won'; try{await save('leads',lead);}catch(err){}} }
+        // переписка, из которой создана / к которой привязана сделка, — связываем с ней
+        if(rec.thread){ const t=IB.threads.find(x=>x.id===rec.thread); if(t&&t.dealId!==it.id){ t.dealId=it.id; if(IB.thread&&IB.thread.id===t.id) IB.thread.dealId=it.id; ibApi('link',{tid:t.id,dealId:it.id}).catch(()=>{}); } }
         if(prevSt!==rec.status) tgOwner(it);
         toast('Сделка сохранена'); hideModal(); render();
       }catch(err){}
@@ -2593,7 +2688,7 @@
     showModal(c0?(c.name||c.company||c.phone||'Клиент'):'Новый клиент',
       '<div class="sec"><h4>👤 Данные</h4><div class="grid3">'+fld('Имя / контакт',inp('name'))+fld('Телефон',inp('phone','+7 …'))+fld('Тип','<select class="inp" data-ck="ctype">'+['','Юрлицо / ИП','Физлицо'].map(o=>'<option'+(o===(c.ctype||'')?' selected':'')+'>'+o+'</option>').join('')+'</select>')+'</div>'+
         '<div class="grid3">'+fld('Организация',inp('company','ООО «…»'))+fld('ИНН',inp('inn'))+fld('E-mail',inp('email'))+'</div>'+
-        '<div class="grid2">'+fld('Адрес',inp('addr'))+fld('Заметка',inp('note','сфера, особенности, кто решает…'))+'</div>'+
+        '<div class="grid3">'+fld('Адрес',inp('addr'))+fld('ВК / соцсеть',inp('social','vk.com/…'))+fld('Заметка',inp('note','сфера, особенности, кто решает…'))+'</div>'+
         '<div class="grid2">'+fld('Группа для рассылок','<select class="inp" data-ck="seg"><option value="">авто: '+SEG_T(segAuto(c))+'</option>'+SEGS.filter(x=>x[0]!=='amb').map(([k,t])=>'<option value="'+k+'"'+(c.seg===k?' selected':'')+'>'+t+'</option>').join('')+'</select>')+
           fld('&nbsp;','<label class="chk"><input type="checkbox" id="c_amb"'+(c.amb?' checked':'')+'><span>Амбассадор — может разослать по своим контактам</span></label>')+'</div>'+
         (()=>{ const rm=c.remind||{}, nx=remindNext(c); return '<div class="grid2">'+fld('🔁 Напоминать о повторном заказе','<select class="inp" id="c_rmDays"><option value="">не напоминать</option>'+[30,45,60,90,120,180,365].map(n=>'<option value="'+n+'"'+(Number(rm.days)===n?' selected':'')+'>через '+n+' дн. после заказа</option>').join('')+'</select>'+
@@ -3368,8 +3463,8 @@
   $('#meBtn').onclick=askMe;
   let poll=null, ibPoll=null;
   function started(){ $('#gate').style.display='none'; $('#app').style.display='block'; drawNotifs(); if(!ME) askMe(); clearInterval(poll); poll=setInterval(()=>loadAll(true).catch(()=>{}),30000);
-    clearTimeout(ibPoll); ibLoad().then(()=>{ if(VIEW==='inbox') ibDrawList(); });
-    const ibTick=async()=>{ try{ await ibLoad(); if(VIEW==='inbox'){ ibDrawList(); if(IB.cur){ const t=IB.threads.find(x=>x.id===IB.cur); if(t&&IB.thread&&(t.ts!==IB.thread.ts||(t.rev||0)!==(IB.thread.rev||0)||t.peerRead!==IB.thread.peerRead)) await ibOpen(IB.cur,true); } } }catch(e){}
+    clearTimeout(ibPoll); ibLoad().then(()=>{ if(VIEW==='inbox') ibDrawList(); else if(VIEW==='deals') paintDealUnread(); });
+    const ibTick=async()=>{ try{ await ibLoad(); if(VIEW==='deals') paintDealUnread(); if(VIEW==='inbox'){ ibDrawList(); if(IB.cur){ const t=IB.threads.find(x=>x.id===IB.cur); if(t&&IB.thread&&(t.ts!==IB.thread.ts||(t.rev||0)!==(IB.thread.rev||0)||t.peerRead!==IB.thread.peerRead)) await ibOpen(IB.cur,true); } } }catch(e){}
       ibPoll=setTimeout(ibTick,VIEW==='inbox'&&!document.hidden?4000:12000); };
     ibPoll=setTimeout(ibTick,4000); }
   async function enter(){ const p=$('#pass').value.trim(); if(!p)return;
