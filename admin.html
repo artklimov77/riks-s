@@ -849,7 +849,7 @@
     source:{t:'Источник (откуда пришёл)',ok:d=>!!d.source},
     kind:{t:'Направление работ',ok:d=>!!d.kind},
     payType:{t:'Оплата: нал / безнал',ok:d=>!!d.payType},
-    docFlow:{t:'Документы: СБИС / живьём',ok:d=>!!d.docFlow},
+    docFlow:{t:'Документы: СБИС / живьём / не нужны',ok:d=>!!d.docFlow},
     sizes:{t:'Размеры',ok:d=>posAll(d,p=>!tzF(p.kind).some(f=>f.type==='size'&&f.req)||!!posSize(p))||(!(d.items||[]).some(p=>p.tz)&&!!(d.sizes||'').trim())},
     materials:{t:'Материалы',ok:d=>posAll(d,posTzOk)||(!(d.items||[]).some(p=>p.tz)&&!!(d.materials||'').trim())},
     tz:{t:'ТЗ по позициям / ответы клиента',ok:d=>posAll(d,posTzOk)||!!(d.tz||'').trim()||(d.quiz||[]).length>0},
@@ -893,6 +893,7 @@
   function flowState(d,k){ const f=(d.flow||{})[k], dc=d.docs||{}, files=d.files||[];
     if(f&&f.no) return 'no'; // «не нужно» — шаг закрыт, тоже закрашен
     if(f) return 'ok';
+    if((k==='contract'||k==='act')&&d.docFlow==='Не нужны'&&!dc[k==='act'?'updSent':'contractSent']&&!(k==='act'&&d.updDate)) return 'no'; // документы не нужны — шаг закрыт
     if(k==='contract') return dc.contract||dc.offer?'ok':dc.contractSent?'part':'';
     if(k==='requisites') return String(d.inn||'').trim()||d.ctype==='Физлицо'?'ok':'';
     if(k==='invoice') return dc.invoice?'ok':'';
@@ -1898,9 +1899,9 @@
     return tot>0?{k:'no',t:'не оплачено '+money(tot)}:null; }
   function payDue(d){ if((d.funnel||'sales')!=='sales') return false; const st=stagesOf('sales'), i=st.findIndex(x=>x.k===d.status), a=st.findIndex(x=>x.k==='agree'); return i>=0&&a>=0&&i>=a&&!(st[i]||{}).lost; }
   const isUnpaid=d=>payDue(d)&&dealTotal(d)>0&&(payInfo(d)||{}).k!=='ok';
-  function contractInfo(d){ const dc=d.docs||{}; if(dc.contract||dc.offer) return {k:'ok',t:'договор ✓'}; if(dc.contractSent) return {k:'part',t:'договор отправлен'}; return {k:'none',t:'без договора'}; }
+  function contractInfo(d){ const dc=d.docs||{}; if(dc.contract||dc.offer) return {k:'ok',t:'договор ✓'}; if(dc.contractSent) return {k:'part',t:'договор отправлен'}; if(d.docFlow==='Не нужны') return null; return {k:'none',t:'без договора'}; }
   function payRow(d){ if(!payDue(d)) return ''; const p=payInfo(d), won=WON(d.status); if(won&&(!p||p.k==='ok')) return '';
-    const c=won?null:contractInfo(d); return '<div class="payrow">'+(p?'<span class="pay '+p.k+'">'+p.t+'</span>':'')+(c?'<span class="pay c-'+c.k+'">'+c.t+'</span>':'')+'</div>'; }
+    const c=won?null:contractInfo(d); if(!p&&!c) return ''; return '<div class="payrow">'+(p?'<span class="pay '+p.k+'">'+p.t+'</span>':'')+(c?'<span class="pay c-'+c.k+'">'+c.t+'</span>':'')+'</div>'; }
   function dealCard(d){
     const s=srcOf(d.source), total=dealTotal(d), rem=dealRem(d), miss=missingFor(d,d.status), un=dealUnread(d);
     return '<div class="card" draggable="true" data-id="'+esc(d.id)+'" style="border-left-color:'+s.c+'">'+
@@ -2185,7 +2186,7 @@
           fld('Вопросы клиента','<textarea class="inp" id="o_questions" placeholder="Что спрашивал клиент — чтобы не потерять">'+esc(e.questions||'')+'</textarea>')+'</div>')+
       '</div><div class="dl-side">'+
         '<div class="sec"><h4>💰 Оплата</h4><div class="totals" id="o_totals" style="text-align:left;margin-bottom:10px"></div>'+
-          fld('Оплата',pills('payType',['Нал','Карта','Безнал'],e.payType))+fld('Документы',pills('docFlow',['СБИС','Живьём'],e.docFlow))+
+          fld('Оплата',pills('payType',['Нал','Карта','Безнал'],e.payType))+fld('Документы',pills('docFlow',['СБИС','Живьём','Не нужны'],e.docFlow))+
           '<div class="grid2">'+fld('Предоплата, ₽','<input class="inp" id="o_prepaid" data-f="prepaid" type="number" min="0" value="'+(Number(e.prepaid)||0)+'">')+fld('Доплачено, ₽','<input class="inp" id="o_paidMore" type="number" min="0" value="'+(Number(e.paidMore)||0)+'">')+'</div>'+
           '<label class="chk" data-f="paidFull" style="margin-bottom:10px"><input type="checkbox" id="o_paidFull"'+(e.paidFull?' checked':'')+'><span><b>Оплачено полностью</b></span></label></div>'+
         (sup?'':(()=>{ const lk=e.designLocked, ro=!!lk&&!isBoss();
@@ -2300,7 +2301,7 @@
     const dirty=()=>{$('#modal').dataset.dirty='1';};
 
     // ---- пилюли ----
-    $$('.pillsel button').forEach(b=>b.onclick=()=>{ $$('button',b.parentNode).forEach(x=>x.classList.remove('on')); b.classList.add('on'); dirty(); liveGate(); });
+    $$('.pillsel button').forEach(b=>b.onclick=()=>{ $$('button',b.parentNode).forEach(x=>x.classList.remove('on')); b.classList.add('on'); dirty(); liveGate(); if(b.parentNode.dataset.f==='docFlow'&&typeof drawFlow==='function') drawFlow(); });
 
     // ---- позиции: каждая — своё ТЗ, макет, задание в цех, себестоимость ----
     const POS=items.filter(x=>x&&(x.name||x.kind||x.cat||Number(x.price))).map((x,i)=>{ const k=x.kind||(KINDS.includes(x.cat)?x.cat:OLD_KIND[x.cat])||(sup?'':guessKind((x.name||'')+' '+(x.spec||'')))||'';
@@ -2312,7 +2313,13 @@
       if(e.mockupPath&&!p0.mk.path) p0.mk.path=e.mockupPath;
       if((e.prodMat||e.prodSpec||e.prodMachine)&&!Object.keys(p0.prod).length) p0.prod={machine:e.prodMachine||'',mat:e.prodMat||'',lam:e.prodLam||'',spec:e.prodSpec||''}; }
     const POS_OPEN={}; if(POS.length===1) POS_OPEN[POS[0].id]=1;
-    const FORCE={};
+    const FORCE={}, CAT_ALL={};
+    // к какому «Виду» относится строка прайса: по разделу и по названию
+    const catKinds=c=>[guessKind(c.category||''),guessKind(c.name||'')];
+    function catSel(p){ const all=CAT_ALL[p.id]||!p.kind, g={};
+      if(!all) DATA.catalog.forEach(c=>{ if(catKinds(c).includes(p.kind)) (g[c.category||'Прочее']=g[c.category||'Прочее']||[]).push(c); });
+      if(all||!Object.keys(g).length) return '<option value="">— цена из прайса… —</option>'+catOpts.replace('<option value="">— выбрать из прайса —</option>','');
+      return '<option value="">— цена из прайса: '+esc(p.kind)+' —</option>'+Object.keys(g).map(k=>'<optgroup label="'+esc(k)+'">'+g[k].map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+' — '+money(c.price)+'</option>').join('')+'</optgroup>').join('')+'<option value="__all">показать весь прайс…</option>'; }
     const pSum=p=>(Number(p.qty)||0)*(Number(p.price)||0);
     const posCost=p=>COSTS.filter(c=>c.pos===p.id).reduce((a,c)=>a+costLine(c,curDeal()),0);
     // подрядчик позиции → строка «Услуги подрядчиков» в себестоимости (одна на позицию, пересобирается)
@@ -2339,7 +2346,7 @@
           '<div class="fld"><div class="k">Кол-во</div><input class="inp p-qty" type="number" min="0" step="0.1" value="'+esc(p.qty)+'"></div>'+
           '<div class="fld"><div class="k">Цена клиенту, ₽</div><input class="inp p-price" type="number" min="0" value="'+(Number(p.price)||0)+'"></div>'+
           '<div class="fld"><div class="k">Сумма</div><div class="it-sum p-sum">'+money(pSum(p))+'</div></div></div>'+
-        '<select class="inp p-cat" style="margin-bottom:8px"><option value="">— цена из прайса… —</option>'+catOpts.replace('<option value="">— выбрать из прайса —</option>','')+'</select>'+
+        '<select class="inp p-cat" style="margin-bottom:8px">'+catSel(p)+'</select>'+
         (sup?'<div class="fld"><div class="k">Характеристики</div><input class="inp p-spec" value="'+esc(p.spec||'')+'"></div>':
         '<div class="pc-step'+(tzOk?' ok':'')+'"><div class="pc-sh">① ТЗ <span class="hint">что собрать до дизайна — Ксюша не начинает без этого</span></div>'+
           (F.length?'<div class="ptz">'+F.map(f=>fieldHTML(p,f)).join('')+'</div>':'<div class="hint">Выберите «Вид» — появятся кнопки ТЗ под это изделие.</div>')+
@@ -2371,7 +2378,7 @@
         q('.p-qty').oninput=ev=>{ p.qty=Number(ev.target.value)||0; ch(); };
         q('.p-price').oninput=ev=>{ p.price=Number(ev.target.value)||0; ch(); };
         q('.p-kind').onchange=ev=>{ p.kind=ev.target.value; dirty(); if(!$('#o_kind').value&&p.kind){ $('#o_kind').value=p.kind; drawDocs(); } drawPos(); liveGate(); };
-        q('.p-cat').onchange=ev=>{ const c=DATA.catalog.find(x=>x.id===ev.target.value); if(!c) return; if(!p.name) p.name=c.name; p.price=Number(c.price)||0; if(!p.kind) p.kind=guessKind(c.category+' '+c.name); dirty(); drawPos(); liveGate(); };
+        q('.p-cat').onchange=ev=>{ if(ev.target.value==='__all'){ CAT_ALL[p.id]=1; drawPos(); return; } const c=DATA.catalog.find(x=>x.id===ev.target.value); if(!c) return; if(!p.name) p.name=c.name; p.price=Number(c.price)||0; if(!p.kind) p.kind=guessKind(c.category+' '+c.name); dirty(); drawPos(); liveGate(); };
         const sp=q('.p-spec'); if(sp) sp.oninput=ev=>{ p.spec=ev.target.value; dirty(); };
         const nt=q('.p-note'); if(nt) nt.oninput=ev=>{ p.tzNote=ev.target.value; ch(); };
         $$('.ptz-f',el).forEach(fe=>{ const f=tzF(p.kind,p.tz).find(x=>x.id===fe.dataset.tzf); if(!f) return;
