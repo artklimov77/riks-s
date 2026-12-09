@@ -79,6 +79,11 @@
   .note.red{background:#fdecea;border-color:#f6c3bd;color:#8a1b13}
 
   .kanban{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+  .closebar{position:fixed;left:50%;bottom:14px;transform:translate(-50%,140%);z-index:60;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:8px 10px;transition:transform .15s;max-width:calc(100vw - 32px);flex-wrap:wrap;pointer-events:none}
+  .closebar.on{transform:translate(-50%,0);pointer-events:auto}
+  .closebar .cb-t{font-size:12px;color:var(--muted);padding:0 4px}
+  .closebar .cb-z{min-width:150px;padding:14px 16px;border-radius:10px;border:2px dashed var(--c);color:var(--c);font-weight:800;font-size:13px;text-align:center;background:#fff}
+  .closebar .cb-z.over{background:var(--c);color:#fff;border-style:solid}
   .col{flex:0 0 250px;width:250px;background:#ece5df;border-radius:11px;display:flex;flex-direction:column;max-height:calc(100vh - 190px)}
   .col.drag-over{outline:2px dashed var(--red);outline-offset:-2px}
   .col .ch{padding:10px 12px 8px;border-radius:11px 11px 0 0;color:#fff}
@@ -1082,12 +1087,15 @@
   function updateCounters(){ pjBadge(); const nu=DATA.leads.filter(l=>(l.stage||'new')==='new').length; const nc=$('#navCnt'); if(nu){nc.style.display='flex';nc.textContent=nu;}else nc.style.display='none';
     const tc=$('#taskCnt'); const nt=myDue().length; if(tc){ if(nt){tc.style.display='flex';tc.textContent=nt;tc.title='Мои задачи на сегодня и просроченные';}else tc.style.display='none'; } $('#meBtn').textContent='👤 '+(ME||'Кто вы?'); }
   const canAna=()=>S().anaBoss===false||isBoss();
+  let R_VIEW='';
   function render(){
     if(VIEW==='analytics'&&!canAna()) VIEW='deals';
+    const kb0=$('.kanban'), keepX=kb0&&R_VIEW===VIEW?kb0.scrollLeft:null; R_VIEW=VIEW;
     $$('.side .nav').forEach(n=>{ n.classList.toggle('on',n.dataset.view===VIEW); if(n.dataset.view==='analytics') n.style.display=canAna()?'':'none'; });
     $('#main').classList.toggle('main-ib',VIEW==='inbox');
     updateCounters();
     ({leads:leadsView,deals:()=>dealsView('sales'),journal:journalView,supply:()=>dealsView('supply'),clients:clientsView,docs:docsView,tasks:tasksView,inbox:inboxView,catalog:catalogView,supplies:suppliesView,mail:mailView,project:projectView,links:linksView,analytics:analyticsView,settings:settingsView}[VIEW]||leadsView)();
+    if(keepX!=null){ const kb1=$('.kanban'); if(kb1) kb1.scrollLeft=keepX; }
   }
   const head=(t,r='')=>'<div class="page-h"><h1>'+t+'</h1>'+r+'</div>';
   const refreshBtn='<button class="btn-sec" id="refresh">↻</button>';
@@ -1928,10 +1936,22 @@
 
   /* ---------- DnD ---------- */
   function bindDnD(col){
-    let dragId=null;
+    let dragId=null, startX=0;
+    const bar=()=>{ let b=$('#closeBar'); if(!b){ b=document.createElement('div'); b.id='closeBar'; b.className='closebar'; document.body.appendChild(b); } return b; };
+    const hideBar=()=>{ const b=$('#closeBar'); if(b) b.classList.remove('on'); };
+    const back0=()=>{ const kb=$('.kanban'); if(kb) kb.scrollLeft=startX; };
+    const dropTo=(k,back)=>{ const d=dealOf(dragId); if(!d||d.status===k) return; const miss=missingFor(d,k); if(back) back0(); if(miss.length){ gateBlocked(d,k,miss); return; }
+      moveDeal(d,k); if(back) back0(); };
+    function showBar(d){ const sts=stagesOf(d.funnel), fin=sts.filter((x,i)=>WON(x.k)||x.lost||(d.funnel==='supply'&&i===sts.length-2)).filter(x=>x.k!==d.status);
+      if(!fin.length) return; const b=bar();
+      b.innerHTML='<span class="cb-t">Бросьте сюда — доска останется на месте:</span>'+fin.map(x=>'<div class="cb-z'+(x.lost?' lost':'')+'" data-cb="'+esc(x.k)+'" style="--c:'+x.col+'">'+esc(x.t)+'</div>').join('');
+      $$('[data-cb]',b).forEach(z=>{ z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over');}); z.addEventListener('dragleave',()=>z.classList.remove('over'));
+        z.addEventListener('drop',e=>{ e.preventDefault(); z.classList.remove('over'); const k=z.dataset.cb; hideBar(); dropTo(k,true); }); });
+      b.classList.add('on'); }
     $$('.card').forEach(c=>{
-      c.addEventListener('dragstart',e=>{dragId=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
-      c.addEventListener('dragend',()=>{dragId=null;c.classList.remove('dragging');$$('.col').forEach(x=>x.classList.remove('drag-over'));});
+      c.addEventListener('dragstart',e=>{dragId=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move'; const kb=$('.kanban'); startX=kb?kb.scrollLeft:0;
+        if(col!=='leads'){ const d=dealOf(dragId); if(d) setTimeout(()=>showBar(d),0); } });
+      c.addEventListener('dragend',()=>{dragId=null;c.classList.remove('dragging');$$('.col').forEach(x=>x.classList.remove('drag-over')); hideBar();});
       c.addEventListener('click',()=>{ if(!c.classList.contains('dragging')){ col==='leads'?openLead(c.dataset.id):editDeal(c.dataset.id);} });
     });
     $$('.col').forEach(cl=>{
@@ -1941,9 +1961,8 @@
         const k=cl.dataset.stage; if(!dragId||!k)return;
         if(col==='leads'){ const l=DATA.leads.find(x=>x.id===dragId); if(!l||l.stage===k)return; l.stage=k; render(); try{await save('leads',l);}catch(e){} return; }
         const d=dealOf(dragId); if(!d||d.status===k)return;
-        const miss=missingFor(d,k);
-        if(miss.length){ gateBlocked(d,k,miss); return; }
-        moveDeal(d,k);
+        const s0=stOf(stagesOf(d.funnel),k)||{};
+        dropTo(k,WON(k)||!!s0.lost);
       });
     });
   }
