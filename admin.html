@@ -935,7 +935,7 @@
     mat=Math.round(mat); own=Math.round(own); subc=Math.round(subc); const sub=mat+own+subc;
     const total=design+work+sub, rev=dealTotal(d); return {design,work,sub,mat,own,subc,cons,cp,total,dr,wr,margin:rev-total,pct:rev?Math.round((rev-total)/rev*100):0}; }
 
-  const FGROUPS_DEF=[{t:'Новые',st:['new']},{t:'В работе',st:['sales','ddept','design','calc','agree']},{t:'СП / производство',st:['spsend','spgot','prod']},{t:'Уведомили',st:['mount']},{t:'Оплата и документы',st:['docs']},{t:'Отдали заказ',st:['review','done']}];
+  const FGROUPS_DEF=[{t:'Новые',st:['new','measure']},{t:'В работе',st:['sales','ddept','design','calc','agree']},{t:'СП / производство',st:['spsend','spgot','prod']},{t:'Уведомили',st:['mount']},{t:'Оплата и документы',st:['docs']},{t:'Отдали заказ',st:['review','done']}];
   const DEFAULT_SETTINGS={
     id:'main',
     team:[{name:'Катя',role:'Менеджер',tg:''},{name:'Ксюша',role:'Дизайнер',tg:''},{name:'Маша',role:'Руководитель',tg:''},{name:'Игорь',role:'Производство',tg:''}],
@@ -943,6 +943,7 @@
       sales:{name:'Продажи',stages:[
         // как у них в Битриксе (02.12.2026). Лиды — только новые входящие; знакомых клиентов заводят сразу сюда
         {k:'new',t:'Потенциальные клиенты',col:'#2a8bd8',owner:'Катя',req:[]},
+        {k:'measure',t:'Замеры',col:'#0f8b8d',owner:'',req:[]},
         {k:'sales',t:'Отдел продаж',col:'#3a6fc4',owner:'Катя',req:[]},
         {k:'ddept',t:'Отдел дизайна',col:'#1E88C8',owner:'Ксюша',req:[]},
         {k:'design',t:'Дизайн сегодня',col:'#5f8f24',owner:'Ксюша',req:['source','kind','payType','docFlow','sizes','materials','tz']},
@@ -1070,6 +1071,29 @@
     SNAP.deals={}; DATA.deals.forEach(d=>SNAP.deals[d.id]={status:d.status,upd:d.upd});
   }
   // Telegram ответственному (если у сотрудника указан chat id и в Vercel есть TELEGRAM_BOT_TOKEN)
+  // перевели в «Замеры» — типовая заявка замерщику: задача в CRM и/или сообщение в чат MAX (выбор запоминается)
+  function measureAsk(d){
+    const ls=k=>{ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }, ss=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+    const chats=(IB.threads||[]).filter(t=>t.ch==='team'||t.kind==='team');
+    const tpl=a=>'Вам поступила заявка на замеры:\n1. Адрес: '+(a||'—')+'\nНапишите дату и время выезда для согласования с заказчиком.';
+    const who0=ls('riks_measWho'), to0=ls('riks_measTo');
+    dialog('Заявка на замеры · '+(d.client||''),
+      '<div class="fld"><div class="k">Адрес объекта</div><input class="inp" id="ms_addr" value="'+esc(d.addr||'')+'" placeholder="улица, дом, офис"></div>'+
+      '<div class="grid2"><div class="fld"><div class="k">Кому — задача в CRM</div><select class="inp" id="ms_who"><option value="">— без задачи —</option>'+S().team.map(m=>'<option'+(m.name===who0?' selected':'')+'>'+esc(m.name)+'</option>').join('')+'</select></div>'+
+      '<div class="fld"><div class="k">Написать в чат MAX</div><select class="inp" id="ms_to"><option value="">— не писать —</option>'+chats.map(t=>'<option value="'+esc(t.id)+'"'+(t.id===to0?' selected':'')+'>'+esc(t.name||t.id)+'</option>').join('')+'</select></div></div>'+
+      '<div class="fld"><div class="k">Текст заявки</div><textarea class="inp" id="ms_text" rows="5">'+esc(tpl(d.addr))+'</textarea></div>'+
+      '<div class="hint">Кому и куда — запомнится на следующий раз. Не нужно — просто закройте окно, сделка останется в «Замерах».</div>',{saveText:'Отправить заявку'});
+    let edited=false; $('#ms_text').oninput=()=>{ edited=true; }; $('#ms_addr').oninput=()=>{ if(!edited) $('#ms_text').value=tpl($('#ms_addr').value.trim()); };
+    $('#m2Save').onclick=async()=>{ const addr=$('#ms_addr').value.trim(), who=$('#ms_who').value, to=$('#ms_to').value, text=$('#ms_text').value.trim();
+      if(!who&&!to){ toast('Выберите, кому поставить задачу или в какой чат написать'); return; }
+      ss('riks_measWho',who); ss('riks_measTo',to); closeDialog(); const done=[];
+      if(who){ const t={id:'t'+genId(),kind:'meet',who,due:todayISO(),time:'',dur:60,title:'Замер: '+(d.client||'')+(addr?' — '+addr:''),note:text,dealId:d.id,done:false,by:ME||'—'};
+        try{ const it=await save('tasks',t); DATA.tasks.push(it); done.push('задача — '+who); }catch(e){} }
+      if(to){ try{ const j=await ibApi('send',{tid:to,text,who:ME}); if(!j.ok) throw new Error(j.error||''); done.push('в чат «'+((chats.find(c=>c.id===to)||{}).name||'MAX')+'»'); }catch(e){ toast('В чат не ушло: '+(e.message||'ошибка')); } }
+      d.addr=addr||d.addr; d.log=[{ts:new Date().toISOString(),who:ME||'—',t:'Заявка на замер: '+(done.join(', ')||'не отправлена')}].concat(d.log||[]).slice(0,60);
+      try{ Object.assign(d,await save('deals',d)); }catch(e){}
+      if(done.length) toast('Заявка на замер: '+done.join(', ')); updateCounters(); };
+  }
   function tgOwner(d){ const st=stOf(stagesOf(d.funnel),d.status); const m=teamOf(st.owner); if(!m||!m.tg||DEMO) return;
     api('notify',null,{chatId:m.tg,text:'Рикс+С CRM: сделка «'+(d.client||'')+'» → '+st.t+(ME?' (перевёл(а) '+ME+')':'')+'\n'+location.origin+'/admin.html'}).catch(()=>{}); }
   // фоновое обновление не должно сбивать работу: не перерисовываем, если открыта карточка, идёт ввод или открыт редактор
@@ -1970,7 +1994,7 @@
     const st=stOf(stagesOf(d.funnel),k);
     lockDesign(d,d.status,k);
     d.status=k; d.log=[{ts:new Date().toISOString(),who:ME||'—',t:'→ '+st.t}].concat(d.log||[]).slice(0,60);
-    render(); try{ const it=await save('deals',d); Object.assign(d,it); toast('→ '+st.t+(st.owner?' · '+st.owner:'')); tgOwner(d);}catch(e){}
+    render(); try{ const it=await save('deals',d); Object.assign(d,it); toast('→ '+st.t+(st.owner?' · '+st.owner:'')); tgOwner(d); if(k==='measure') measureAsk(d);}catch(e){}
   }
   // время дизайна фиксируется, когда сделка уходит со стадии «В дизайне»: доработки его не увеличивают
   function lockDesign(d,from,to){ if(from==='design'&&to!=='design'&&!d.designLocked&&Number(d.designHours)>0){ d.designLocked={at:new Date().toISOString(),by:ME||'—',h:Number(d.designHours)}; const r=((S().costs)||{}).designRate; if(d.designRate==null&&r!=null) d.designRate=Number(r)||0; } }
@@ -2625,6 +2649,7 @@
         if(rec.thread){ const t=IB.threads.find(x=>x.id===rec.thread); if(t&&t.dealId!==it.id){ t.dealId=it.id; if(IB.thread&&IB.thread.id===t.id) IB.thread.dealId=it.id; ibApi('link',{tid:t.id,dealId:it.id}).catch(()=>{}); } }
         if(prevSt!==rec.status) tgOwner(it);
         toast('Сделка сохранена'); hideModal(); render();
+        if(prevSt!==rec.status&&it.status==='measure') measureAsk(it);
       }catch(err){}
     };
   }
